@@ -1,0 +1,36 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+# No secrets in this file (CLAUDE.md §6).
+
+client_id = "610a74ca458fbe44d0f061616fbaf379"
+name = "Adpilot App"
+application_url = "https://shopify.dev/apps/default-app-home"
+embedded = true
+
+[access_scopes]
+# S9: minimum scopes. read_products = product sync + products/* webhooks.
+scopes = "read_products"
+
+[auth]
+redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
+
+[webhooks]
+# F4: latest stable Admin API as of 2026-12-04 (2027-01 is only a release candidate).
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled", "app/scopes_update" ]
+  uri = "/api/webhooks"
+
+  # S10 (Phase 5): keep the product copy current between syncs. Needs read_products only.
+  [[webhooks.subscriptions]]
+  topics = [ "products/create", "products/update", "products/delete" ]
+  uri = "/api/webhooks"
+
+  # F5: mandatory compliance topics are declared here (they cannot be created via API).
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "/api/webhooks"
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true

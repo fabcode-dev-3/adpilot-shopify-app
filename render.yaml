@@ -1,0 +1,86 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Render Blueprint: the BullMQ background worker (Phase 4).
+#
+# The Next.js app, its API and the daily cron run on Vercel (vercel.json). This file
+# runs ONLY the long-lived queue worker (`npm run worker`, scripts/worker.ts).
+#
+# NO VALUES HERE. Every variable is `sync: false`: Render asks for the value when the
+# Blueprint is applied, and it is stored in Render, never in git. The worker uses the
+# SAME values as the Vercel app (same database, same Redis, same encryption keyring —
+# it decrypts what the app encrypted).
+#
+# Not needed by the worker and therefore not listed: SHOPIFY_APP_URL, SCOPES,
+# OAUTH_STATE_SECRET, CRON_SECRET, the OAuth redirect URIs.
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+  - type: worker
+    name: adpilot-shopify-worker
+    runtime: node
+    plan: standard
+    # jiti (a devDependency) runs the TypeScript entry point, so dev dependencies are installed.
+    buildCommand: npm ci --include=dev
+    startCommand: npm run worker
+    # SIGTERM → up to 300 s for in-flight jobs to settle (scripts/worker.ts exits at 280 s).
+    maxShutdownDelaySeconds: 300
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEYS
+        sync: false
+      - key: SHOPIFY_API_KEY
+        sync: false
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: SHOPIFY_API_VERSION
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_ADS_DEVELOPER_TOKEN
+        sync: false
+      - key: GOOGLE_ADS_API_VERSION
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_API_VERSION
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ASSISTANT_USE_HAIKU
+        sync: false
+      - key: REPLICATE_API_TOKEN
+        sync: false
+      - key: FIRECRAWL_API_KEY
+        sync: false
+      - key: DATAFORSEO_LOGIN
+        sync: false
+      - key: DATAFORSEO_PASSWORD
+        sync: false
+      - key: DATAFORSEO_LOCATION_CODE
+        sync: false
+      - key: DATAFORSEO_LANGUAGE_CODE
+        sync: false
+      - key: DATAFORSEO_BID_CURRENCY_MULTIPLIER
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: STORAGE_PROJECT_PREFIX
+        sync: false
+      - key: AI_COST_CEILING_DAILY_USD
+        sync: false
+      - key: AI_COST_CEILING_MONTHLY_USD
+        sync: false

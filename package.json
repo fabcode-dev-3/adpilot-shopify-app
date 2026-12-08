@@ -1,0 +1,45 @@
+{
+  "name": "adpilot-shopify-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AdPilot for Shopify: public embedded app for Google Ads + Meta Ads. Each installation serves only its own store.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import jiti/register --test \"lib/**/*.test.ts\" \"components/**/*.test.ts\" \"eslint-rules/**/*.test.ts\" proxy.test.ts",
+    "db:verify": "node --import jiti/register scripts/verify-db-name.ts",
+    "env:check": "node --import jiti/register scripts/check-env.ts",
+    "shopify:dev": "shopify app dev",
+    "db:sync-indexes": "node --import jiti/register scripts/sync-indexes.ts",
+    "worker": "node --import jiti/register scripts/worker.ts",
+    "jobs:status": "node --import jiti/register scripts/jobs-status.ts"
+  },
+  "dependencies": {
+    "@shopify/app-bridge-react": "^4.3.1",
+    "bullmq": "^6.3.4",
+    "ioredis": "^6.0.0",
+    "mongoose": "^8.9.5",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@shopify/app-bridge-types": "^0.7.5",
+    "@shopify/polaris-types": "^2.0.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "jiti": "^2.7.0",
+    "mongodb-memory-server": "^11.4.0",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,11 @@
+# The single web process: Next.js serves the embedded UI and the API (CLAUDE.md §3).
+# `shopify app dev` runs this command and injects SHOPIFY_API_KEY / SHOPIFY_API_SECRET.
+name = "adpilot"
+roles = ["frontend", "backend"]
+# Fixed so the development Google OAuth callback (GOOGLE_OAUTH_REDIRECT_URI =
+# http://localhost:3000/api/oauth/google/callback, already registered on the Google client)
+# reaches this process. Do not run adpilot-saas on port 3000 at the same time.
+port = 3000
+
+[commands]
+dev = "npm run dev"

@@ -1,0 +1,42 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// WHICH /app pages exist yet (Phase 6, extended in Phase 7).
+//
+// The ported setup and recommendation projections link to every page the SaaS had,
+// including campaign lists and Meta pages that arrive in later phases. A link to a page
+// that does not exist yet is never rendered (the rule since Phase 2): the action is shown
+// as text with its sentence intact, and `liveHref` returns null for it. Each phase adds
+// its prefixes here; when the last one lands this module goes.
+//
+// Phase 7 (2026-12-07): the create-campaign wizard and the Google build pages
+// (`/app/pipelines/{id}` with keywords, ad-copy and images), the Campaigns list with
+// campaign stats and existing campaigns (`/app/campaigns/...`), Recommendations, Reports.
+// Phase 8 (2026-12-08): the Meta build pages (`/app/meta-pipelines/{id}` with ad-set, ad,
+// ad-images, review, preview) and Meta campaign stats (`/app/meta-campaigns/{id}/stats`).
+// ─────────────────────────────────────────────────────────────────────────────
+
+const LIVE_EXACT = new Set([
+  "/app",
+  "/app/settings",
+  "/app/setup",
+  "/app/campaigns",
+  "/app/campaigns/new",
+  "/app/recommendations",
+  "/app/reports",
+]);
+const LIVE_PREFIXES = [
+  "/app/settings#",
+  "/app/settings?",
+  "/app/connections/google",
+  "/app/connections/meta",
+  "/app/campaigns/",
+  "/app/campaigns?",
+  "/app/pipelines/",
+  "/app/meta-pipelines/",
+  "/app/meta-campaigns/",
+];
+
+export function liveHref(href: string | null | undefined): string | null {
+  if (!href) return null;
+  if (LIVE_EXACT.has(href)) return href;
+  return LIVE_PREFIXES.some((prefix) => href.startsWith(prefix)) ? href : null;
+}

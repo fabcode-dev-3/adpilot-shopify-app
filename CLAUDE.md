@@ -1,0 +1,1233 @@
+# CLAUDE.md — AdPilot for Shopify (public, embedded Google Ads + Meta Ads app; each installation serves only its own store)
+
+> **What this project is.** A conversion of `../adpilot-saas/` (a working, multi-tenant
+> Next.js SaaS) into an **embedded Shopify admin app**. The features, business rules and
+> safety disciplines stay **the same**. What changes is who the tenant is, how a request is
+> authenticated, and how the UI is drawn.
+>
+> **`PLAN.md` is the build plan; `PHASE0_REPORT.md` holds the verified architecture research.** This file holds the rules and the living record of what
+> has been built and checked. **Every phase needs the user's explicit approval before it
+> starts.** A finished phase does not mean the next one is approved.
+>
+> **Append to the Changelog at the end of every phase. Never claim more than was checked.**
+> Say plainly what was *not* verified. That discipline is the most valuable thing
+> `../adpilot-saas/CLAUDE.md` contains, and it applies here unchanged.
+
+---
+
+## 1. The three rules that override everything else
+
+### Rule 1: Polaris only, for every piece of UI
+
+- **All UI is built with Shopify Polaris web components** (`<s-page>`, `<s-section>`,
+  `<s-button>`, `<s-text-field>`, `<s-table>`, `<s-modal>`, `<s-banner>`, `<s-badge>`, …),
+  plus **App Bridge** for the admin chrome (nav menu, title bar, toast, save bar, modal,
+  resource picker, loading bar).
+- Polaris web components are loaded from Shopify's CDN (`polaris.js`) and need **no import**.
+  Types come from `@shopify/polaris-types` and `@shopify/app-bridge-types`. The React hook
+  comes from `@shopify/app-bridge-react` (`useAppBridge`).
+- **Forbidden:**
+  - Tailwind and any CSS framework.
+  - Custom design tokens, `globals.css` themes, and dark/light theme code.
+  - `lucide-react` and other icon packs. Use `<s-icon type="…">`.
+  - `framer-motion` and other animation libraries.
+  - Polaris React (`@shopify/polaris`, which is deprecated). Never import `@shopify/polaris`,
+    `@shopify/polaris-react` or `@shopify/polaris-web-components`.
+  - Any third-party component library.
+  - Hand-built buttons, inputs, cards, modals, toasts, badges or tooltips made from raw HTML
+    and CSS.
+- **Prop syntax:** camelCase (`alignItems`, `gridTemplateColumns`). String keyword props
+  (`padding`, `gap`, `tone`, `variant`) always take a string value, never boolean shorthand.
+- **Columns:** use `s-grid` when form fields and actions must line up in columns. Use an
+  inline `s-stack` only for content that sizes itself (badges, buttons, text).
+- **There are no UI exceptions.** On 2026-12-04 the user declined custom UI for charts,
+  image cropping, ad previews and the assistant chat.
+  - **Charts** become Polaris metrics cards plus daily `s-table`s.
+  - **Ad previews** become Polaris layouts.
+  - **The assistant** becomes a Polaris page.
+  - **Image cropping** uses option A (user decision, 2026-12-04): Cloudinary crops on its
+    side; the merchant picks the focus with `s-select` and approves an `s-image` preview.
+  - **Never draw UI with SVG, `<canvas>`, raw HTML elements styled by hand, or inline
+    styles.**
+- **Enforcement:**
+  - A lint rule refuses `lucide-react`, `framer-motion`, `tailwind*`, `@shopify/polaris`,
+    `clsx` and `tailwind-merge` imports.
+  - It also refuses `className=` and `style=` props, and `<svg>` and `<canvas>` elements, in
+    `components/**` and `app/**`.
+  - There is no allow-list. Do not silence the rule with a disable comment; use Polaris.
+
+### Rule 2: The app serves only the store it is installed on
+
+- **The tenant is the Shopify shop.**
+  - The shop comes **only** from a verified App Bridge session token: the `dest` claim of a
+    JWT signed with `SHOPIFY_API_SECRET`, with `aud` equal to `SHOPIFY_API_KEY`.
+  - Webhooks are the exception: there, the shop comes from an HMAC-verified webhook header.
+  - **A shop domain, workspace id or user id taken from a URL, query string, body or header
+    is never trusted on its own.**
+- **One installation means one internal `Workspace`.**
+  - The `workspaceId` (a string UUID) is kept as the internal tenant key, because every
+    ported repo function, encryption AAD, queue payload, rate-limit key and Cloudinary prefix
+    is built on it.
+  - It is **resolved from the verified shop on the server**. The browser never names it.
+- **The following do not exist:**
+  - a list of businesses, workspace switching, or a "create" or "add a business" action;
+  - email/password login, sign-up, password reset, or NextAuth;
+  - teams or invites (Shopify staff permissions decide who can open the app);
+  - a marketing homepage;
+  - a "connect your Shopify store" step (installing the app *is* the connection).
+- **No cross-shop data, ever.** No aggregate, benchmark, shared cache, shared prompt input or
+  fallback credential crosses from one shop to another. The SaaS tenancy invariants (§4) still
+  apply, with "Workspace" read as "this installation".
+- **Distribution: a PUBLIC Shopify App Store app** (user decision, 2026-12-04). Every
+  merchant who installs AdPilot automatically gets their own isolated Workspace tied to their
+  shop.
+  - Many independent installations run side by side.
+  - Each installation sees only its own store.
+  - Isolation covers MongoDB, Redis keys and queue jobs, AI prompts, caches, fingerprints and
+    Cloudinary files.
+
+### Rule 3: Same features, same behaviour
+
+- The goal is **feature parity with `../adpilot-saas/`**. That means the Google Ads flows
+  (Search, Shopping, PMax, App promotion, Local store visits, YouTube), the Meta flows,
+  keywords, ad copy, policy review and fix, images, launch, relaunch, stats, optimizer,
+  recommendations, reports, existing-campaign management, store knowledge and the AI
+  assistant.
+- **Logic is ported, not redesigned.** Copy domain modules (`lib/**`) across with their
+  tests. Change only what the tenant/auth/UI conversion forces. Record every such change in
+  the changelog.
+- **Known gaps in the SaaS are carried across as gaps, not silently fixed:**
+  - retail PMax sends ad groups rather than an asset group (D67);
+  - nothing writes `StoreCrawl.seedPool`;
+  - the conversion-tracking gate for Sales/Leads is described but not built;
+  - `connection.verify` is registered but never enqueued.
+
+  Fixing any of these is a separate, approved task.
+- **The parity checklist in `PLAN.md` §6 is the definition of done.**
+
+---
+
+## 2. The reference project is READ-ONLY
+
+- `../adpilot-saas/` is **reference material**.
+  - **Never modify it.** No writes, refactors, "cleanup" or convenience edits.
+  - **Never import from it.** No relative import, path alias, symlink or shared
+    `node_modules`. Code is **copied and adapted** into this project.
+  - **Never connect to its database** (`adpilot_saas`), its Redis prefix (`adpilot_saas`) or
+    its Cloudinary folder (`adpilot-saas/`). Not to read, and certainly not to write.
+  - **Never copy its `.env` values.** This project has its own `.env` and `.env.example`.
+- **Before porting a module, read it, together with the matching section of
+  `../adpilot-saas/CLAUDE.md`.** Most rules there were learned from a real defect. Its
+  "Confirmed decisions" D1–D67 apply here unless §5 below says otherwise.
+
+---
+
+## 3. Architecture
+
+| Layer | Choice | Note |
+|---|---|---|
+| Framework | **Next.js 16 App Router** (kept from the SaaS) | Shopify's official Node templates use React Router. Keeping Next.js is decision **S1**, made to reuse about 950 files. Route protection lives in `proxy.ts`, not `middleware.ts`. `params` is a Promise. Read `node_modules/next/dist/docs/` before writing Next-specific code |
+| Shopify auth | **Own code over direct HTTPS** in `lib/shopify-auth/` (S1 allows this) | Session-token verify, **token exchange** (`expiring=1`), refresh, webhook HMAC. `@shopify/shopify-api` was **removed in Phase 2**: its `decodeSessionToken` error message embeds the raw token, and it does not check `iss`/`dest`. Admin GraphQL goes through `lib/shopify/api.ts` |
+| Install | **Shopify managed installation** | Scopes are declared in `shopify.app.toml`. There is no OAuth authorization-code flow for Shopify |
+| Embedded UI | **App Bridge** (CDN `app-bridge.js`, `<meta name="shopify-api-key">`) + **Polaris web components** (CDN `polaris.js`) | App Bridge must be the first script in `<head>` and loaded synchronously |
+| Client → server auth | App Bridge session token. App Bridge adds `Authorization: Bearer <id token>` to `fetch` automatically; `shopify.idToken()` gets one explicitly | Tokens live about 1 minute. They are verified on **every** API request |
+| Language | TypeScript strict, **no `any`** | |
+| Database | MongoDB via Mongoose, **own database `adpilot_shopify`** | The SaaS's name guard is ported with the new name (see §7) |
+| Encryption | Node `crypto` AES-256-GCM, versioned keys + AAD `collection:workspaceId:field` | Ported unchanged. It encrypts the Shopify offline token, the Google refresh tokens and the Meta long-lived token |
+| Queue | BullMQ 6 + ioredis 6 over `REDIS_URL`; worker is a separate process (`npm run worker`) | Prefix `adpilot_shopify` |
+| AI | Anthropic Messages API over REST (no SDK) | Model resolver ported unchanged (`lib/ai/model.ts`) |
+| Images | Replicate (REST), **Cloudinary** (REST) under `adpilot-shopify/workspaces/{workspaceId}/` | No `sharp` (D55) |
+| Crawl | Firecrawl (REST) | The store URL is the shop's primary domain and cannot be edited |
+| Keywords | Keyword Planner CSV + DataForSEO + Claude | Unchanged |
+| Ad platforms | Google Ads REST API (v25), Google Merchant API, Meta Graph API (v23.0) | Unchanged. They are reached through their own OAuth, which opens top-level, outside the iframe (§6) |
+| Shopify Admin API | GraphQL only (REST is legacy for new public apps), one entry point `lib/shopify/api.ts` | **`2026-10`** (latest stable as of 2026-12-04; supported until 2027-10-16). Review every quarter; submission is refused for an API deprecated within 90 days |
+| Shopify tokens | **Expiring offline tokens** (`expiring=1`): access token 1 h, refresh token 90 days | Mandatory for public apps. Non-expiring public apps are delisted on 2027-01-01. See §6 |
+| Hosting | **Vercel** (Next.js app + API + cron) · **Render Background Worker** (BullMQ) · production **Redis** (TCP, persistence, `noeviction`) · **MongoDB Atlas** · **Cloudinary** | User decision, 2026-12-04. Costs are reported before deployment (`PHASE0_REPORT.md` §10) |
+| Scheduling | Vercel Cron (retention). **No `node-cron`** | |
+| Dev | Shopify CLI `shopify app dev` (tunnel + dev store) | |
+
+### Request authentication: the one door
+
+```
+Document load (admin iframe)  → ?shop=&host=&id_token=…
+   proxy.ts: per-shop CSP header  frame-ancestors https://{shop} https://admin.shopify.com
+   server: verify id_token → shop → ensureInstalled(shop) (token exchange if no offline token)
+API request (fetch from the app) → Authorization: Bearer <session token>
+   requireShopSession(request) → { shop, workspaceId, staffUserId(sub) }  or 401
+     + the X-Shopify-Retry-Invalid-Session-Request header, so App Bridge retries
+Webhook → verify X-Shopify-Hmac-Sha256 over the RAW body → shop from header
+Cron   → checkCronAuth (Bearer CRON_SECRET, 503 if unset)
+Google/Meta OAuth callback (top-level, no session token) → signed state + single-use nonce
+                                                         bound to workspaceId + shop
+```
+
+- **Where the token comes from** (proved live in Phase 0b):
+  - A document load from the admin: `?id_token=` in the URL.
+  - A `fetch()` and a Next.js client navigation: the `Authorization: Bearer` header, added
+    by App Bridge.
+  - **A page load with no token** (expired or missing): redirect to `/bounce` with every
+    query param except `id_token`, plus `shopify-reload=<same path and params>`. App Bridge
+    then **re-requests the page with `fetch()`** (header `X-Shopify-Bounce: 1`), so the token
+    arrives in **`Authorization`, not in the URL**. Pages must therefore accept the token
+    from either place.
+- **`lib/shopify-auth/session.ts` is the only place a session token is verified.**
+- **`lib/workspace/access.ts` is the only place a shop is mapped to a Workspace.** It keeps
+  the SaaS helper names (`assertWorkspaceAccess`, `loadWorkspaceView`) so the ported routes
+  change as little as possible. Its input is the verified session, not a user id plus a URL id.
+- Every API route authenticates **first**, before parsing the body. This is defence in
+  depth, even if `proxy.ts` grows checks.
+
+### URL shape
+
+- Pages: `/app/...` (for example `/app/campaigns`, `/app/pipelines/[pipelineId]/keywords`).
+- APIs: `/api/...` (for example `/api/pipelines/[pipelineId]/launch`).
+- **There is no `[id]` workspace segment anywhere.** The workspace always comes from the
+  session (decision **S3**).
+- Child resource ids (`pipelineId`, `campaignId`, …) are still always queried as
+  `{ _id, workspaceId }` (tenancy invariant 3).
+
+---
+
+## 4. Tenancy invariants (ported from the SaaS; "Workspace" = this installation)
+
+1. No workspace-owned collection is ever queried without a `workspaceId` filter. This covers
+   reads, writes, aggregations, counts and deletes.
+2. Authorization goes through exactly one helper chain: `requireShopSession`, then the
+   Workspace. Never write an inline `{ shopDomain: … }` predicate in a route.
+3. A document id is never an authorization check. Always query `{ _id, workspaceId }`.
+4. Credentials resolve from the Workspace on every platform call. There is no `.env`
+   merchant credential, no fallback and no silent substitution. If nothing is connected, the
+   feature is unavailable **and the reason is stated**.
+5. No data from one shop informs, enriches, aggregates, trains, benchmarks or decides
+   anything for another shop.
+6. Every cache key, prompt input, fingerprint, queue job, storage prefix and generated
+   artifact carries the `workspaceId`.
+
+**How this is enforced:** the repository layer `lib/db/repo/*` is the only code that may
+call the models, and `workspaceId` is always the first argument. A lint rule forbids value
+imports of `lib/db/models` from outside `lib/db/`. Both are ported from the SaaS (D9, D16).
+
+---
+
+## 5. Decisions
+
+Decisions D1–D67 in `../adpilot-saas/CLAUDE.md` **carry over**, except where an S-decision
+below supersedes them.
+
+**S1–S14 were approved by the user on 2026-12-04**, with the clarifications folded into each
+row. **S12 was confirmed by the Phase 0b live run.** The revisions that came out of
+Phase 0 research are marked "rev.".
+
+| # | Decision | Supersedes | Status |
+|---|---|---|---|
+| **S1** | Keep **Next.js 16 App Router** and use Shopify's auth APIs directly (`@shopify/shopify-api`, or direct HTTPS calls where the library lacks a feature). Move to React Router **only** if a genuine Shopify or technical requirement makes Next.js unsuitable. Phase 0a found none (`PHASE0_REPORT.md` §2) | — | ✅ approved 2026-12-04 |
+| **S2** | **Strict Polaris web components + App Bridge only.** No exceptions (§1 Rule 1). Tailwind, the custom UI kit, `globals.css`, the theme toggle, lucide and framer-motion are removed | SaaS UI stack | ✅ approved 2026-12-04 |
+| **S3** | **The Workspace comes from the verified Shopify session only.** URLs have no `[id]` segment, and the browser never names a workspace | D22 (adapted) | ✅ approved 2026-12-04 |
+| **S4** rev. | **Installation = connection.** Shopify managed install plus **token exchange with `expiring=1`**. Store `accessTokenEnc`, `refreshTokenEnc`, `accessTokenExpiresAt` and `refreshTokenExpiresAt`, all **encrypted** where they are tokens. Refresh before expiry under a **per-shop lock**, and **always store the new refresh token** that comes back. Transient refresh errors are retried. The terminal `401 invalid_request` sets `needs_reauth`, and the next app open runs token exchange again. Never run token exchange per request (it retires the worker's token). A daily cron refreshes tokens within 14 days of refresh-token expiry. Replaces the SaaS Shopify code-grant flow, `connections/shopify/{start,disconnect}`, `oauth/shopify/callback` and the domain input in `ShopifyConnectionPanel` | Shopify Phase 1 in the SaaS | ✅ approved 2026-12-04, revised per Phase 0 F1 |
+| **S5** rev. | **Uninstall and deletion follow Shopify's privacy rules.** `app/uninstalled`: set `uninstalledAt`, destroy all credentials immediately (Shopify; Google and Meta are revoked best-effort, then deleted), and refuse queued jobs. Its payload is not stored. `shop/redact` (+48 h): full cascade, including Cloudinary, Redis keys **and the workspace's audit rows**, leaving only a non-identifying deletion receipt. A **backstop cron cascades any shop uninstalled more than 25 days ago**, which keeps us inside the 30-day limit. Reinstalling before redaction keeps the data but requires Google and Meta to be reconnected. Settings warns permanently that live ad campaigns keep running after uninstall | D11 and the SaaS 24-month audit survival, for uninstalled shops | ✅ approved 2026-12-04, revised per Phase 0 F6 |
+| **S6** | Shopify staff user id (the ID token `sub`) replaces the SaaS `User._id` in every `*ByUserId` field (now optional strings). `User`, `PasswordResetToken`, `WorkspaceMember` and `WorkspaceInvite` are not ported | D4/D18 provenance | ✅ approved 2026-12-04 |
+| **S7** rev. | **Google/Meta OAuth runs top-level.** The embedded app calls `start` with its session token and gets a 60-second single-use **launch ticket**, then opens `/oauth/launch?ticket=` with `_top`. The server sets an `HttpOnly; Secure; SameSite=Lax` **first-party** cookie holding the nonce hash, then redirects to the provider. The callback checks the state signature and expiry (workspaceId + shop + staff sub + flow), **cookie nonce = state nonce**, the atomic single-use nonce claim, the exact redirect URI, and **PKCE (Google)**. It then returns to `https://{shop}/admin/apps/{client_id}/app/settings`. **Phase 0b proved the mechanics live:** a top-level `_top` page set and read back the `HttpOnly; Secure; SameSite=Lax` cookie, and a redirect to `https://{shop}/admin/apps/{client_id}/<path>` reopened the app embedded at that path with a valid `id_token`. (The real Google/Meta consent screens are tested in Phase 6) | The SaaS callback's next-auth session check | ✅ approved 2026-12-04; return path verified live |
+| **S8** | The store URL is the shop's primary domain (Admin API), and it cannot be edited. The Firecrawl store-knowledge flow is unchanged | `Workspace.websiteUrl` PATCH | ✅ approved 2026-12-04 |
+| **S9** | Minimum scopes: **`read_products` only**. Every additional scope needs a genuine feature reason and the user's approval. Direct API access from the browser is not enabled | — | ✅ approved 2026-12-04 |
+| **S10** | The product sync job (first import is automatic on install; a manual re-sync is available) plus `products/create`, `products/update` and `products/delete` webhooks | SaaS manual-only sync | ✅ approved 2026-12-04 |
+| **S11** | Own MongoDB database `adpilot_shopify`, own Redis prefix `adpilot_shopify`, own Cloudinary prefix `adpilot-shopify`. The guard refuses `adpilot_saas` and its variants | D12 (renamed) | ✅ approved 2026-12-04 |
+| **S12** | **Keep server-component data loading.** Phase 0b proved it live: the first load carries `?id_token`; a client navigation (`router.push`) reached the server component with a valid `Authorization: Bearer` token added by App Bridge; a load with no token recovers through the bounce page, whose re-request also carries `Authorization`. Every page still verifies the session itself before loading data | D24 | ✅ confirmed live 2026-12-04 (Phase 0b) |
+| **S13** | Resend and all authentication emails are removed | — | ✅ approved 2026-12-04 |
+| **S14** | No paid subscription at the initial launch. The cost ceilings stay. The design keeps room for Shopify-native billing later (a per-workspace plan field is reserved but unused) | — | ✅ approved 2026-12-04 |
+
+---
+
+## 6. Shopify-specific rules
+
+- **Webhooks.** Each is verified with HMAC-SHA256 (base64) over the **raw** body, using the
+  app secret. Read the body with `await request.text()` before any JSON parse, and compare
+  in constant time.
+  - **An invalid HMAC returns 401.** Shopify's review checks this for the compliance topics.
+  - A valid one answers 200 quickly; the slow work happens on the queue.
+  - **Never store a webhook payload.**
+  - **The compliance topics are declared in `shopify.app.toml`;** they cannot be registered
+    through the API.
+  - Topics:
+    - `app/uninstalled` → S5.
+    - `customers/data_request`, `customers/redact` → AdPilot holds no Shopify customer or
+      order data. Answer 200 and write an audit row with no personal data.
+    - `shop/redact` → the full cascade (S5).
+    - `app/scopes_update` → refresh the recorded granted scopes.
+    - `products/create|update|delete` → S10.
+- **Tokens** (S4):
+  - Only `lib/shopify/credentials.ts` decrypts or refreshes a Shopify token.
+  - Refreshes for one shop are serialised by a per-shop lock.
+  - The newest refresh token always replaces the stored one.
+  - Read `expires_in` from the response; never hard-code a lifetime.
+- **`shopify.app.toml`** is the source of truth for `client_id`, `application_url`,
+  `embedded = true`, `access_scopes`, the webhook `api_version` and webhook subscriptions.
+  Keep it in git. **Never put a secret in it.**
+- **Iframe rules:**
+  - Never set `X-Frame-Options`. Set `Content-Security-Policy: frame-ancestors
+    https://{shop} https://admin.shopify.com` per shop.
+  - Never navigate the top frame with `window.location`. Use App Bridge navigation, or
+    `open(url, "_top")` for external OAuth.
+  - Google and Meta consent screens refuse to load inside iframes.
+- **No cookie authenticates a request inside the iframe.** Third-party cookies are not
+  relied on anywhere.
+  - The only cookie is the **first-party, top-level** OAuth nonce cookie from S7. It lives
+    10 minutes and binds the browser that started a Google or Meta connect to the one that
+    finishes it.
+- **Session token failure:** answer 401 with header `X-Shopify-Retry-Invalid-Session-Request: 1`
+  so App Bridge fetches a new token and retries. Never redirect an API call to a login page;
+  there is no login page.
+- **Admin GraphQL:** one module, `lib/shopify/api.ts`. It is rate-limited and metered, and
+  a `200` response with `errors[]` is an error, never "no data". The token is decrypted only
+  inside `lib/shopify/credentials.ts` (`withShopifyAccessToken`), as in the SaaS.
+- **Products:** ads reference our `ShopifyProduct._id` (it survives a re-sync), as in the
+  SaaS. Product selection may use the App Bridge **Resource Picker**, but the server always
+  re-resolves the choice against `{ workspaceId, shopifyProductId }`.
+- **Admin links:** use the App Bridge / `shopify:admin/...` navigation scheme. Never build
+  `https://{shop}/admin/...` by string concatenation outside `lib/shopify/shop-domain.ts`.
+
+---
+
+## 7. Environment & database safety
+
+- Database name: **`adpilot_shopify`** (`MONGO_DB_NAME`). The guard (`lib/db/db-name.ts`,
+  ported) hard-fails in all of these cases:
+  - the URI and env names disagree;
+  - the URI has no database;
+  - the name is on the denylist, which is normalised and includes **`adpilot_saas`**.
+- `autoIndex: false`. Indexes are created only by `npm run db:sync-indexes`, which prints the
+  resolved name first.
+- Before **any** database write, migration, index build, seed or cleanup: verify and report
+  the resolved database name, and **STOP** if it is not `adpilot_shopify`.
+- A cleanup that deletes by id must first resolve what it is about to touch, and must never
+  run against a record that someone may be using.
+- **No per-merchant credential in `.env`.** Never add `SHOPIFY_ACCESS_TOKEN`,
+  `SHOPIFY_SHOP_DOMAIN`, `GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`,
+  `META_ACCESS_TOKEN` or any sandbox flag.
+- App-level keys that belong in `.env`:
+  - Shopify: `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL`, `SCOPES`,
+    `SHOPIFY_API_VERSION`.
+  - Google: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`,
+    `GOOGLE_OAUTH_REDIRECT_URI`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_API_VERSION`.
+  - Meta: `META_APP_ID`, `META_APP_SECRET`, `META_OAUTH_REDIRECT_URI`, `META_API_VERSION`.
+  - Security: `OAUTH_STATE_SECRET`, `TOKEN_ENCRYPTION_KEYS`, `CRON_SECRET`.
+  - Storage, data and AI: `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_URL`, `ANTHROPIC_API_KEY`,
+    `ASSISTANT_USE_HAIKU`, `REPLICATE_API_TOKEN`, `FIRECRAWL_API_KEY`, `DATAFORSEO_*`,
+    `CLOUDINARY_*`, `STORAGE_PROJECT_PREFIX`.
+  - Cost ceilings: `AI_COST_CEILING_*`.
+- **Removed compared with the SaaS:** `NEXTAUTH_*`, `AUTH_*`, `RESEND_API_KEY`,
+  `EMAIL_FROM_ADDRESS`, `SHOPIFY_OAUTH_REDIRECT_URI`.
+- **Never log:**
+  - a token, authorization code, session token, PKCE verifier or OAuth `state`;
+  - a client or app secret, an encryption key, or an `Authorization` header;
+  - a raw Google, Meta or Shopify API payload;
+  - a webhook body;
+  - a raw search term.
+
+---
+
+## 8. Ported disciplines (read the SaaS CLAUDE.md sections before touching these areas)
+
+These rules apply exactly as written in `../adpilot-saas/CLAUDE.md`:
+
+- **"Google & Meta data policy"**, including its NEVER list, the data classification table
+  and the retention table. Apply the same reasoning to Shopify data: products are life of
+  the installation; no customer or order data is stored unless the user approves a scope
+  and a classification for it.
+- **"Business logic rules":**
+  - Derive from real data or return null.
+  - Two voices, *derived* and *assumed*, never mixed.
+  - Unset is never zero.
+  - A failed read is never a finding.
+  - Sample-size gates come before the optimizer acts.
+  - **No automatic pausing on either platform (D1).**
+  - One implementation per rule.
+  - Gating returns `available` / `reason`, and the UI never re-decides it.
+  - Capability is checked live.
+  - Groundedness.
+  - Never advance a pipeline backwards.
+- **"Constraints & gotchas":**
+  - `connectMongo()` everywhere.
+  - `toSetUnset` to clear a field.
+  - `serializeDoc` before every JSON response.
+  - Explicit cascades only.
+  - Verify-and-repair for new optional paths.
+  - Value imports in test-adjacent pure modules use relative paths.
+  - No SDK instantiated at module scope.
+  - Job payloads carry ids only, never a token.
+  - Atomic claims.
+  - One workspace's failure never aborts a fan-out.
+  - SSRF guard (`assertPublicHttpUrl`) before every fetch of a user-supplied URL.
+- **Launch safety:**
+  - Google launches are one atomic mutate after a `validateOnly` pass (D36).
+  - Meta launches are ordered checkpoints with reconcile-by-name (D45).
+  - Everything is created **PAUSED**.
+  - A manual pause or budget change calls the platform **first**, then writes the local
+    status.
+
+---
+
+## 9. Polaris replacements for SaaS UI that Polaris cannot draw directly
+
+The user declined all UI exceptions (2026-12-04). Every item below is built with Polaris
+only.
+
+| SaaS | Polaris-only replacement | Status |
+|---|---|---|
+| `PerformanceCharts` (SVG bars and lines) | Metrics-card composition (totals and period change) plus a daily `s-table`. A missing day shows "—", never 0 | ✅ decided |
+| Ad mockups (Google search ad, Meta feed/story/carousel) | `s-box` + `s-image` + `s-text` + `s-badge` showing the same fields and warnings | ✅ decided |
+| Assistant drawer | A full `/app/assistant` Polaris page | ✅ decided |
+| `ImageCropper` (canvas) | **Option A:** Cloudinary crops on its side (`c_fill` with the target ratio and a gravity); the merchant picks the focus with `s-select` and approves an `s-image` preview. The cropped file is stored under the workspace prefix | ✅ decided by the user 2026-12-04 |
+
+---
+
+## 10. Checks
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint incl. tenancy rule + Polaris-only rule
+npm test            # node --import jiti/register --test over lib/** and components/**
+npm run build
+npm run db:verify   # resolves and prints the DB name; opens no connection
+shopify app dev     # local embedded run against a development store
+```
+
+- A phase is reported as "verified" only for what was **actually run**.
+  - Typecheck and tests prove construction.
+  - Only a run inside a development store's admin proves embedding, session tokens and
+    webhooks.
+  - Only a live call proves a provider integration.
+
+---
+
+## 11. File structure (target)
+
+```
+adpilot-shopify-app/
+├── CLAUDE.md  PLAN.md  AGENTS.md  README.md
+├── shopify.app.toml               app config, scopes, webhooks (no secrets)
+├── .env.example                   key names only
+├── proxy.ts                       per-shop CSP only; authenticates, redirects and blocks nothing
+├── vercel.json  render.yaml       Vercel cron (daily retention) · Render background worker (no values)
+├── app/
+│   ├── layout.tsx                 App Bridge + Polaris CDN scripts, shopify-api-key meta
+│   ├── page.tsx                   entry: forwards the admin query string to /app (which verifies and installs)
+│   ├── bounce/page.tsx            empty page; App Bridge re-requests the original path with a fresh token
+│   ├── app/                       all embedded pages (no workspace segment)
+│   │   ├── layout.tsx             s-app-nav (Dashboard, Campaigns, Optimization, Reports, Getting started, Settings)
+│   │   ├── page.tsx               dashboard
+│   │   ├── campaigns/ pipelines/ meta-pipelines/ meta-campaigns/
+│   │   ├── recommendations/ reports/ setup/ settings/ connections/ assistant/
+│   └── api/
+│       ├── webhooks/route.ts      ONE route for every topic (the TOML points all topics at /api/webhooks)
+│       ├── oauth/{google,meta}/callback/route.ts
+│       ├── cron/retention/route.ts
+│       └── …                      ported workspace APIs, minus the /workspaces/[id] prefix
+├── components/                    Polaris-only React components (ported)
+├── lib/
+│   ├── shopify-auth/              session-token verify, token exchange, webhook HMAC, ensureInstalled
+│   ├── workspace/access.ts        shop → Workspace (the one mapping)
+│   └── …                          ported domain modules (google-ads, meta-ads, keywords, copy,
+│                                  creative, crawl, store, ai, assistant, queue, storage, images,
+│                                  db, crypto, oauth, security, domain, ui, shopify)
+├── scripts/                       _bootstrap, verify-db-name, sync-indexes, check-env, worker, jobs-status
+└── types/
+```
+
+---
+
+## 12. Changelog
+
+### Phase −1: planning (2026-12-03)
+
+- Read the whole `../adpilot-saas` tree: about 950 files.
+  - App routes, API routes, components and `lib/**` were inventoried by area: auth and
+    tenancy, Google Ads, Meta Ads, Shopify/store/assistant/queue, and UI.
+  - The SaaS `CLAUDE.md` was read: decisions, invariants, data policy, schema, business
+    rules, gotchas and the changelog index.
+- Wrote this file and `PLAN.md`.
+- **No code was written. No dependency was installed. No database, Redis, Shopify, Google,
+  Meta or AI service was contacted. `../adpilot-saas` was not modified.**
+- **Not verified:**
+  - that Next.js 16 + App Bridge session tokens reach server components (S12, the Phase 0
+    spike);
+  - the currently supported Shopify Admin API version;
+  - the app's distribution type (custom vs public). It is an open question in `PLAN.md` §1.
+
+### Phase 0a: decisions confirmed and the architecture researched (2026-12-04)
+
+- **The user's answers** (`claude2.md`):
+  - a public App Store app;
+  - S1–S14 approved with clarifications (S12 conditional);
+  - **no UI exceptions**;
+  - Vercel + Render worker + Redis + MongoDB + the existing storage;
+  - reuse service credentials and never copy SaaS data or secrets.
+- **Research** (Shopify docs on 2026-12-04, plus the Next.js 16.2.6 source). The full
+  findings are in `PHASE0_REPORT.md`.
+  - **S4 revised: expiring offline tokens are mandatory** (F1).
+  - **S5 revised: 30-day deletion; audit rows are deleted at redaction** (F6).
+  - **S7 strengthened** with the launch ticket and first-party nonce cookie.
+  - **The Admin API is pinned to `2026-10`** (F4).
+  - **The Polaris lint is tightened:** `style`, `<svg>` and `<canvas>` are banned too.
+- **Verified statically:** Next 16.2.6's client router fetches RSC payloads with the global
+  `fetch()` and no `Authorization` header, so App Bridge interception should apply.
+- **Credential inventory:** names and hosts only; no value was printed or copied.
+- **Not verified:** everything that needs a live store. This is Phase 0b, blocked on the
+  user's `shopify app config link`:
+  - the first-load `id_token`;
+  - RSC requests carrying the session token in the running admin;
+  - expiring token exchange and refresh;
+  - webhook delivery;
+  - the OAuth return URL.
+- **No code written, no dependency installed, no service contacted** apart from Shopify's
+  public docs search and the npm registry (the Next.js tarball, read only). **`adpilot-saas`
+  was not modified.**
+
+### Phase 0b: live spike on the development store (2026-12-04)
+
+- **Setup:**
+  - The user created the app "Adpilot App" (`client_id` in `shopify.app.toml`) on the dev
+    store `plus-test-exzt8fri`.
+  - A throw-away Next.js 16.2.6 app in `_spike/` was run with `shopify app dev` and opened
+    in the store admin by the user.
+  - `_spike/` has been **deleted**.
+- **Verified live** (results from the spike's own log; no token, secret or webhook body was
+  logged):
+  1. **First document load** carries `id_token`, along with `shop`, `host`, `embedded`,
+     `hmac`, `session`, `timestamp`, `locale` and `admin_theme`. Its HS256 signature, `aud`,
+     `iss`/`dest` and `exp` all verified, and a staff `sub` was present.
+  2. **App Bridge and Polaris** loaded from the CDN. Next.js places its own `async` chunk
+     scripts ahead of App Bridge in `<head>`. App Bridge is still the first *synchronous*
+     script, and everything worked, so this is accepted.
+  3. **App Bridge adds `Authorization: Bearer`** to a plain `fetch()` to the app.
+  4. **Expiring token exchange** (`expiring=1`) returned 200: access token `expires_in`
+     about 3600 s, refresh token about 7,776,000 s (90 days), scope `read_products`.
+     **Refresh** returned 200 with a **new** refresh token, which confirms the
+     always-store-the-new-one rule. A **GraphQL Admin `2026-10`** shop query with the
+     refreshed token returned 200.
+  5. **401 + `X-Shopify-Retry-Invalid-Session-Request: 1`**: App Bridge fetched a new token
+     and retried once; the retry got 200.
+  6. **Client navigation** (`router.push`) reached the **server component** with a valid
+     `Authorization` token. **S12 is confirmed.**
+  7. **Bounce page.** A page load without a token was redirected to `/bounce` with
+     `shopify-reload`. App Bridge re-requested the page **with `fetch()` and an
+     `Authorization` header (`X-Shopify-Bounce: 1`), not with `?id_token`**.
+     - Found by reading `app-bridge.js` after two failed attempts.
+     - It has to be same-origin; a relative path is fine.
+     - `SHOPIFY_APP_URL` is **not** injected by the CLI into the web process, so it must
+       not be relied on in dev.
+  8. **Top-level round trip (S7).** `window.open(url, "_top")` from a button worked; a
+     `HttpOnly; Secure; SameSite=Lax` cookie was set and read back with the matching
+     nonce; a redirect to `https://{shop}/admin/apps/{client_id}/returned` reopened the app
+     **embedded at `/returned`** with a valid `id_token`.
+  9. **Webhooks.**
+     - `shopify app webhook trigger` (API version `2026-10`) delivered `app/uninstalled`,
+       `customers/data_request`, `customers/redact` and `shop/redact`. Each passed
+       raw-body HMAC verification and got 200.
+     - A forged HMAC and a missing HMAC each got **401**.
+     - These were CLI-triggered test deliveries. Shopify's own delivery of the
+       subscriptions declared in the TOML was not exercised.
+  10. **CSP**: `frame-ancestors https://{shop} https://admin.shopify.com` was set per shop,
+      with no `X-Frame-Options`.
+- **Tooling notes for Phase 1:**
+  - `shopify app dev` needs a root `package.json` with a lockfile, or
+    `--skip-dependencies-installation`.
+  - Run from a background shell, it needs stdin held open.
+  - The CLI auto-granted `read_products` on the dev store.
+- **Decisions changed:**
+  - S12 → ✅ confirmed.
+  - S7 return path verified.
+  - Image crop **option A (Cloudinary)** chosen by the user (§1, §9, `PLAN.md`).
+- **Not verified:**
+  - real Google/Meta consent screens (Phase 6);
+  - the refresh-token terminal `invalid_request` path;
+  - Shopify-originated webhook delivery (as opposed to CLI-triggered);
+  - production hosting.
+- **Leftovers:** `.env`, `.shopify/` and `extensions/` exist at the root and were created
+  by the user/CLI.
+  - `.env` was not opened.
+  - `.shopify/` must be git-ignored in Phase 1.
+- **`adpilot-saas` was not modified. No database, Redis or Cloudinary was touched.**
+
+### Phase 1: scaffold (2026-12-04)
+
+- **Created:**
+  - `package.json`: Next 16.2.6, React 19.2.4, mongoose 8, bullmq 6, ioredis 6, zod 4,
+    `@shopify/shopify-api` 15, `@shopify/app-bridge-react`, the App Bridge and Polaris
+    types, ESLint 9, TypeScript 5, jiti. These are the SaaS's major versions on purpose
+    (newer majors exist: Next 16.5, mongoose 9, ESLint 10, TS 7), so ported code behaves
+    the same.
+  - `tsconfig.json` (Polaris and App Bridge types).
+  - `next.config.ts` (`turbopack.root` pinned, plus `allowedDevOrigins` for the Cloudflare
+    tunnel).
+  - `shopify.web.toml`.
+  - `.env.example` (key names only).
+  - `.gitignore` (also `.shopify/`, `*.key`, `*.pem`, `keys/`).
+  - `AGENTS.md`, `README.md`.
+  - `app/layout.tsx` (`shopify-api-key` meta, App Bridge then Polaris from the CDN).
+  - A placeholder `app/page.tsx` that reads no session and shows no data.
+- **Lint** (`eslint.config.mjs` + `eslint-rules/polaris-only.mjs`):
+  - **Tenancy rule:** ported from the SaaS.
+  - **Polaris-only rule:**
+    - Banned imports everywhere: UI kits, Tailwind, clsx, icon packs, animation and
+      chart libraries, Polaris React, stylesheets.
+    - In `app/**` and `components/**`: no `className`, `style` or
+      `dangerouslySetInnerHTML`, and no raw `<svg>`, `<canvas>`, `<img>`, `<button>`,
+      `<input>`, `<select>`, `<textarea>`, `<table>`, `<style>`, `<video>` or `<iframe>`.
+    - **Inline ESLint config is disabled in those folders**, so an `eslint-disable`
+      comment cannot switch the rule off.
+  - **The one config-level exception:** Next's `no-sync-scripts` is off for
+    `app/layout.tsx` only, because Shopify requires App Bridge to load synchronously. It
+    is not a Polaris exception.
+- **Database guard:** `lib/db/db-name.ts` was ported with `EXPECTED_DB_NAME =
+  "adpilot_shopify"` and `adpilotsaas` added to the denylist. Its tests were ported, plus
+  new cases: every spelling of `adpilot_saas` is refused, and a copied SaaS URI beside
+  `MONGO_DB_NAME=adpilot_shopify` is refused as a mismatch. `scripts/_bootstrap.ts` and
+  `verify-db-name.ts` were copied unchanged. `scripts/check-env.ts` was adapted: Shopify
+  keys added, NextAuth/Resend/Shopify-code-grant keys now forbidden. Its keyring and
+  redirect-URI checks return when their modules are ported (Phase 2/3).
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔, `build` ✔.
+  - `npm test`: **48/48** pass. That includes `eslint-rules/polaris-only.test.ts`, which
+    lints probe code against the real config and shows every ban firing, the
+    `eslint-disable` bypass failing, and the tenancy rule allowing type-only imports.
+    ESLint runs in a plain-node child process because its ESM config loading fails under
+    jiti (`ERR_REQUIRE_ASYNC_MODULE`).
+  - `db:verify` with the real (empty) `.env` → STOPPED `uri_missing`. With a placeholder
+    URI on `adpilot_shopify` → OK. With `adpilot_saas` → STOPPED `forbidden_name`. No
+    connection was opened in any case.
+  - **`@shopify/shopify-api` 15.1.3 supports expiring tokens:** `tokenExchange({ expiring })`
+    sends `expiring=1`, and `refreshToken()` exists. This closes the Phase 0 open question.
+- **Not verified / notes:**
+  - The scaffold has not been run under `shopify app dev`.
+  - `/` is currently prerendered statically, so the `shopify-api-key` meta takes its value
+    at build time. Phase 2's entry page reads the session, which makes it dynamic.
+  - `.env` is still empty. `MONGO_URI` and the other values are needed for Phase 2.
+- **`adpilot-saas` was not modified (files were only read and copied). No database, Redis,
+  Shopify, Google, Meta or AI service was contacted.**
+- **`.env` filled (after Phase 1, user decision "option A", 2026-12-04):**
+  - The Shopify key/secret are **this app's own**, read from `shopify app env show`
+    through a pipe. The key matched the toml `client_id`.
+  - `TOKEN_ENCRYPTION_KEYS`, `OAUTH_STATE_SECRET` and `CRON_SECRET` were **newly
+    generated**.
+  - `MONGO_URI` is the SaaS cluster login with the database switched to
+    **`adpilot_shopify`**. `db:verify` ✔, `env:check` ✔.
+  - The stateless service keys (Anthropic, Replicate, Firecrawl, DataForSEO, Cloudinary,
+    Google/Meta app keys) were reused for development.
+  - Not copied: NextAuth/Auth, Resend, the SaaS Shopify keys, the SaaS secrets, Upstash and
+    the SaaS redirect URIs (this app's are set in Phase 6).
+  - No value was printed, and the SaaS `.env` was only read.
+  - **Recommended before production:**
+    - a dedicated Atlas user with `readWrite` on `adpilot_shopify` only;
+    - separate service keys;
+    - a separate Cloudinary environment.
+
+### Phase 2: Shopify auth and the tenant core (2026-12-04)
+
+- **Ported unchanged from the SaaS:** `lib/crypto/envelope.ts`; `lib/db/{serialize,update,verify-write}.ts`;
+  models `JobRun`, `WorkspaceUsage`, `shared-types`, `enums`; `lib/queue/{job-types,cost,claims,keys}.ts`;
+  repos `job-runs`, `usage`; `lib/shopify/{error-details,shop-domain}.ts`; `lib/domain/vocabulary.ts`.
+  Their tests came with them.
+- **Adapted:**
+  - `lib/db/mongo.ts`: global renamed `__adpilotShopifyMongo`.
+  - `AuditLog` + `repo/audit.ts`: `deleteAuditForWorkspace`, because audit rows are erased at redaction (S5). `userId` holds the staff `sub` (S6).
+  - `vocabulary.ts`: new audit actions `app.installed`, `app.reinstalled`, `app.uninstalled`,
+    `app.scopes_updated`, `compliance.customers_data_request`, `compliance.customers_redact`,
+    `compliance.shop_redact_skipped`, `shopify.reauth_required`.
+  - `shop-domain.test.ts`: trimmed to the domain guard. The SaaS OAuth/HMAC/scope tests belonged to the
+    removed code-grant flow.
+- **New:**
+  - **Models and repos:**
+    - `Workspace`: `shopDomain` unique, `uninstalledAt`, shop details; no owner.
+    - `ShopifyConnection`: two envelopes, two expiries, refresh lock, `needsReauthAt`.
+    - `DeletionReceipt`: keyed by an HMAC of the shop, with no domain, id or name.
+    - Repos `workspaces`, `shopify-connections` and `deletion-receipts`.
+  - **`lib/db/cascade.ts`:** `eraseShop` runs credentials first and the workspace last, then writes a receipt. It refuses a shop that
+    has reinstalled, and audits the refusal.
+  - **`lib/shopify-auth/`:**
+    - `session-token` (our own HS256 verifier);
+    - `token-exchange` (exchange + refresh);
+    - `webhook-hmac`, `session`, `page` (bounce), `install` (`ensureInstalled`), `webhooks`.
+  - **`lib/shopify/credentials.ts`:** expiring tokens, a Mongo per-shop refresh lock, wait-for-peer, and the terminal path
+    (destroy, needs-reauth, audit).
+  - **`lib/shopify/api.ts`:** the transport, plus the once-per-install shop query.
+  - **`lib/workspace/access.ts`** and **`lib/ui/workspace-view.ts`**.
+  - **Routes:** `app/api/webhooks/route.ts` (one route for every topic); `proxy.ts` (per-shop CSP only);
+    pages `/` (forwards to `/app`), `/app` (verify → `ensureInstalled` → shop name, domain, storefront, currency;
+    "—" when absent) and `/bounce`; `app/app/layout.tsx` (`s-app-nav`).
+  - **`scripts/sync-indexes.ts`:** current models only.
+  - **`types/app-bridge-jsx.d.ts`:** App Bridge 0.7.5 types `s-app-nav` on the global `JSX`, which React 19 does
+    not read; this re-declares it on `React.JSX` (types only). The Polaris `s-link` type has no
+    `rel`, so the nav "Home" link carries no `rel="home"`.
+- **Decisions and changes recorded:**
+  - **`@shopify/shopify-api` removed.** Its `decodeSessionToken` error message embeds the raw token, and it
+    does not check `iss`/`dest`. Auth uses our own verifier plus direct HTTPS (S1 allows this). §3 is updated.
+  - **One webhook route** (`/api/webhooks`), matching the TOML; §11 is updated.
+  - **`OAuthFlowState` and `lib/oauth/state.ts` are deferred to Phase 6.** S7 rewrites them around
+    shop + staff `sub` + a launch ticket, and nothing in Phase 2 uses them.
+  - **Not yet ported in `lib/shopify/api.ts`:** the SaaS per-workspace rate limit and cost metering.
+    They arrive with Redis and the queue (Phases 3–4), before the product sync. Phase 2's only caller is one
+    shop query per install.
+  - **`shop/redact` runs inline in the webhook** for now. It moves to the queue in Phase 4, when the cascade grows
+    to cover Redis and Cloudinary.
+  - **Accepted narrow race:** two tabs opening a brand-new install together may both exchange tokens. This
+    self-heals through needs-reauth on the next open (documented in `install.ts`).
+- **Dependencies:** added `mongodb-memory-server` ^11 (dev). Its postinstall was skipped by npm's
+  install-script policy, so the binary downloads on first use.
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔, `build` ✔ (routes `/`, `/app`, `/bounce`, `/api/webhooks`, all dynamic, plus the proxy).
+  - `npm test`: **201/201** pass. New tests:
+    - session token: signature, alg, exp/nbf tolerance, aud, iss = dest, non-shop dest, no token in results.
+    - token endpoint: `expiring=1` body; classification of 400/401/429/5xx, network and malformed responses; a bad shop
+      never fetched.
+    - webhook HMAC: forged, missing and re-serialised bodies.
+    - `bounceUrl` (never carries `id_token`; rooted paths only).
+    - `frameAncestors` (hostile `shop` values).
+    - **`lib/db/tenant-core.test.ts`** (21 tests, real in-memory mongod, fake Shopify fetch):
+      - install, a cheap re-open, concurrent first opens creating one workspace, and tokens never stored in plaintext;
+      - refresh presenting the newest refresh token;
+      - **4 concurrent callers → 1 refresh**;
+      - terminal refresh → envelopes destroyed + needs-reauth + audit → the next open re-exchanges;
+      - a transient refresh keeps the credential;
+      - cross-workspace ciphertext fails AAD;
+      - forged HMAC → 401 with no change; uninstall destroys the token; reinstall keeps the workspace;
+      - scopes update; the customers topics audit without personal data; redact refused on a reinstalled shop;
+      - redact erases every row of that shop only and leaves a receipt naming neither shop nor id, and a repeat
+        delivery is a no-op;
+      - **cascade coverage**: every model with `workspaceId` is in `CASCADE_COLLECTIONS`.
+  - **First database write:** `db:verify` → `adpilot_shopify` OK, then `db:sync-indexes`. The live
+    connection was confirmed on `adpilot_shopify`, and indexes were built on `workspaces`, `shopify_connections`,
+    `audit_logs`, `job_runs`, `workspace_usage` and `deletion_receipts`. No document was written.
+- **Incident: `.env` was found empty (0 bytes, modified 11:57:17)**, after it had been filled and verified at
+  11:56:55–11:57:04. No command of mine wrote to it then. The likely cause is an editor tab holding the old empty
+  file, or the Shopify CLI dev process running at the time. It was **refilled with the same approved
+  script**, which refuses to overwrite a non-empty file. The encryption key, OAuth state secret and cron
+  secret were **regenerated**; nothing had been encrypted with the old ones, since no DB write had happened yet.
+  `db:verify` ✔, `env:check` ✔. No value was printed. **Watch for this recurring.**
+- **Live check in the dev store `plus-test-exzt8fri` (verified; read-only DB inspection printed no token):**
+  - **Install and open:** `/app` loaded embedded and showed the real shop name, domain, storefront and currency.
+    The database held one workspace and one connection with **both tokens as encrypted envelopes** (no
+    plaintext token pattern in the row), access expiring in about 60 min and refresh in 90 days, the staff
+    `sub` recorded, and an `app.installed` audit row.
+  - **Forged webhook** through the tunnel → **401**.
+  - **CLI-triggered** `customers/data_request` and `customers/redact` wrote audit rows with no customer data.
+    `shop/redact` and `app/scopes_update` for the CLI sample shop changed nothing (no receipt; our workspace
+    untouched).
+  - **Real uninstall from the admin.** This was **Shopify's own delivery** of the TOML-declared
+    `app/uninstalled`, not a CLI test. It set `uninstalledAt`, deleted both envelopes, set status `revoked`
+    and wrote an `app.uninstalled` audit row.
+  - **Reinstall** (managed install, then the dev preview): the same workspace was reactivated, a fresh
+    exchange stored new encrypted tokens, and an `app.reinstalled` audit row was written. There is still
+    one workspace and no receipt.
+  - **Dev note:** after an uninstall, the admin showed "Find this app in the pages where you work" until
+    `shopify app dev` was restarted. The toml `application_url` is still Shopify's placeholder, and the
+    dev preview (which supplies the tunnel URL) had ended. The production URL is set at deploy.
+- **Still not verified:**
+  - Shopify's own delivery of `shop/redact` (48 h after uninstall) and of the customers topics (only CLI
+    tests so far);
+  - the refresh-token terminal path against real Shopify (tested with a fake);
+  - production hosting.
+- **Cleanup:** a temporary read-only inspection script (`scripts/_inspect-shop.tmp.ts`) was used for the
+  live check and then deleted.
+- **`adpilot-saas` was not modified** (it was only read). No Redis, Cloudinary, Google, Meta or AI service was contacted.
+
+### Phase 3: the domain layer (2026-12-04)
+
+- **Ported** (copied from `../adpilot-saas`, which was only read): 495 files of `lib/**` with their tests,
+  covering domain, security, oauth, google-ads, google-merchant, meta-ads, keywords, copy, creative, images,
+  storage, crawl, store, campaigns, ai, assistant and the ui helpers, plus every remaining model and repo.
+  - The models barrel was rebuilt without `User`, `PasswordResetToken`, `WorkspaceMember`/`Invite` (S6) and
+    `OAuthFlowState` (Phase 6, S7). **42 models.**
+  - **Queue library modules ported early,** because the domain layer imports them: `rate-limit(-redis)`,
+    `payload`, `retention`, `worker-health` and `redis`. The worker, handlers, enqueue, queues, guard, execute,
+    fan-out, retry and cron-auth wait for Phase 4.
+  - `components/ui/format.ts` (pure formatting helpers, no JSX) was ported because a lib test imports it.
+- **Adaptations** (each forced by S3/S4/S6/S8/S13; no business rule changed):
+  - **Phase 2 miss, fixed:** `lib/queue/keys.ts` had been copied with the SaaS namespaces.
+    - It is now Redis `adpilot_shopify`, storage prefix `adpilot-shopify`, and fingerprint salt
+      `adpilot_shopify.fingerprint.v1`.
+    - The Redis connection name and global (`__adpilotShopifyRedis`) were renamed too, and the test DBs use
+      `adpilot_shopify`.
+    - **Never used for a write** (nothing reached Redis or storage before the fix).
+  - **App URLs** `/workspaces/{id}/…` → `/app/…` in `setup-progress`, `recommendations`,
+    `connection-problems`, `quick-jump`, `next-step`, `meta-ads/launch-review`, `assistant/context`,
+    `assistant/guide/pages` and `assistant/page/snapshot`.
+    - `friendly-errors.workspaceIdFromPath` → `isAppPath`.
+    - The assistant's page-path check now accepts only `/app` and `/app/…`; a path cannot name another
+      workspace.
+  - **Removed (not ported):**
+    - `quick-jump.businessItems`, the workspace switcher;
+    - `PublicWorkspace.role` (owner/member); `shopDomain` was added in its place;
+    - the team role and `auth.password_reset_*` / `team.*` audit actions in `vocabulary.ts`. Nothing can
+      write them, and no stored row carries them.
+  - **Store identity:** new `lib/workspace/store-identity.ts`.
+    - Name = the shop name, else the `*.myshopify.com` domain.
+    - Website = the primary domain, else the shop's own URL, built through `shopAdminUrl`.
+    - Used by `toPublicWorkspace`, the assistant authorizer and setup-progress wording ("taken from your
+      Shopify store", "your store's primary domain"). The business and website steps are always done,
+      because the install is the Shopify connection.
+  - **Guards take the Request:**
+    - `authorizeAssistant(request)`;
+    - `guardCopyRoute` / `guardAdGroupCopyRoute(request, params)`;
+    - `authorizeLocalImages(request, pipelineId, …)`.
+
+    Each goes session → `assertWorkspaceAccess`. `userId` is the staff `sub` or null (S6).
+  - **`lib/db/cascade.ts`:**
+    - The team step is gone.
+    - Shopify credentials are destroyed through `destroyShopifyCredentials`.
+    - Audit rows are deleted before the workspace (S5).
+    - `CASCADE_COLLECTIONS` (41) and `eraseShop` now cover every collection.
+    - Pending: the Redis queued-jobs guard (Phase 4).
+  - **`lib/shopify/api.ts` is now metered**, as Phase 2 promised: rate limit `shopify_admin_read` → reserve
+    `shopify_admin` → credential → request; the reservation is released if the call never left. The SaaS
+    product page query was added (`fetchProductPage(options, deps)`). `ensureInstalled` passes injectable
+    `rateLimitStore`/`costLedger`; tenant-core tests use `MemoryRateLimitStore`.
+  - **`lib/oauth/app-origin.ts`** reads `SHOPIFY_APP_URL` instead of `NEXTAUTH_URL`/`AUTH_URL`, which
+    check-env forbids. Unset falls back to the request origin, as before.
+  - **`lib/ui/steps.ts`** holds the checklist types, so `setup-progress` no longer imports a UI component.
+  - **`.env.example`** now has the SaaS's `ASSISTANT_USE_HAIKU=false` block. It was missing since Phase 1.
+- **Shopify API version:** `2026-10` everywhere (`app-config` default, `.env.example`, `shopify.app.toml`).
+  - It was verified as the latest stable on 2026-12-04 (Phase 0a research) and used live in Phases 0b/2.
+  - No bump was needed. It was not re-checked against the docs today beyond that.
+- **`scripts/sync-indexes.ts`:** targets all 42 models, checked against `mongoose.modelNames()` (no
+  missing, no extra). **Not run.** Building the new collections' indexes is a DB write that awaits approval.
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔ (0 warnings), `build` ✔.
+  - `.env` intact (1,903 bytes).
+  - **Tests: 3,311 run, 3,110 pass, 201 fail. Every failure is accounted for in `PHASE3_TESTS.md`:**
+    - **23 fail in the SaaS too.** The same tests fail when the SaaS's own suite runs on a scratchpad copy of
+      its source on this machine (4,056 run / 42 fail). Their source-scanning boundary tests assume `/`
+      paths and LF line endings, which fails on Windows with CRLF files. This is not caused by the port.
+    - **178 read source a later phase ports:** Phase 5 routes, pages and components (166), Phase 4 worker
+      handlers (7), Phase 6 OAuth routes (4), and one that reads `ADPILOT_SAAS_BUILD_SPEC.md` (needs a
+      decision).
+    - **0 other failures.**
+  - Dropped and changed tests, with reasons, are in `PHASE3_TESTS.md` §C:
+    - password-reset ×2, team-access, invite-token and create-once are dropped;
+    - oauth/state goes to Phase 6, queue ×7 to Phase 4, components ×20 to Phase 5;
+    - 14 code-grant/disconnect scans in `lib/shopify/boundary.test.ts` are dropped and the rest re-pointed;
+    - the shopify-connection tests were adapted, and "shopDomain NOT unique" was inverted.
+- **Found by the adapted scans and fixed:** `store-identity.ts` had built a shop URL by string
+  concatenation. It now goes through `shopAdminUrl`.
+- **Not verified:**
+  - **No live run in the dev store in this phase.** Phase 3 has no new UI or route; `/app` was not reopened.
+  - On Windows, the SaaS's Windows-sensitive boundary scans (the 23) check nothing. They would on Linux CI.
+    Making them path- and CRLF-agnostic is a proposed follow-up, not done.
+- **`adpilot-saas` was not modified** (read only; the baseline ran on a copy in the session scratchpad, without
+  its `.env`). No database, Redis, Cloudinary, Shopify, Google, Meta or AI service was contacted.
+
+### Phase 4: queue, worker, cron (2026-12-04)
+
+- **Ported** (copied from `../adpilot-saas`, which was only read): `lib/queue/{enqueue,queues,guard,execute,
+  fan-out,retry,cron-auth,worker}.ts`, `lib/queue/handlers/*`, `scripts/worker.ts`,
+  `app/api/cron/retention/route.ts`, `vercel.json` (same schedule, 03:15 UTC, `maxDuration` 60) and the queue
+  tests. BullMQ prefix and Redis namespace: `adpilot_shopify`.
+- **Job types.** The six SaaS job types are kept unchanged. Changes:
+  - `workspace.hard_delete` → **`shop.redact`** (S5). Payload `{ trigger: "shop_redact" | "backstop",
+    uninstalledAt }`, 5 attempts, 5-minute timeout. The handler drains this shop's queued jobs from every queue,
+    then runs `eraseShop(…, { queuesDrained: true })`, so the receipt no longer lists a pending
+    `redis_queued_jobs` step. It writes no success audit row, because the erasure deletes the workspace's audit
+    rows (S5).
+  - **New `shopify.token_refresh`** (S4 refresh-token keeper): one forced refresh under the per-shop lock.
+    A retryable failure is retried (`platform`); a terminal one is not (`not_authorized`). The credential
+    boundary still records needs-reauth, as in Phase 2.
+- **Guard (`lib/queue/guard.ts`), adapted as PLAN.md says: the store must be installed, instead of the user
+  owning the workspace.**
+  - Ordinary jobs need a live installation. They are refused with `workspace_uninstalled` after
+    `app/uninstalled`, and with `workspace_gone` once the shop has been erased.
+  - `shop.redact` needs the store to be **still uninstalled**; a reinstall gives `workspace_reinstalled`, so
+    nothing is erased. For the backstop trigger, 25 days must also have passed since the uninstall time stored
+    on the Workspace row (not the payload's value).
+  - **Removed:** the SaaS ownership/member branch (`owner_changed`). A worker cannot ask Shopify about staff
+    permissions; the enqueuer's staff `sub` stays in the payload as provenance only. `execute.ts` no longer
+    loads members; a refusal for an erased workspace is audited with a null workspace id.
+- **`shop/redact` webhook** now **enqueues** `shop.redact` with a fixed job key per uninstall
+  (`redact-<uninstalledAt ms>`), so a re-delivery is one job. If Redis is not configured or not reachable, it
+  falls back to the Phase 2 inline erasure, so the webhook never fails for lack of a queue.
+- **Daily cron (`/api/cron/retention`).**
+  - Inline: `audit_logs` older than 24 months, and the application usage row.
+  - Fan-outs (one workspace's failure never stops the run):
+    - `retention.sweep` for every installed shop;
+    - **deletion backstop:** `shop.redact` (trigger `backstop`) for every shop uninstalled more than 25 days
+      ago (`listUninstalledBefore`);
+    - **refresh-token keeper:** `shopify.token_refresh` for every installed shop whose refresh token expires
+      within 14 days.
+  - Returns 503 with `wouldHaveEnqueued` counts when the queue is not configured.
+  - **Dropped:** the password-reset-token purge (S13) and the expired-OAuth-flow purge. OAuthFlowState returns
+    in Phase 6 with S7.
+- **Retention table (`lib/queue/retention.ts`).**
+  - `workspaces (soft-deleted)` 7 days (D11) → `workspaces (uninstalled)` 25 days (S5).
+  - `password_reset_tokens` removed (not ported).
+  - `oauth_flow_states` is `present: false` until Phase 6.
+  - The product and token rows now describe uninstall/redaction instead of disconnect/soft-delete.
+- **Production readiness (new in this app).**
+  - **Heartbeat** (`lib/queue/heartbeat.ts`): the worker writes `adpilot_shopify:worker:heartbeat` (a
+    timestamp only) every 15 s with a 60 s TTL, and deletes it on a clean shutdown.
+  - **In-app banner:** `/app` shows a Polaris `s-banner` (warning) when the heartbeat is missing or stale, or
+    when Redis is unreachable.
+  - **Stalled jobs:** BullMQ's stalled check (`stalledInterval` 30 s, `maxStalledCount` 2) was already
+    ported; each event is now logged with the queue name and job id only.
+  - **Bounded SIGTERM drain:** in-flight jobs get 280 s, below Render's `maxShutdownDelaySeconds: 300`; past
+    that the worker exits 1 and the job is recovered by the stalled check and `STALE_CLAIM_MS`.
+  - **`npm run jobs:status`:** read-only per-queue counts plus heartbeat age. It prints no id, payload or
+    `REDIS_URL`. Exit 0 = running, 2 = no fresh heartbeat, 1 = Redis unreachable.
+  - **`render.yaml`:** a Background Worker on the Standard plan, `npm run worker`, Node 22,
+    `autoDeploy: false`. Every variable is `sync: false`, so there are no values in git.
+  - **Log alert patterns:** in README "Operations".
+- **Boundary fix found by the scans.** The cron route had imported `REFRESH_KEEPER_WINDOW_MS` from
+  `lib/shopify/credentials` (the credential boundary). The constant moved to the leaf module
+  `lib/shopify/refresh-keeper.ts`.
+- **Tests adapted:**
+  - `guard.test.ts` was rewritten. `execute.test.ts`, `retention.test.ts` and `tenancy.test.ts` were adapted
+    (the proxy test now asserts that the proxy cannot intercept a cron route, since there is no public-path
+    list).
+  - The job-type rename was applied in `claims`, `payload`, `retry` and `keys`.
+  - Details are in `PHASE3_TESTS.md` "Phase 4 addendum".
+  - `shopifyTokenRefreshHandler` gained a test-only `fetchImpl` factory.
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔ (0 warnings), `build` ✔ (adds `/api/cron/retention`). `.env` intact (1,903 bytes).
+  - **Tests: 3,437 run, 3,231 pass, 206 fail. All 206 are accounted for:**
+    - 34 also fail in the SaaS on this machine (Windows paths/CRLF). This includes 11 `lib/queue/tenancy`
+      scans; **all 29 tenancy tests pass on a scratchpad copy with LF endings and `/` paths.**
+    - 172 read files a later phase ports: Phase 5 (167), Phase 6 (4), and the spec document (1).
+    - 0 other failures.
+    - The 6 tests deferred to Phase 4 now pass.
+  - New tests: heartbeat (5), plus 5 in `tenant-core.test.ts` against an in-memory mongod:
+    - queued `shop/redact` and its duplicate;
+    - the fallback when the queue is down;
+    - the `shop.redact` handler with the real guard (erases A only, receipt has no pending queue step, a
+      reinstalled shop is refused);
+    - the backstop enumeration;
+    - the keeper handler (ok, transient → `platform`, terminal → `not_authorized`, no token in any result).
+  - **Live, against local Redis (Memurai, `localhost:6379`) and the `adpilot_shopify` database (connection
+    only, no write):**
+    - `jobs:status` showed 8 empty queues and "NOT RUNNING".
+    - `npm run worker` confirmed the live database name, registered all 8 `adpilot_shopify:*` queues and
+      printed "ready".
+    - `jobs:status` then reported "RUNNING".
+    - SIGTERM → "finishing in-flight jobs…" → "stopped cleanly", exit 0, and `jobs:status` immediately showed
+      "NOT RUNNING" (the heartbeat was cleared).
+    - **On Windows an external SIGTERM cannot reach a Node handler,** so a scratchpad wrapper emitted SIGTERM
+      inside the process. The handler and shutdown path are the real ones; OS signal delivery itself was not
+      tested (it happens on Render's Linux).
+- **Known residual (documented, not fixed).** A duplicate `shop/redact` delivery that races a running erasure can
+  leave one `job_runs` row for the erased workspace. That row holds a UUID and a job type only, no shop data, and
+  the 30-day `job_runs` sweep cannot reach it once the workspace is gone.
+- **Not verified:**
+  - **No job was executed by the live worker.** Every handler would write to the database, which needs approval.
+  - The cron route was not called live (it writes audit rows and enqueues jobs).
+  - The banner was not seen in the dev store's admin.
+  - Render and Vercel deploys were not run.
+  - Redis persistence and `noeviction` must be checked on the production Redis.
+- **Still awaiting the user's decision (from Phase 3):**
+  - `npm run db:sync-indexes` (a database write);
+  - the `ADPILOT_SAAS_BUILD_SPEC.md` test;
+  - making the Windows-sensitive scans path- and CRLF-agnostic.
+- **`adpilot-saas` was not modified** (it was only read). No Cloudinary, Shopify, Google, Meta or AI service was
+  contacted. No database document was written.
+
+### After Phase 4: the three Phase 3 decisions carried out (2026-12-04, user approval)
+
+- **`npm run db:sync-indexes` run.**
+  - `db:verify` resolved `adpilot_shopify`. The script confirmed the live connection on `adpilot_shopify`
+    before its first operation.
+  - Indexes were synced on all 42 collections there. Only index definitions changed; no document was written.
+  - **The SaaS database (`adpilot_saas`) was never opened, and nothing in `../adpilot-saas` was changed.**
+- **`ADPILOT_SAAS_BUILD_SPEC.md` copied into the repo root** as a reference.
+  - It is byte-identical to the SaaS copy (`cmp`).
+  - It was scanned before copying: no secrets, credentials, emails or credentialed URLs.
+  - **The test that read it was dropped**: `lib/db/repo/assistant-stream.test.ts`, "POLICY BASIS (spec §3.5)".
+    Its code-only assertion (the two non-persisted live reads) is kept as a small test of its own.
+- **Source-scanning tests made path- and line-ending-agnostic.**
+  - New helper `lib/testing/source-scan.ts`: `repoRel(root, full)` gives `/` paths and `readSourceText(path)`
+    gives LF text.
+  - 14 test files now use it instead of `path.slice(ROOT.length + 1)` / `relative(...)` / `readFileSync(..., "utf8")`.
+    No assertion was changed (each file was diffed against the SaaS original).
+  - **Found while doing this:** two Meta tests (`asset-compatibility` "MISSING OAUTH PERMISSION",
+    `oauth-scopes-alignment` "THE OLD GRANT") were **date time-bombs**, not Windows issues. Their fixture token
+    expired on 2026-11-23 and they used the real clock. They now pass a fixed `now` (2026-09-24, the fixture's own
+    moment). The same tests fail in the SaaS for the same reason.
+  - **Not fixed, needs a decision:** `google-ads/launch-safety` "the launch path logs NOTHING" contradicts
+    `google-ads/launch-retry` "the worker logs which refusal or platform stage stopped a launch, as codes only".
+    The handler logs codes only, and the later test was written for that. This fails on every OS, in the SaaS
+    too. The logging was left as is.
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔.
+  - **Tests: 3,438 run, 3,257 pass, 181 fail.**
+    - 180 read routes, pages or components that Phases 5 and 6 port. That includes 8 of the former
+      Windows-baseline tests, which now get past the path problem and stop at a later-phase file.
+    - 1 is the launch-safety / launch-retry contradiction.
+    - **0 fail because of Windows paths, CRLF or the clock**: the 34 Windows-baseline failures are down to the
+      9 just described, and 25 now pass.
+- **Follow-up, done after "go ahead" (before Phase 5):** `google-ads/launch-safety` now checks that the launch
+  handler logs only `[launch]` lines built from an allow-list of ids, codes and our own sentences. The pure modules
+  `launch.ts` and `campaign-plan.ts` must still log nothing. This resolves the contradiction above; the handler's
+  logging was not changed.
+
+### Phase 5: store catalogue and store knowledge (2026-12-04)
+
+- **Ported routes** (copied from `../adpilot-saas`, which was only read). Each authorizes through
+  `requireWorkspace(request)` first. The workspace comes from the session (S3), and audit and enqueue user ids are the
+  staff `sub` (S6).
+  - `GET`/`POST /api/shopify/sync`:
+    - GET returns the free status;
+    - POST re-syncs. It refuses with 409 when there is no access or `read_products` is missing, and answers 503 when
+      the job was not queued. Wording changed for S4: "reopen the app", not "connect the store".
+  - `GET /api/shopify/products`: unchanged projection.
+  - `/api/store`, `/api/store/{crawl,recrawl,niche,seeds,activate}`:
+    - the step logic is unchanged;
+    - **the URL is `storeWebsiteUrl(workspace)`**: the shop's primary domain, else its myshopify URL (S8), never
+      taken from a request;
+    - error text points to Shopify → Settings → Domains instead of an editable field;
+    - `activate` writes the business-type hint through the new `updateWorkspaceBusinessKind(workspaceId, kind)`, which
+      replaces `updateWorkspaceForOwner` (there is no owner, S3).
+- **Shared loader** `lib/ui/shopify-sync-view.ts`: one implementation of the sync status, used by both the GET route
+  and the settings page's first paint. `lib/ui/shopify-sync-client-view.ts` is a pure mapper, because a server
+  component cannot call a function exported from a `"use client"` module.
+- **Automatic first import (S10)** in `lib/shopify-auth/initial-sync.ts`, called at the end of `ensureInstalled`.
+  - It queues `shopify.product_sync` (trigger `initial`) with run id `install-<install ms>`. Reopening the app offers the
+    same id again, so it stays one job.
+  - It also runs on a later open while no outcome has been recorded (`"idle"` counts as none). This recovers an
+    install that happened while Redis was down.
+  - A reinstall gets one fresh sync, because webhooks were not delivered while the app was uninstalled.
+  - It never throws into the install.
+  - It is **audited only at the install or reinstall moment**. Found live: the queue's duplicate check is time-based
+    and reported every re-add of a *waiting* job as new. That is a pre-existing SaaS `enqueue.ts` behaviour, recorded
+    here and not changed.
+- **Product webhooks (S10).**
+  - `shopify.app.toml` subscribes to `products/create`, `products/update` and `products/delete` (needs `read_products`
+    only).
+  - The handler checks the HMAC first. It reads **only the product id** from the body; nothing from the payload is
+    stored or logged.
+  - **create/update** queue the new job type **`shopify.product_refresh`**:
+    - The job key is `evt-<X-Shopify-Event-Id>`, so a re-delivery is one job. Without a valid event id it falls back
+      to a per-delivery key.
+    - Retry policy: 3 attempts; timeout 2 min.
+    - The job reads the product through a new Admin query `product(id:)` with the **same field list** as the page
+      query, then normalises it with `normalizeProduct`.
+    - It upserts the row, keeping its `_id` and **not** rewriting `syncBatchId`, and stamps `webhookRefreshedAt`.
+    - If Shopify says the product does not exist, the row is removed. A reply without a `product` key is a failure,
+      not a deletion.
+    - If the queue is not configured or Redis does not answer, the refresh runs inline.
+  - **delete** removes `{workspaceId, shopifyProductId}` inline.
+  - An unknown or uninstalled shop, or an unreadable body, gets a 200 no-op.
+- **Sync-cleanup race (adaptation of `lib/shopify/sync.ts` and the product repo).**
+  - `deleteNotInBatch(workspaceId, syncBatchId, runStartedAt)` spares rows a webhook refreshed at or after the run
+    started. Without this, a product created in the admin during a sync was deleted by that sync's cleanup.
+    Mutation-checked.
+  - New model field: `ShopifyProduct.webhookRefreshedAt`.
+- **Bug found by the live run and fixed: concurrent full syncs deleted each other's rows.**
+  - What happened: an install-time import and a manual Sync were claimed in the same millisecond. Each walked the
+    catalogue under its own batch id, and each end-of-run cleanup deleted the other's rows. The result was **72 of 372
+    products**.
+  - The same latent race exists in the SaaS (two Sync presses from two tabs). Phase 5's automatic import made it
+    likely.
+  - **Fix:** an atomic per-shop full-sync lock, `ShopifyConnection.productSyncLock{Until,Id}`, using the same pattern
+    as the refresh lock. The TTL is the job timeout plus 60 s, and the same run may re-claim it. A second run returns
+    `claim_held`, which is retried with backoff and touches nothing.
+  - After the fix, a solo re-sync restored all **372**. No ads existed, so nothing referenced the deleted rows.
+- **Polaris UI** (CLAUDE.md §1; no `className`, `style`, SVG or raw HTML):
+  - **`/app/settings`** (`app/app/settings/page.tsx`): verify, then `ensureInstalled`, then the first paint is loaded
+    on the server (D24/S12) with no provider call. There is a "Settings" link in `s-app-nav`.
+  - **`components/store/StoreKnowledgePanel.tsx`:**
+    - the SaaS types, helpers, state and step handlers are copied unchanged; only the markup is redrawn;
+    - it uses `s-section`, `s-banner`, `s-badge`, `s-thumbnail`, `s-link`, `s-grid`, `s-chip`, `s-text-field`,
+      `s-checkbox`, `s-button` and `s-table`;
+    - the read history is an `s-table` instead of `<details>`.
+  - **`components/settings/ShopifyProductsPanel.tsx`** (the rebuild of the SaaS `ShopifyConnectionPanel`):
+    - it renders the server's verdict, polls while `polling` is set, and disables Sync while busy;
+    - it follows the install's import on first paint (`useEffectEvent`);
+    - **removed (S4):** the domain input, Connect and Disconnect.
+- **Tests:** test paths were re-pointed and 19 new tests added; details are in `PHASE3_TESTS.md` "Phase 5 addendum".
+  That file's "Phase 5" label for later-phase deferrals is **corrected to "Phases 5–9"**.
+- **Verified (actually run):**
+  - `typecheck` ✔, `lint` ✔, `build` ✔ (adds the 8 API routes and `/app/settings`). `.env` intact (1,903 bytes).
+  - **Tests: 3,497 run, 3,327 pass, 170 fail.**
+    - The 170 are 145 individual tests plus 25 file-level wrappers.
+    - All 145 read files Phases 6–9 port: Phase 6 (21 + 5 "no route yet" scans), Phase 7 (75), Phase 8 (36 + 1),
+      Phase 9 (7).
+    - **0 fail on Phase 5 code.**
+  - **Live, on the dev store, local Redis (Memurai) and `adpilot_shopify`.** Database name verified first. Only counts
+    and statuses were printed.
+    - Someone using the running dev app had triggered the install-time import and pressed Sync. Both jobs were waiting
+      because no worker was running.
+    - I started the worker. Both jobs succeeded and exposed the concurrency bug above.
+    - After the fix:
+      - one operator-enqueued re-sync stored **372 products in 4 pages** (121 available for ads), all under one batch
+        id, with the lock released;
+      - one `refreshOneProduct` against the real Admin API (`2026-10`) wrote the product and kept its `_id`.
+- **Not verified:**
+  - **Shopify's delivery of `products/*`** (edit a product in the admin and see it in the app). Not confirmed: whether
+    the running `shopify app dev` has applied the new TOML subscriptions.
+  - **The store crawl end to end** in `/app/settings` (Firecrawl + Anthropic; spends credits). The routes are built
+    and tested statically only.
+  - The Polaris pages were not viewed by me. Rendering is proven by the build, not by eyes.
+  - The `claim_held` retry was exercised in tests, not live.
+- **`adpilot-saas` was not modified** (only read). No Google, Meta or Cloudinary service was contacted. Database writes
+  went to `adpilot_shopify` only (product rows, job runs, the connection's sync fields and lock). The local worker is
+  left running for the live check.
+
+### Phase 6: app shell, settings and Google/Meta OAuth (built 2026-12-04, live-checked and closed 2026-12-07)
+
+- **OAuth from an embedded app (S7).** New: `lib/oauth/{launch,start,callback}.ts`, `app/oauth/launch/route.ts`;
+  `lib/oauth/state.ts` rewritten (the state binds shop + workspace + staff `sub` + flow).
+  - `POST /api/connections/{google,meta}/start` (session token) runs the SaaS refusals unchanged, then
+    `beginOAuthFlow`: provider URL built first (scope violations throw before any row), flow row written, and only
+    then a **60-second single-use launch URL** on the redirect URI's origin is returned. The provider URL never
+    reaches the browser.
+  - The panel opens it with `window.open(launchUrl, "_top")`. `/oauth/launch` claims the ticket atomically, sets a
+    first-party `HttpOnly; Secure; SameSite=Lax` cookie holding a **hash** of the nonce (one cookie per flow), and
+    302s only to `accounts.google.com` / `www.facebook.com`.
+  - `gateOAuthCallback` replaces SaaS callback steps 1–5, in order: signed state (signature, expiry, flow) → cookie
+    hash equals hash(state nonce) → shop still installed and still this workspace → atomic nonce claim cross-checked
+    on workspace + shop + flow. Only an unsigned state gets plain text; every other outcome returns into
+    `https://{shop}/admin/apps/{client_id}/app/...`. Every outcome expires the cookie. Redirect URI byte-for-byte
+    check, exchange, scope handling, encryption and audit are unchanged from the SaaS.
+- **Ported routes** (paths flattened, `requireWorkspace(request)` first, staff `sub` as user id):
+  `connections/google/{start,accounts,verify,disconnect,merchant}`,
+  `connections/meta/{start,accounts,pages,pixels,compatibility,select,verify,disconnect}`,
+  `oauth/{google,meta}/callback`.
+- **Polaris UI:**
+  - `app/app/layout.tsx`: `s-app-nav` with Home, Getting started, Settings. Campaigns, Optimization, Reports,
+    Assistant and the title-bar "Create campaign" are **added with the pages that back them** (Phases 7–9); a link to
+    a page that does not exist is never rendered (`lib/ui/live-routes.ts`).
+  - `/app` (dashboard): connection health, setup state, counts of documents this app wrote (no provider read on
+    page load), next steps, capabilities, activity.
+  - `/app/setup` (Getting started): the four rules (Search needs neither Meta nor Merchant Center; Shopping/PMax need
+    Merchant Center; Meta is independent; two steps are required).
+  - `/app/settings`: overview, read-only store info, store knowledge, product sync, Google panel, Meta panel, and the
+    permanent "Before you uninstall AdPilot" warning (S5).
+  - `/app/connections/google`, `/app/connections/google/merchant`, `/app/connections/meta`: the pickers.
+  - `components/settings/*` (Google/Meta panels and pickers, `ConnectionChrome`, `SelectableRow`) and
+    `components/polaris/*` (`ActivityFeed`, `CapabilityList`, `ConfirmModal`, `ConnectionHealthBanner`,
+    `RecommendationList`, `SetupSteps`, `StatTile`).
+  - **Deferred to Phase 7** (no Phase 6 screen uses them): the searchable select and the empty-state composition.
+- **Tests:** `lib/db/phase6-oauth.test.ts` (19 tests, in-memory mongod): the state's shop binding, the single-use
+  60-second ticket, the nonce cookie, every refusal of the callback gate in order, and the outcome banner. The Phase 6
+  tests deferred in `PHASE3_TESTS.md` now find their sources and pass.
+- **Verified (actually run, 2026-12-07):**
+  - `typecheck` ✔, `lint` ✔. **Tests: 3,519 run, 3,386 pass, 133 fail.** Every failure reads a route, page or
+    component Phases 7–9 port (`components/campaigns/**`, `pipelines`, `meta-pipelines`, `campaigns/discover`,
+    `assistant`). **0 fail on Phase 0–6 code.**
+  - **Live, dev store `plus-test-exzt8fri`, `adpilot_shopify`, local Redis:**
+    - **Google:** Connect → top-level consent → back into the admin → account picker → account saved → Check
+      connection passed (`status=connected`, no error). First attempts were refused by Google itself (consent screen in
+      Testing; the account was not a test user). Those attempts left no partial state.
+    - **Meta:** Connect → top-level consent → back into the admin, `status=connected`, all five requested scopes
+      granted (`ads_management`, `pages_show_list`, `business_management`, `pages_manage_ads`,
+      `pages_read_engagement`). The ad account list loaded. Meta returned **no Pages and no Pixels** for that Facebook
+      account; the picker showed both warnings and kept Save disabled, as designed.
+    - **Phase 5 carry-over now seen live:** the product sync (372 products, 121 available for ads) after the worker
+      was restarted, and store information read from the storefront (status Live).
+- **Not verified:**
+  - **Meta save** (pick ad account + Page → Save selection → `connection.account_selected`). Blocked by the test
+    Facebook account having no Page. **To be verified at the start of Phase 8.**
+  - Merchant Center connect and picker (optional; skipped).
+  - Disconnect with the live-campaign warning, then reconnect.
+  - Shopify's delivery of `products/*` after an admin edit.
+- **Setup facts learned:** the Google OAuth client lives in Google Cloud project "Ads SaaS" (`ads-saas-513705`); its
+  consent screen is in Testing, so every Google account used in development must be listed under Google Auth Platform
+  → Audience → Test users. The dev redirect URIs are `http://localhost:3000/...`, so connecting works only in a
+  Chromium browser on the machine running `shopify app dev`.
+- **`adpilot-saas` was not modified.** Database writes went to `adpilot_shopify` only (connections, flow rows, audit).
+
+### Phase 7: Google Ads campaign flows (built 2026-12-07; live check pending)
+
+Approved by the user on 2026-12-07 ("work the same as adpilot-saas"). Ported in five parallel slices from one brief
+(conventions below), then integrated and checked by the lead. `adpilot-saas` was only read.
+
+- **Conventions every slice followed:**
+  - Routes `app/api/workspaces/[id]/X` → `app/api/X`. `requireWorkspace(request)` is the first statement (or a lib
+    guard that calls it first: `guardCopyRoute(request, …)`, `guardAdGroupCopyRoute(request, …)`,
+    `authorizeLocalImages(request, …)`). The actor/audit/enqueue user id is `auth.session.staffUserId` (S6); there is no
+    `ownerId` fallback (it does not exist here). Validation, refusals, repos, status codes and messages are the SaaS's.
+  - Pages `app/(dashboard)/workspaces/[id]/X` → `app/app/X`, server components (S12) starting with
+    `requirePageSession` + `ensureInstalled`. A missing child id shows an `s-page` banner with a link back.
+  - Components keep their SaaS paths, names and props minus `workspaceId`/`className`; only the markup is redrawn
+    in Polaris. Links are `/app/...`, fetches `/api/...`. Meta pages (Phase 8) are linked through `liveHref()`.
+- **Built (47 API routes, 12 pages):**
+  - **Slice 1, wizard + build hub:** `api/pipelines`, `api/pipelines/[pipelineId]` (PATCH/DELETE); `/app/campaigns/new`
+    (`CreateCampaignWizard`: Google + Meta, Search/Shopping/PMax, App/Local/YouTube under Search, availability gating
+    with visible reasons, the objective hint as a label), `/app/pipelines/[pipelineId]` (`CampaignOverview`,
+    `GoogleBuildWorkspace` incl. `CopyPanel`, `NextStepBanner`, `FeedLabelForm`/`FeedLabelHelp`,
+    `GooglePolicySummary`, `AdPreview`, `GenerationProgress`).
+  - **Slice 2, keywords:** `keywords`, `keywords/{analyze,import,manual,store-pool}`, `ad-groups`, `negatives`,
+    `negatives/generate`; `/app/pipelines/[pipelineId]/keywords`; `components/campaigns/keywords/*`,
+    `NegativeKeywordsPanel`. Planner CSV via `s-drop-zone`.
+  - **Slice 3, ad copy:** `copy`, `copy/{generate,policy-review,policy-fix}`, `copy/assets/**`,
+    `ad-groups/[adGroupId]/copy/**`; `/app/pipelines/[pipelineId]/ad-copy`; `AdAssetsPanel`, `PolicyReviewPanel`,
+    `IssueFixControl`, `components/campaigns/adcopy/*`.
+  - **Slice 4, images + launch:** `images/**`, `review`, `launch`, `launch/fix`, `relaunch`;
+    `/app/pipelines/[pipelineId]/images`; `LocalImagesWorkspace`, `ImageCropper`, `LaunchControl`,
+    `LaunchReviewModal`, `LaunchProgress`, `GoogleFixPanel`, `RelaunchControl`, `RelaunchReviewModal`.
+  - **Slice 5, after launch:** `api/campaigns`, `campaigns/[campaignId]/{control,optimizer,reconcile,stats}`,
+    `campaigns/discover/**` (incl. Meta targeting); `/app/campaigns`, `/app/campaigns/[campaignId]/stats`,
+    `/app/campaigns/existing/[platform]/[campaignId]`, `/app/recommendations`, `/app/reports`; the build/launched/
+    removed lists, filters, row actions, `CampaignStatusBar`, all `ExistingCampaign*`, `stats/*`, `ReportTable`,
+    `FirstCampaignWelcome`. Dashboard (`/app`) gained Create campaign, All campaigns, the first-campaign welcome, the
+    campaigns section and the Reports/Recommendations links.
+  - **Shared Polaris kit (lead), `components/polaris/`:** `ProblemBanner` (Alert + "What to do", from the message
+    text, not the DOM), `GlossaryTip` (InfoTip: press-to-open `s-button` + `s-popover`), `SearchableSelect`
+    (Combobox), `useToast` + `toast-state` (same `notify`/`track` API, App Bridge toast), `LocalTime`,
+    `FlowProgress`, `useUnsavedChangesWarning` (unchanged, but it also catches Polaris `s-link`/`s-button` hrefs via
+    `composedPath`), `useAdminModal` (below).
+  - **Nav:** Home, Campaigns, Create campaign, Optimization (`/app/recommendations`), Reports, Getting started,
+    Settings. `lib/ui/live-routes.ts` now includes `/app/campaigns*`, `/app/pipelines/*`, `/app/recommendations`,
+    `/app/reports`.
+- **Modal bugs found live and fixed (2026-12-07), affecting Phase 6 too:**
+  1. The Meta/Google disconnect modal never closed ("Keep it", ✕, after "Yes, disconnect"). App Bridge hosts
+     `s-modal` in the admin; the wrapper had no `id` and closed it with `hideOverlay()`.
+  2. The first fix called `shopify.modal.hide(id)` for modals that were not showing (first render; after their own
+     `hide` event; Cancel that both commanded `--hide` and set state). That recursed inside App Bridge ("RangeError:
+     Maximum call stack size exceeded at Map.set", browser errors forwarded to the dev terminal by Next 16's
+     `browserDebugInfoInTerminal`).
+  - **Rule now (one implementation, `components/polaris/useAdminModal.ts`, used by `ConfirmModal` and every Phase 7
+    modal):** every modal has an `id`; show/hide via `shopify.modal.show/hide(id)` (element methods outside the admin);
+    it hides only a modal it showed, exactly once, with no fallback chain; Cancel is `commandFor={id}
+    command="--hide"` with no onClick; React state follows the `hide` event.
+- **Behaviour changes forced by Polaris / the conversion (all recorded in each file's header):**
+  - **Cropping, option A:** the merchant picks a focus with `s-select` (Centre, Top, Bottom, Left, Right, Automatic);
+    Cloudinary crops server-side to the largest frame with the role's exact ratio at the SaaS export size; approval
+    via an `s-image` preview. No dragging or zoom. NEW: `app/api/pipelines/[pipelineId]/images/crop/route.ts`
+    (stage original privately, preview, save through `storeLocalImage`, cancel), `lib/google-ads/local-crop-focus.ts`,
+    and two functions in `lib/storage/cloudinary.ts` (`getWorkspaceImageCrop`, `getWorkspaceImageSize`; the signed URL
+    never leaves the function). Originals over 10 MB are refused. Staged originals abandoned by a closed tab are removed
+    only by the workspace cascade.
+  - Charts → `StatTile` cards + a daily `s-table` ("—" for unread days). `<details>` → `s-button` toggling an `s-box`.
+    Hover titles → visible text. No sticky bars/columns. Polaris buttons have no loading label. `s-link` has no
+    `rel`. Enter-to-submit via `<form onSubmit>`. Badge tones mapped (`danger`→`critical`, `outline`→`neutral`,
+    `brand`→`info`). The campaign filter form uses `router.push` so the embedded query string survives.
+  - Polling loops use `useEffectEvent` (the SaaS's lint-disable comments do nothing under `noInlineConfig`).
+  - "Ask the assistant" buttons are left out until Phase 9.
+  - A Meta build opened on the Google build page shows an info banner instead of redirecting to a page that does not
+    exist yet. Creating a Meta build from the wizard shows the server's error until Phase 8 adds its route.
+- **Inherited SaaS gaps found, carried unchanged (fixing each needs approval):**
+  - PATCH `/api/pipelines/[id]` calls the async `assertPublicHttpUrl` without `await`, so a bad landing page is not
+    refused there and the rejection goes unhandled.
+  - `launch-review-modal.test.ts` "A CLEARED CAMPAIGN IS LAUNCHABLE" expects `(state === "ready" || stalled)`; the SaaS
+    code also lets `state === "failed"` through, so this test fails against the SaaS too.
+- **Verified (actually run, 2026-12-07):**
+  - `typecheck` ✔ (0 errors), `lint` ✔, `build` ✔ (all Phase 7 routes and pages listed). `.env` intact (1,995 bytes).
+  - Every one of the 47 new routes authenticates through `requireWorkspace` (or a guard that calls it) — scanned.
+  - **Tests: 3,730 run, 3,665 pass, 65 fail** (Phase 6: 3,519 / 3,386 / 133). Every failure but one reads a Phase 8
+    Meta file (`meta-pipelines`, `meta-campaigns`, `components/campaigns/{ad,adimages,preview,meta-stats}`) or a
+    Phase 9 assistant file (`assistant/**`, `components/ui/AskAssistantButton.tsx`). The one other is the inherited
+    "A CLEARED CAMPAIGN IS LAUNCHABLE" contradiction above.
+  - The dev server answers every new page (redirect to the bounce page without a session, as designed).
+- **Not verified (nothing in Phase 7 has been used live yet):**
+  - No page has been viewed in the admin. No campaign has been created, analysed, generated, validated or launched.
+  - The Cloudinary crop (signed delivery URLs for private derived images, `g_auto` on our plan, `data:` previews
+    inside an admin-hosted modal).
+  - Vercel caps request bodies at 4.5 MB, so upload limits are lower in production than the 10 MB / 5,120 KB caps.
+  - When Shopify sends no staff `sub`, slice 5's routes record the actor as `""` (the SaaS fell back to the owner,
+    which does not exist here). Session tokens normally carry `sub`.
+- **Next:** the live check — create a Search campaign on Google Ads account 684-102-7590, run keywords and ad copy,
+  validate with Google; launch (paused) only with the user's approval.
+- **User decisions after the build (2026-12-07):** the nav's first item is labelled **"Dashboard"** (was "Home"); the
+  dashboard **does not show the Meta connection banner** (Google problems still show there; Meta's state stays in
+  Settings and on the Campaigns page). This is a deliberate difference from the SaaS dashboard.
+- **User decision (2026-12-07):** the "Getting started" nav item, its error-state heading and its quick-jump entry are labelled **"Setup"**.
+- **User request (2026-12-07):** in the create-campaign wizard the **whole campaign-type card is clickable** (an `s-clickable` holding the icon, name, badge and reason); the info tip sits beside it in its own grid column, outside the clickable, so there is still no button inside a button. `lib/ui/glossary.test.ts` updated to pin that shape.
+- **Live fix (2026-12-07):** hydration mismatch on `/app/campaigns` from `<s-search-field defaultValue=…>` in `CampaignFilters` (React renders `defaultValue` on a custom element as an attribute on the server and a property on the client). Now `value=` + `key`. **Rule: never use `defaultValue` / `defaultChecked` on Polaris web components; use `value` / `checked`.**
+- **Live fix (2026-12-07):** choosing a country in the wizard threw "hidePopover … not a popover": `SearchableSelect` called the browser`s native `hidePopover()` on `s-popover`, which is a Polaris element. It now calls the Polaris `hideOverlay()` (checked at runtime; the 2.x types omit it on `Popover`). **Rule: close Polaris overlays with their own methods or `command="--hide"`, never the native popover API.**
+- **User decision (2026-12-08): one Campaigns module.** The separate "Create campaign" nav item is removed; creating a campaign is the Campaigns page's primary action (title bar + empty state, and on the Dashboard), and the wizard at `/app/campaigns/new` sits under the Campaigns path with a breadcrumb back. Breadcrumbs that still said "Home" (Campaigns, Optimization, Reports) now say "Dashboard". Nav: Dashboard, Campaigns, Optimization, Reports, Setup, Settings.
+- **User decision (2026-12-08):** the "Setup" nav item, its error-state heading and its quick-jump entry are labelled **"Getting started"** again (reverting the 2026-12-07 rename). Nav: Dashboard, Campaigns, Optimization, Reports, Getting started, Settings.
