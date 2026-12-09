@@ -12,6 +12,7 @@
 // campaign stats and existing campaigns (`/app/campaigns/...`), Recommendations, Reports.
 // Phase 8 (2026-12-08): the Meta build pages (`/app/meta-pipelines/{id}` with ad-set, ad,
 // ad-images, review, preview) and Meta campaign stats (`/app/meta-campaigns/{id}/stats`).
+// Phase 9 (2026-12-09): the assistant page (`/app/assistant`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const LIVE_EXACT = new Set([
@@ -22,6 +23,7 @@ const LIVE_EXACT = new Set([
   "/app/campaigns/new",
   "/app/recommendations",
   "/app/reports",
+  "/app/assistant",
 ]);
 const LIVE_PREFIXES = [
   "/app/settings#",
@@ -33,6 +35,7 @@ const LIVE_PREFIXES = [
   "/app/pipelines/",
   "/app/meta-pipelines/",
   "/app/meta-campaigns/",
+  "/app/assistant?",
 ];
 
 export function liveHref(href: string | null | undefined): string | null {

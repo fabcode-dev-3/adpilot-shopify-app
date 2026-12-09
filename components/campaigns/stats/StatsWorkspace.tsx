@@ -11,6 +11,7 @@ import { PerformanceCharts, type SeriesDay } from "./PerformanceCharts";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { KeywordBreakdown } from "./KeywordBreakdown";
 import { OptimizerPanel, type OptimizerRun } from "./OptimizerPanel";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE STATS PAGE.
@@ -283,6 +284,7 @@ export function StatsWorkspace({
       {error ? (
         <s-banner tone="critical" heading="That did not work">
           <s-paragraph>{error}</s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -295,6 +297,7 @@ export function StatsWorkspace({
             {data.refreshError} The figures below are what was last read — nothing has been assumed from the failed
             read.
           </s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 

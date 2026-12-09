@@ -29,6 +29,7 @@ import { PolicyReviewPanel } from "@/components/campaigns/PolicyReviewPanel";
 import { NegativeKeywordsPanel } from "@/components/campaigns/NegativeKeywordsPanel";
 import { LaunchControl } from "@/components/campaigns/LaunchControl";
 import { RelaunchControl } from "@/components/campaigns/RelaunchControl";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -211,6 +212,7 @@ export default async function AdCopyStepPage({
 
   return (
     <s-page heading="Ad copy">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={`/app/pipelines/${pipelineId}`}>
         {pipeline.name}
       </s-link>

@@ -24,6 +24,8 @@ import { metaObjectiveOptions } from "@/lib/meta-ads/objectives";
 import { BuildList } from "@/components/campaigns/BuildList";
 import { FirstCampaignWelcome } from "@/components/campaigns/FirstCampaignWelcome";
 import { shouldShowWelcome, welcomeOptions } from "@/lib/ui/first-campaign";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +123,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
 
   return (
     <s-page heading={view.name ?? "AdPilot"}>
+      <AssistantPageButton />
       <s-button slot="primary-action" variant="primary" href="/app/campaigns/new">
         Create campaign
       </s-button>
@@ -194,6 +197,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <s-button slot="secondary-actions" href={item.href}>
             Open settings
           </s-button>
+          <AskAssistantButton />
         </s-banner>
       ))}
 

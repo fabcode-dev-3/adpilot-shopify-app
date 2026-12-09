@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ClosedTool, EmptyTool } from "@/components/campaigns/ToolSection";
 import { describeNegativeMatchType } from "@/lib/keywords/negatives";
 import type { KeywordMatchType } from "@/lib/domain/vocabulary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Campaign-level negative keywords for a Google campaign that already exists on
 // the ad account. The list is read LIVE on a click and held in this component's
@@ -190,6 +191,7 @@ export function ExistingCampaignNegatives({ campaignId }: { campaignId: string }
         {notice ? (
           <s-banner tone={notice.tone} heading={notice.tone === "success" ? "Applied" : "Not applied"}>
             <s-paragraph>{notice.text}</s-paragraph>
+            {notice.tone === "critical" ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 

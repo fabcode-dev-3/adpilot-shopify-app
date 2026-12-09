@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatMicros, formatMinorUnits } from "@/components/ui/format";
 import { isFiltering, matchesName, platformAllowed, type CampaignFilter } from "./campaign-filter";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Existing campaigns on the connected ad accounts. READ-ONLY and TRANSIENT:
 // each connected platform's list is fetched once when this panel opens (the
@@ -218,6 +219,7 @@ export function ExistingCampaignsPanel({
             {error ? (
               <s-banner tone="critical" heading={`${LABEL[platform]} could not be read`}>
                 <s-paragraph>{error} This is not a finding about the account — nothing was assumed.</s-paragraph>
+                <AskAssistantButton />
               </s-banner>
             ) : null}
             {result?.metricsError ? (
@@ -225,6 +227,7 @@ export function ExistingCampaignsPanel({
                 <s-paragraph>
                   {result.metricsError} No figure is shown for any campaign below, and none was assumed.
                 </s-paragraph>
+                <AskAssistantButton />
               </s-banner>
             ) : null}
             {result ? (

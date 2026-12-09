@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PHASE 5: rebuilt in Polaris web components from the SaaS
@@ -376,6 +377,7 @@ export function StoreKnowledgePanel({
                   : "The AI service is not configured, and it is what turns the crawled pages into products and seed terms."}{" "}
               Any information this store already has is unaffected.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -490,6 +492,7 @@ export function StoreKnowledgePanel({
                 ? "The information above is still live and still being used. Continuing will not repeat the steps that already worked."
                 : "Continuing will not repeat the steps that already worked."}
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -589,6 +592,7 @@ export function StoreKnowledgePanel({
         {error ? (
           <s-banner tone="critical" heading="That did not finish">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

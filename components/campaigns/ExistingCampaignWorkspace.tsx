@@ -21,7 +21,10 @@ import { ExistingCampaignDetail } from "@/components/campaigns/ExistingCampaignD
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/ExistingCampaignWorkspace.tsx.
 // Same state and wiring. Changed only where the conversion forces it:
 //   · S3: no `workspaceId` prop, and none is passed to the tools.
-//   · The "Ask the Assistant" button is left out: the assistant is Phase 9.
+//   · Phase 9: the SaaS header button "Ask the Assistant" is now the "AI Assistant" button in the
+//     page title bar (`AssistantPageButton`, user request 2026-12-09), which opens
+//     `/app/assistant?from=<this page>`; the assistant resolves the existing campaign from that
+//     path (`contextHintFromLocation`), re-validated on the server.
 //   · Markup: the header strip → `s-box` with `s-badge` + `s-text`; the window buttons →
 //     `s-button`s; DeferUntilVisible moved beside this file (it had no other user).
 

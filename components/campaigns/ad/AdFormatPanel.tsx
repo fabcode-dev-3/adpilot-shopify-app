@@ -17,6 +17,7 @@ import {
 } from "@/lib/meta-ads/ad-format";
 import { charLength } from "@/lib/meta-ads/ad-creative";
 import type { AdSubjectKind } from "@/lib/shopify/ad-subject";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WHAT THE AD ADVERTISES, WHAT SHAPE IT IS, AND WHAT EACH CARD SAYS.
@@ -302,7 +303,12 @@ export function AdFormatPanel({
               </s-choice>
             ))}
           </s-choice-list>
-          {setProblem ? <s-banner tone="warning">{setProblem}</s-banner> : null}
+          {setProblem ? (
+            <s-banner tone="warning">
+              {setProblem}
+              <AskAssistantButton text={setProblem} />
+            </s-banner>
+          ) : null}
         </s-stack>
       ) : null}
 

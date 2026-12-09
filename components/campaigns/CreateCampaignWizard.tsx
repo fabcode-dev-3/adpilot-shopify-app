@@ -13,6 +13,7 @@ import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 import { SearchableSelect } from "@/components/polaris/SearchableSelect";
 import { FeedLabelHelp } from "./FeedLabelHelp";
 import type { GlossaryId } from "@/lib/ui/glossary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ported from the SaaS `components/campaigns/CreateCampaignWizard.tsx` (Phase 7). Same exports
@@ -398,6 +399,7 @@ export function CreateCampaignWizard({
           <s-button slot="secondary-actions" href="/app/setup">
             Open setup
           </s-button>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -502,6 +504,7 @@ export function CreateCampaignWizard({
               {!selectedCapability.available && selectedCapability.reason ? (
                 <s-banner tone="warning" heading={`${selectedCapability.label} is not available yet`}>
                   <s-paragraph>{selectedCapability.reason}</s-paragraph>
+                  <AskAssistantButton />
                 </s-banner>
               ) : null}
 
@@ -782,6 +785,7 @@ export function CreateCampaignWizard({
                       }
                     >
                       <s-paragraph>{chosen.availability.reason}</s-paragraph>
+                      <AskAssistantButton />
                     </s-banner>
                   );
                 }

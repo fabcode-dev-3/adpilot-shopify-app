@@ -136,7 +136,8 @@ function walk(dir: string): string[] {
 
 const ASSISTANT_SOURCES = [
   ...walk(join(ROOT, "lib/assistant")),
-  ...walk(join(ROOT, "app/api/workspaces/[id]/assistant")),
+  // Phase 9: re-pointed — the SaaS `app/api/workspaces/[id]/assistant` routes are `app/api/assistant` (S3).
+  ...walk(join(ROOT, "app/api/assistant")),
   ...walk(join(ROOT, "components/assistant")),
 ].filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
 
@@ -154,7 +155,12 @@ test("no assistant module reaches a platform API, the queue or a credential; ONE
   assert.deepEqual(modelImporters, ["lib/assistant/answer/model.ts"]);
 });
 
-test("every assistant route handler authorizes through `authorizeAssistant` before anything else", () => {
+// Phase 9: the SaaS door was `authorizeAssistant(id)` (NextAuth session + URL workspace id).
+// Here the door is `requireWorkspace(request)` (CLAUDE.md §3: the verified Shopify session,
+// then the workspace), and it must be the FIRST statement — before `ctx.params`, before the
+// body is parsed — followed at once by the early return. Stricter than the SaaS check, which
+// skipped over `await ctx.params`.
+test("every assistant route handler authorizes through `requireWorkspace(request)` before anything else", () => {
   const routes = ASSISTANT_SOURCES.filter((f) => f.endsWith("route.ts"));
   assert.equal(routes.length, 6);
   for (const file of routes) {
@@ -162,8 +168,13 @@ test("every assistant route handler authorizes through `authorizeAssistant` befo
     const handlers = [...text.matchAll(/export async function (GET|POST|PATCH|PUT|DELETE)\b[^{]*\{([\s\S]*?)\n\}/g)];
     assert.ok(handlers.length > 0, `${repoRel(ROOT, file)} exports no handler`);
     for (const [, verb, bodyText] of handlers) {
-      const firstAwaitCall = /await\s+([A-Za-z]+)\(/.exec(bodyText.replace(/await ctx\.params/g, ""));
-      assert.equal(firstAwaitCall?.[1], "authorizeAssistant", `${repoRel(ROOT, file)} ${verb} does not authorize first`);
+      const firstAwaitCall = /await\s+([A-Za-z]+)\(/.exec(bodyText);
+      assert.equal(firstAwaitCall?.[1], "requireWorkspace", `${repoRel(ROOT, file)} ${verb} does not authorize first`);
+      assert.match(
+        bodyText,
+        /^\s*const auth = await requireWorkspace\(request\);\s*if \(auth instanceof Response\) return auth;/,
+        `${repoRel(ROOT, file)} ${verb}: the session check is not the first statement`,
+      );
     }
   }
 });

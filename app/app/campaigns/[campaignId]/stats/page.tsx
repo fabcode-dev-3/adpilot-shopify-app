@@ -8,6 +8,7 @@ import { CampaignStatusBar } from "@/components/campaigns/CampaignStatusBar";
 import { StatsWorkspace } from "@/components/campaigns/stats/StatsWorkspace";
 import { DEFAULT_WINDOW } from "@/lib/google-ads/stats/window";
 import { CAMPAIGN_TYPE_LABELS, OBJECTIVE_LABELS, formatMicros, NO_VALUE } from "@/components/ui/format";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -109,6 +110,7 @@ export default async function CampaignStatsPage({
 
   return (
     <s-page heading="Campaign stats">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>

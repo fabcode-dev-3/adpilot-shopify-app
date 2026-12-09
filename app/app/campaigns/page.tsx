@@ -18,6 +18,7 @@ import { CampaignFilters } from "@/components/campaigns/CampaignFilters";
 import { filterRows, isFiltering, matchesName, platformAllowed, readCampaignFilter } from "@/components/campaigns/campaign-filter";
 import { partitionLaunched, type LaunchedRow } from "@/components/campaigns/launched-rows";
 import { campaignRowName } from "@/lib/google-ads/campaign-name";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -181,6 +182,7 @@ export default async function CampaignsPage({
 
   return (
     <s-page heading="Campaigns">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app">
         Dashboard
       </s-link>

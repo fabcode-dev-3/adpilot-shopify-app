@@ -6,6 +6,7 @@ import { ConfirmModal } from "@/components/polaris/ConfirmModal";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 import { KEYWORD_MATCH_TYPE_VALUES } from "@/lib/domain/vocabulary";
 import { collapsedNegativesSummary, negativesStartCollapsed } from "./negatives-collapse";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/
@@ -368,6 +369,7 @@ export function NegativeKeywordsPanel({
                 </s-list-item>
               ))}
             </s-unordered-list>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

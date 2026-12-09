@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { friendlyNextStep, nextStepHref } from "@/lib/ui/friendly-errors";
 import { liveHref } from "@/lib/ui/live-routes";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The SaaS `Alert` + `AlertExtras` as one Polaris `s-banner` (Phase 7, PLAN.md §5).
@@ -16,7 +17,8 @@ import { liveHref } from "@/lib/ui/live-routes";
 // next step. Here the caller passes the message as `message` (a string), so the next step
 // is computed from the same text without touching the DOM. Content that is not a plain
 // message (a list, a link) goes in `children` and gets no derived step.
-// NOT YET: the "Ask the assistant" button arrives with the assistant page (Phase 9).
+// Phase 9: a warning or critical banner also gets "Ask the assistant what this means"
+// (`AskAssistantButton`), as every SaaS danger/warning Alert did through `AlertExtras`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type ProblemTone = "info" | "success" | "warning" | "critical";
@@ -63,6 +65,7 @@ export function ProblemBanner({
         ) : null}
       </s-stack>
       {actions}
+      {askable ? <AskAssistantButton text={heading && message ? `${heading}: ${message}` : (message ?? undefined)} /> : null}
     </s-banner>
   );
 }

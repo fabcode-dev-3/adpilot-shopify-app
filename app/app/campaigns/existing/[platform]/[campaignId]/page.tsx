@@ -3,6 +3,8 @@ import { bounceUrl, requirePageSession, type PageSearchParams } from "@/lib/shop
 import { ensureInstalled } from "@/lib/shopify-auth/install";
 import { readExistingHeader } from "@/lib/campaigns/existing-reads";
 import { ExistingCampaignWorkspace } from "@/components/campaigns/ExistingCampaignWorkspace";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,7 @@ export default async function ExistingCampaignPage({
 
   return (
     <s-page heading={read.ok ? read.header.name : "Campaign"}>
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>
@@ -68,6 +71,7 @@ export default async function ExistingCampaignPage({
         ) : (
           <s-banner tone="critical" heading="This campaign could not be read">
             <s-paragraph>{read.message} This is not a finding about the campaign — nothing was assumed.</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         )}
       </s-stack>

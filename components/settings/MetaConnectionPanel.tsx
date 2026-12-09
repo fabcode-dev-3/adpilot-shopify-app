@@ -16,6 +16,7 @@ import { utcDay, utcStamp } from "./connection-tone";
 import { ConfirmModal } from "@/components/polaris/ConfirmModal";
 import type { PublicMetaConnection } from "@/lib/workspace/serialize";
 import type { MetaConnectionView } from "@/lib/workspace/meta-connection-state";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Phase 6: rebuilt in Polaris web components from the SaaS
@@ -323,6 +324,7 @@ export function MetaConnectionPanel({ connection, view }: Props) {
         {error ? (
           <s-banner tone="critical">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton text={error} />
           </s-banner>
         ) : null}
 

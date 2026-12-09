@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/polaris/LocalTime";
 import type { CampaignLocalStatus } from "@/lib/domain/vocabulary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/CampaignStatusBar.tsx.
@@ -188,6 +189,7 @@ export function CampaignStatusBar({
       {result ? (
         <s-banner tone={result.tone}>
           <s-paragraph>{result.text}</s-paragraph>
+          {result.tone === "critical" ? <AskAssistantButton text={result.text} /> : null}
         </s-banner>
       ) : null}
 
@@ -240,6 +242,7 @@ export function CampaignStatusBar({
       {error ? (
         <s-banner tone="critical" heading="The account could not be read">
           <s-paragraph>{error}</s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -250,6 +253,7 @@ export function CampaignStatusBar({
             Nothing has been assumed from it — the campaign has not been treated as deleted, and
             no relaunch is offered on the strength of a read that did not complete.
           </s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 

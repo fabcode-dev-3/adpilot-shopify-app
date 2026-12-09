@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 import type { AdSubjectKind } from "@/lib/shopify/ad-subject";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WHAT IS THIS AD ADVERTISING?
@@ -185,6 +186,7 @@ export function AdSubjectPanel({
                   It may have been deleted in Shopify, or removed by the last sync. Pick
                   another product, or choose a different option above.
                 </s-paragraph>
+                <AskAssistantButton />
               </s-banner>
             ) : null}
 

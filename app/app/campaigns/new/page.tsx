@@ -7,6 +7,7 @@ import { GEO_TARGET_OPTIONS } from "@/lib/google-ads/geo";
 import { metaObjectiveOptions } from "@/lib/meta-ads/objectives";
 import { CreateCampaignWizard } from "@/components/campaigns/CreateCampaignWizard";
 import { objectiveHint } from "@/lib/workspace/objective-hint";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
 
   return (
     <s-page heading="Create a campaign">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>

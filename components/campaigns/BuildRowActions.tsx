@@ -8,6 +8,7 @@ import { CAMPAIGN_OBJECTIVE_VALUES } from "@/lib/domain/vocabulary";
 import { GEO_TARGET_OPTIONS, countryFlagEmoji } from "@/lib/google-ads/geo";
 import { OBJECTIVE_LABELS } from "@/components/ui/format";
 import { FeedLabelHelp } from "./FeedLabelHelp";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/BuildRowActions.tsx.
@@ -266,6 +267,7 @@ export function BuildRowActions({
           {error ? (
             <s-banner tone="critical">
               <s-paragraph>{error}</s-paragraph>
+              <AskAssistantButton text={error} />
             </s-banner>
           ) : null}
 
@@ -289,6 +291,7 @@ export function BuildRowActions({
           {chosen && !chosen.availability.available ? (
             <s-banner tone="warning" heading={`${chosen.label} is not available`}>
               <s-paragraph>{chosen.availability.reason}</s-paragraph>
+              <AskAssistantButton />
             </s-banner>
           ) : null}
 
@@ -371,6 +374,7 @@ export function BuildRowActions({
           {error ? (
             <s-banner tone="critical">
               <s-paragraph>{error}</s-paragraph>
+              <AskAssistantButton text={error} />
             </s-banner>
           ) : null}
           <s-paragraph>

@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 import { useAdminModal, type ModalElement } from "@/components/polaris/useAdminModal";
-import { StoredAssetImage } from "./StoredAssetImage";
+import { StoredImage } from "@/components/campaigns/adimages/StoredImage";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE AD'S IMAGE, ON THE AD'S OWN SCREEN.
@@ -58,7 +59,7 @@ import { StoredAssetImage } from "./StoredAssetImage";
 // State, handlers and copy are the SaaS's. As in the SaaS it is NOT mounted on the ad screen
 // this phase. Changed only where the conversion forces it:
 //   · no `workspaceId` prop (S3); the API base is `/api/meta-pipelines/{id}/creative`;
-//   · the stored images (this app's `contentPath`s) are drawn by `StoredAssetImage`, which
+//   · the stored images (this app's `contentPath`s) are drawn by slice C's shared `StoredImage`, which
 //     fetches them with the session token — an `<img src>` to our API carries none; the
 //     product's own photos are public storefront URLs and go straight into `s-image`;
 //   · the shared `Modal` → an `s-modal` driven by `useAdminModal` (Close is
@@ -319,6 +320,7 @@ export function AdMediaPanel({
           {unavailableReason ??
             "This workspace needs a connected Meta ad account and Page before an image can " +
               "be uploaded."}
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -335,7 +337,7 @@ export function AdMediaPanel({
             <s-box maxBlockSize="320px" maxInlineSize="100%" overflow="hidden">
               {/* Served through this app's own authenticated route, never a
                   bucket URL and never a signed link (D56). */}
-              <StoredAssetImage src={previewPath} alt="The image this ad will use" objectFit="contain" />
+              <StoredImage src={previewPath} alt="The image this ad will use" objectFit="contain" />
             </s-box>
             <s-stack direction="inline" gap="small-300" alignItems="center">
               <s-badge tone="info">Single-image ad</s-badge>
@@ -489,7 +491,7 @@ export function AdMediaPanel({
                   can be any shape, and cropping it here would hide the thing the
                   merchant opened it to look at. */}
               {previewing.kind === "asset" ? (
-                <StoredAssetImage
+                <StoredImage
                   src={previewing.url}
                   alt={previewing.altText ?? "Ad image"}
                   objectFit="contain"
@@ -615,7 +617,7 @@ export function AdMediaPanel({
                 >
                   {/* Served through this app's own authenticated route, never
                       a bucket URL and never a signed link (D56). */}
-                  <StoredAssetImage
+                  <StoredImage
                     src={contentPath}
                     alt={fromProduct ? "Product photo" : "Generated ad image"}
                     objectFit="cover"

@@ -13,6 +13,7 @@ import {
   FIELD_ORDER,
   type ReviewStatus,
 } from "@/lib/creative/meta-policy-language";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE POLICY REVIEW PANEL.
@@ -245,6 +246,7 @@ export function AdPolicyPanel({
                 ? "1 finding needs attention before this ad can launch. Warnings do not hold it up."
                 : `${summary.blocking} findings need attention before this ad can launch. Warnings do not hold it up.`}
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Pause / resume / daily budget for a campaign that already exists on the ad
 // account. Every action takes TWO presses (the second names exactly what will
@@ -156,6 +157,7 @@ export function ExistingCampaignControls({
       {notice ? (
         <s-banner tone={notice.tone} heading={notice.tone === "success" ? "Applied" : "Not applied"}>
           <s-paragraph>{notice.text}</s-paragraph>
+          {notice.tone === "critical" ? <AskAssistantButton /> : null}
         </s-banner>
       ) : null}
     </s-stack>

@@ -7,6 +7,7 @@ import { useUnsavedChangesWarning } from "@/components/polaris/useUnsavedChanges
 import { useToast } from "@/components/polaris/useToast";
 import { AdGroupCopyCard, type AdGroupCopyCardProps } from "./AdGroupCopyCard";
 import { missingCopyMessage } from "./messages";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/adcopy/
@@ -174,6 +175,7 @@ export function AdGroupCopyWorkspace({
                 ))}
               </s-unordered-list>
             ) : null}
+            {runResult.failed.length > 0 ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
         {groups.length === 0 ? (
@@ -182,6 +184,7 @@ export function AdGroupCopyWorkspace({
               Ad copy is written per ad group, so there is nothing to write until the keywords are
               grouped. Open the keywords step and analyze them — the classifier names the groups.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

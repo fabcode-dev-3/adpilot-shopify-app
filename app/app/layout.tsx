@@ -11,8 +11,10 @@ import type { ReactNode } from "react";
 //
 // Labels: "Dashboard" (was "Home", 2026-12-07). "Getting started" (briefly "Setup" on
 // 2026-12-07, renamed back at the user's request on 2026-12-08).
-// The Assistant arrives with its page (Phase 9): a link to a page that does not exist is
-// not added.
+// The assistant is NOT in the sidebar (user decision, 2026-12-09): it is opened by the
+// "AI Assistant" button at the top right of each page (`AssistantPageButton`) and by the
+// "Ask the assistant" buttons on warnings and errors; both open `/app/assistant` on the
+// page the merchant was on.
 export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <>

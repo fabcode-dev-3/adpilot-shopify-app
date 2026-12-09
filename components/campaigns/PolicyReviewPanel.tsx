@@ -17,6 +17,7 @@ import {
   type IssueTargetKind,
 } from "@/lib/copy/policy-language";
 import type { PolicyStatus } from "@/lib/domain/vocabulary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/PolicyReviewPanel.tsx.
@@ -178,6 +179,7 @@ export function PolicyReviewPanel({
         {error ? (
           <s-banner tone="critical" heading="The review did not run">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
         {afterFixes ? (

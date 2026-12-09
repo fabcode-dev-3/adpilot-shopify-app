@@ -1231,3 +1231,141 @@ Approved by the user on 2026-12-07 ("work the same as adpilot-saas"). Ported in 
 - **Live fix (2026-12-07):** choosing a country in the wizard threw "hidePopover … not a popover": `SearchableSelect` called the browser`s native `hidePopover()` on `s-popover`, which is a Polaris element. It now calls the Polaris `hideOverlay()` (checked at runtime; the 2.x types omit it on `Popover`). **Rule: close Polaris overlays with their own methods or `command="--hide"`, never the native popover API.**
 - **User decision (2026-12-08): one Campaigns module.** The separate "Create campaign" nav item is removed; creating a campaign is the Campaigns page's primary action (title bar + empty state, and on the Dashboard), and the wizard at `/app/campaigns/new` sits under the Campaigns path with a breadcrumb back. Breadcrumbs that still said "Home" (Campaigns, Optimization, Reports) now say "Dashboard". Nav: Dashboard, Campaigns, Optimization, Reports, Setup, Settings.
 - **User decision (2026-12-08):** the "Setup" nav item, its error-state heading and its quick-jump entry are labelled **"Getting started"** again (reverting the 2026-12-07 rename). Nav: Dashboard, Campaigns, Optimization, Reports, Getting started, Settings.
+
+### Phase 8: Meta Ads flows (built 2026-12-09; live check pending)
+
+Approved by the user on 2026-12-08, while the Phase 7 live check was still open (policy review → paused launch →
+stats/controls not yet done live). Ported in four parallel slices from one brief (the Phase 7 conventions plus the
+rules learned live in Phase 7), then integrated and checked by the lead. `adpilot-saas` was only read.
+
+- **Built (25 API routes, 7 pages):**
+  - **Slice A, build hub + ad set + launch API:** `api/meta-pipelines` (list/create — the wizard's Meta option),
+    `api/meta-pipelines/[id]` (GET/PATCH/DELETE — the calls Phase 7's `BuildRowActions` already made), `ad-set`,
+    `ad-set/suggest`, `launch` (same order as the SaaS: connection gate → already launched (campaign, then ad: D45/D51
+    resume) → already launching → readiness → Meta validate-only → enqueue → `launch_pending`), `launch/status`,
+    `api/meta-campaigns`; pages `/app/meta-pipelines/[id]` (hub) and `/ad-set`; `MetaBuildWorkspace`,
+    `meta/MetaFlowSteps`, `meta/meta-flow`, `adset/AdSetWorkspace`.
+  - **Slice B, ad step + AI creative:** `ad`, `ad/card-description`, `ad/policy-review`, `creative`,
+    `creative/{generate,variants,assets,product-image}`, `api/creative-assets/[assetId]/content` (bytes served only
+    after auth, key re-derived from the row, D56); page `/app/meta-pipelines/[id]/ad`; `components/campaigns/ad/*`.
+    D59 (the AI proposes, a human selects), D60 (blocked variants stored with their reason, never repaired), D61
+    (missing image = warning) unchanged.
+  - **Slice C, ad images + review + preview + launch modal:** `ad-images/{[adImageId],generate,product-photo,upload}`;
+    pages `/ad-images`, `/review`, `/preview`; `AdImagesWorkspace`, `bulk-photos`, `preview/AdPreviewWorkspace` (the ad
+    mockup as a Polaris layout; the carousel is an `s-scroll-box` with snapping), `preview/MetaLaunchReviewModal`
+    (`useAdminModal`, reuses `LaunchProgress`), `review/AdStateSummary`. NEW: `adimages/StoredImage.tsx` — an `s-image`
+    that fetches `/api/...` bytes with the session token and shows a `data:` URL (an `<img src>` to our API carries no
+    session inside the iframe); used by slices B and C.
+  - **Slice D, Meta stats + controls:** `api/meta-campaigns/[id]/{budget,status,stats,relaunch}`,
+    `recommendations/[recommendationId]`; page `/app/meta-campaigns/[id]/stats` (saved figures and the saved analysis
+    only — the page never calls Meta or the model); `components/campaigns/meta-stats/*` (StatTile + `s-table`, "—" for
+    missing days). Two-press confirms kept where the SaaS had them.
+  - `lib/ui/live-routes.ts` now includes `/app/meta-pipelines/` and `/app/meta-campaigns/`, so the Meta links in the
+    Campaigns list, the dashboard and the Google build page's Meta-id redirect work.
+- **Behaviour changes forced by the conversion (recorded in each file's header):** `requireWorkspace(request)` first
+  in every route (all 25 scanned); actor = staff `sub` (`?? ""` where a repo needs a string; no owner fallback);
+  `storeWebsiteUrl` / `storeDisplayName` (S8); admin-hosted modals can be closed with Esc/✕ even mid-launch (closing
+  cancels nothing; the page keeps polling); text laid over pictures in the SaaS mockups now sits above/below the
+  picture; hover titles became visible text; native `<details>` → `s-button` toggles; `s-text-field` has no
+  `inputMode`; Polaris has no "outline"/tinted boxes (badge tones mapped, blocking findings use a strong border); page
+  `metadata` titles dropped (the `s-page` heading titles the page). Unchanged from the SaaS: `AdMediaPanel` and
+  `AdSubjectPanel` are still not mounted on the Ad page.
+- **Tests:** every test reading a SaaS Meta path was re-pointed; auth-order checks now require `requireWorkspace(request)`
+  before the first row or body read (several are stricter than the SaaS versions, which compared import lines). Ported
+  SaaS component tests: `meta-flow-ux` (new, A), `ad-format-ux`, `ad-policy-ux`, `product-media-ux` (B),
+  `ad-images-ui`, `bulk-photos` (C); `stack-tables` regained `MetaStatsSections` (D). Lead fixes:
+  `ad-images-wiring.test.ts` now reads through `readSourceText` (a CRLF repo file defeated its `\n` regex) and refuses
+  only VALUE imports of the models (a type import is allowed, D16 — it had flagged a Phase 6 type import);
+  `phase6-oauth` `liveHref` expectations updated.
+- **Verified (actually run, 2026-12-09):** `typecheck` ✔, `lint` ✔, `build` ✔ (all Meta routes and pages listed).
+  **Tests: 4,039 run, 4,033 pass, 6 fail** (Phase 7: 3,730 / 3,665 / 65). Five failures read Phase 9 assistant files
+  (`assistant/**`, `components/assistant`, `components/ui/AskAssistantButton.tsx`); the sixth is the inherited SaaS
+  contradiction "A CLEARED CAMPAIGN IS LAUNCHABLE". `.env` intact (1,995 bytes).
+- **Not verified (nothing in Phase 8 has been used live):** no Meta build has been created, generated, previewed or
+  launched; no Meta stats page has been opened. Meta is currently **disconnected** in the dev store, and the test
+  Facebook account has **no Page**, so the Phase 6 "Meta save" check and any Meta launch wait on the user creating or
+  sharing a Page and reconnecting. Meta App Review (V8) is still open, so only app-role users can connect.
+
+### Phase 9: the AI assistant (built 2026-12-09; live check pending)
+
+Approved by the user on 2026-12-09, while the Phase 7 and 8 live checks were still open. Built by the lead (the
+hand-off) plus two parallel agents (the page, and the button rollout). `adpilot-saas` was only read.
+
+- **Design (user decision 2026-12-04: no custom drawer):** the SaaS assistant was a drawer over the page
+  (`AssistantDrawer` + `AssistantParts`). Here it is its own Polaris PAGE, **`/app/assistant`**. A page cannot read another
+  page's DOM, so the page the merchant is on hands over when they press "Ask the assistant":
+  - `components/assistant/handoff.ts` (NEW, lead): one slot in this tab's `sessionStorage`, taken ONCE, ignored after
+    10 minutes, holding `from` (an `/app/...` path), an optional `question` and an optional page snapshot. `safeFrom`
+    accepts only paths inside this app.
+  - `components/assistant/capture-page.ts` (adapted, lead): the SaaS browser read, now rooted at `s-page` and reading
+    Polaris fields (`s-text-field`, `s-text-area`, `s-select`, `s-number-field`, `s-money-field`, …) and `s-banner`s.
+    Same safety rules: never password/hidden/file/secret-named fields, cookies, storage, headers or the query string;
+    skips `data-assistant-ignore`; the server scrubs and caps it again; it is never stored and never offered to an
+    action request.
+  - `components/ui/AskAssistantButton.tsx` (NEW, lead): a direct child of a warning/critical `s-banner`
+    (`secondary-actions` slot). Without `text` it reads the banner at the press; it saves the hand-off and
+    navigates to `assistantHref(from)`. It renders nothing on the assistant page. `components/ui/ask-assistant.ts` is
+    the SaaS `questionAboutMessage`, unchanged.
+  - A button inside a modal navigates away; `useAdminModal` hides an admin-hosted modal that unmounts while showing
+    (the SaaS closed the dialog through its own cancel path).
+- **The assistant page and routes (agent):** `app/api/assistant/{context,knowledge,conversations,
+  conversations/[id],conversations/[id]/messages,conversations/[id]/actions/[proposalId]}` (6 routes, NDJSON stream and
+  `maxDuration` kept; `requireWorkspace(request)` first in every handler; actor = staff `sub`); `app/app/assistant/page.tsx`
+  (server: session + install, `?from=`); `components/assistant/AssistantWorkspace.tsx` (the drawer's state and logic
+  without open/close, the global event listener or `dataset.assistant`) and `AssistantParts.tsx` (Polaris markup:
+  `s-box` bubbles, `s-table` answer tables, `s-badge` pills). Kept: conversation list/switch/delete, streaming answers,
+  the context header and details, starter suggestions, follow-ups, the pinned proposal, proposal Confirm/Cancel (e.g. a Meta
+  budget change), context dividers, the "Use the page I came from" toggle, error and notice handling.
+  - **Hand-off rules:** `takeHandoff()` runs once on mount (StrictMode-safe); the context comes from the hand-off's
+    `from` (or `?from=`) through `contextHintFromLocation`, never from `/app/assistant` itself; a hand-off is used only if
+    its `from` equals `?from=`; a hand-off question is sent once, automatically, in a new conversation; with no hand-off
+    it is a plain whole-store assistant and the toggle is hidden. The toggle starts ON and **remembers the merchant's
+    "off" choice** (the SaaS's own localStorage key) — kept for privacy; one line to change.
+  - **Changes forced by Polaris:** delete is confirmed in a `ConfirmModal` (the SaaS used a second press); the composer is
+    an `s-text-area` (no auto-grow; Enter sends, Shift+Enter adds a line, caught on the `<form>`); hover titles became
+    visible text; no animations; 401/409 bodies follow the app-wide `{error, message}` shape.
+- **"Ask the assistant" on warnings and errors:** **107** warning/critical banners that the SaaS showed as danger/warning
+  Alerts now carry the button (92 static, 15 conditional on the banner's own tone), in 58 files, plus
+  `ProblemBanner` and `ConnectionHealthBanner`, and the existing-campaign header button (it opens the assistant already
+  on that campaign: `from=/app/campaigns/existing/{platform}/{id}`). Deliberately without it: install-failure banners,
+  "campaign not found" notices, and boxes that were not Alerts in the SaaS. One judgment call kept: the Settings
+  connect-outcome banner (new in this app) has the button when its tone is warning/critical.
+- **Nav / routes:** "Assistant" in the app nav; `/app/assistant` live in `lib/ui/live-routes.ts`.
+- **Tests:** re-pointed `context`, `actions/flow`, `suggest`, `refusal-codes` (now: the button saves the hand-off and
+  navigates, never closes a modal itself; `useAdminModal` hides a still-showing modal on unmount exactly once);
+  ported `lib/assistant/page/snapshot.test.ts` and `components/ui/ask-assistant.test.ts` (the page capture's root is
+  `s-page`; the snapshot is captured at the press and sent only while the toggle is on; the hand-off is taken once; no
+  event and no dataset flag). `lib/assistant/authorize.ts` is no longer imported anywhere.
+- **Verified (actually run, 2026-12-09):** `typecheck` ✔, `lint` ✔, `build` ✔ (6 assistant routes + `/app/assistant`). Every
+  assistant route authenticates through `requireWorkspace` (scanned). **Tests: 4,053 run, 4,052 pass, 1 fail** (Phase 8:
+  4,039 / 4,033 / 6) — the only failure is the inherited SaaS contradiction "A CLEARED CAMPAIGN IS LAUNCHABLE".
+  `.env` intact (1,995 bytes).
+- **Not verified (nothing in Phase 9 has been used live):** the assistant has never been asked a question, so no Anthropic
+  call, no streamed answer, and no proposal confirm has run. To check live: the NDJSON stream through App Bridge's
+  `fetch`; Enter-to-send on `s-text-area`; `scrollIntoView` inside the admin iframe; the hand-off arriving after
+  `router.push`; the page snapshot actually being read from a real Polaris page.
+- **User decision (2026-12-09): the assistant is opened from the title bar, not the sidebar.** "Assistant" is removed from the
+  sidebar. A new **"AI Assistant"** button (`components/ui/AssistantPageButton.tsx`, a `secondary-actions` child of `s-page`,
+  so it sits at the top right beside "All campaigns" / "Create campaign") is on every real page: Dashboard, Campaigns,
+  Create campaign, Campaign stats, existing-campaign, Optimization, Reports, Getting started, Settings, the Google/Meta
+  connection pickers, the Google build hub / Keywords / Ad copy / Images, and the Meta hub / Ad set / Ad / Ad images /
+  Review / Preview / Meta stats (25 places). It is not on install-failure or not-found variants, nor on the assistant page.
+  It uses the same hand-off as the warning buttons (page path + page snapshot, no question) and opens
+  `/app/assistant?from=<this page>`. The old header button on the existing-campaign page was removed as a duplicate.
+
+### Phase 10: parity sign-off and release preparation (started 2026-12-09; NOT complete)
+
+Approved by the user on 2026-12-09 while the Phase 7–9 live checks were still open.
+
+- **Done:** the Shopify App Store **pre-submission check** (Shopify's live requirements list, fetched with
+  `shopify doc fetch`): 31 applicable requirements → **27 likely passing, 0 failing, 4 needing review**
+  (1.1.1 incognito/local-storage behaviour, 1.2.1 confirm the app is free, 2.3.3 production `application_url`/
+  `redirect_urls` still template placeholders, 3.1.1 TLS once deployed). Section 5 skipped (no extensions exist).
+  This is a partial local check, **not a compliance claim**. Side effect: the Shopify CLI updated itself to 5.2.3.
+- **Written:** `RELEASE.md` (the check, the parity checklist with what was actually run live vs only tested, the external
+  approvals, the submission package, the deployment plan and costs) and `PRIVACY_POLICY_DRAFT.md` (factual first draft,
+  with placeholders and items to confirm; needs legal review and a public URL).
+- **Not done (needs the user):** the live walk of the parity checklist (most Google, Meta and assistant lines); Google
+  OAuth verification (V2), Google Ads API access level (V1), Meta App Review + Business Verification (V8); support
+  contacts, reviewer test accounts, screencast, listing text and screenshots; the cost approval, then deployment.
+- **No deployment, purchase or submission has been made.** Each deployment step needs the user's go-ahead.

@@ -49,9 +49,9 @@ const CREATIVE_MODULES = [...walk("lib/creative"), ...walk("lib/images"), ...wal
 );
 
 /** Every Step-6d route: creative generation, variants, assets, asset bytes. */
-// Phase 7: routes live under `app/api/` (no `workspaces/[id]` segment, S3). The Meta
-// creative routes this list collects arrive in Phase 8; until then it is empty, and the
-// per-route tests below that name their SaaS paths fail on a missing file, as listed.
+// Phase 7: routes live under `app/api/` (no `workspaces/[id]` segment, S3). Phase 8 ported
+// the Meta creative routes this list collects (`app/api/meta-pipelines/**/creative/**` and
+// `app/api/creative-assets/**`).
 const CREATIVE_ROUTES = walk("app/api").filter(
   (rel) => rel.includes("/creative") || rel.includes("creative-assets"),
 );

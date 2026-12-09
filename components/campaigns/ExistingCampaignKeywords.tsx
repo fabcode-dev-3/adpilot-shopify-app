@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ClosedTool, EmptyTool } from "@/components/campaigns/ToolSection";
 import type { KeywordMatchType } from "@/lib/domain/vocabulary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Keywords of a Google campaign that already exists on the ad account. Read LIVE
 // on a click, held in state only. Every change takes TWO presses; the server
@@ -183,6 +184,7 @@ export function ExistingCampaignKeywords({ campaignId }: { campaignId: string })
         {notice ? (
           <s-banner tone={notice.tone} heading={notice.tone === "success" ? "Applied" : "Not applied"}>
             <s-paragraph>{notice.text}</s-paragraph>
+            {notice.tone === "critical" ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 

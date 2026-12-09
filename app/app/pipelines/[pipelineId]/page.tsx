@@ -38,6 +38,8 @@ import {
 import { nextStepFor } from "@/lib/google-ads/next-step";
 import { NextStepBanner } from "@/components/campaigns/NextStepBanner";
 import { FeedLabelForm } from "@/components/campaigns/FeedLabelForm";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +114,7 @@ export default async function PipelinePage({
       if (metaHref) redirect(metaHref);
       return (
         <s-page heading="Meta campaign">
+          <AssistantPageButton />
           <s-link slot="breadcrumb-actions" href="/app/campaigns">
             Campaigns
           </s-link>
@@ -403,6 +406,7 @@ export default async function PipelinePage({
 
   return (
     <s-page heading={pipeline.name}>
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>
@@ -482,6 +486,7 @@ export default async function PipelinePage({
                   geo-targeted every campaign at whatever a config value named, regardless of the market chosen. Set
                   one on this build&apos;s settings before launching.
                 </s-paragraph>
+                <AskAssistantButton />
               </s-banner>
             ) : null}
 

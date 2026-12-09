@@ -14,6 +14,7 @@ import {
 } from "@/lib/google-ads/relaunch-summary";
 import type { LaunchSummaryRow } from "@/lib/google-ads/launch-summary";
 import type { ReadinessFinding } from "@/lib/google-ads/launch-readiness";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REVIEW AND RELAUNCH — the confirmation for replacing a deleted campaign.
@@ -47,7 +48,8 @@ import type { ReadinessFinding } from "@/lib/google-ads/launch-readiness";
 // links are `/app/pipelines/{id}/ad-copy`); Modal → `s-modal` by id (`useAdminModal`), so Esc
 // / ✕ close it even mid-submit (closing cancels nothing — the control keeps polling); the
 // sticky header is the body's first block; Badge/Alert/dl/ad mockup → s-badge, s-banner,
-// bordered s-box rows. "Ask the assistant" (SaaS AlertExtras) is not built yet (Phase 9).
+// bordered s-box rows. Phase 9: "Ask the assistant what this means" (SaaS AlertExtras) is on
+// every warning and critical banner (`AskAssistantButton`; the ProblemBanner carries its own).
 // ─────────────────────────────────────────────────────────────────────────────
 
 type BadgeTone = "neutral" | "info" | "success" | "warning" | "critical";
@@ -179,6 +181,7 @@ export function RelaunchReviewModal({
                 </s-paragraph>
               ) : null}
             </s-stack>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -190,6 +193,7 @@ export function RelaunchReviewModal({
               Reported as <s-text type="strong">{lastErrorCode}</s-text>. No campaign was created, so
               this build still points at the campaign it did before.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

@@ -5,6 +5,7 @@ import { metaLaunchProgress } from "@/lib/launch-progress";
 import { NO_WORKER_MESSAGE, NO_WORKER_TITLE } from "@/lib/queue/worker-health";
 import { StageBadge } from "./BuildList";
 import type { MetaLaunchState } from "@/lib/meta-ads/launch-state";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 8) from ../adpilot-saas/components/campaigns/MetaBuildWorkspace.tsx.
@@ -59,6 +60,7 @@ export function MetaBuildWorkspace({
             <s-text>{launch.failureMessage}</s-text>
             {launch.failureCode ? <s-badge tone="neutral">{launch.failureCode}</s-badge> : null}
           </s-stack>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
       {launch.state === "launching" ? (
@@ -74,6 +76,7 @@ export function MetaBuildWorkspace({
       {launch.state === "launching" && launch.workerStalled ? (
         <s-banner tone="warning" heading={NO_WORKER_TITLE}>
           <s-paragraph>{NO_WORKER_MESSAGE}</s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : launch.state === "launching" ? (
         <s-banner tone="info" heading="Launching">

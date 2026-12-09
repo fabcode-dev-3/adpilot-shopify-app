@@ -7,6 +7,7 @@ import { listMetaCampaigns } from "@/lib/db/repo/meta-campaigns";
 import { listReports } from "@/lib/db/repo/reports";
 import { ReportTable } from "@/components/campaigns/ReportTable";
 import { CAMPAIGN_TYPE_LABELS, formatDateTime } from "@/components/ui/format";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,7 @@ export default async function ReportsPage({
 
   return (
     <s-page heading="Reports">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app">
         Dashboard
       </s-link>

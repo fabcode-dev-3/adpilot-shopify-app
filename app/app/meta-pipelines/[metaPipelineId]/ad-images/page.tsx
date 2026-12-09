@@ -13,6 +13,7 @@ import { isImageGenerationConfigured } from "@/lib/images/image-generation-confi
 import { MetaFlowSteps } from "@/components/campaigns/meta/MetaFlowSteps";
 import { metaFlowSteps } from "@/components/campaigns/meta/meta-flow";
 import { AdImagesWorkspace } from "@/components/campaigns/adimages/AdImagesWorkspace";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -132,6 +133,7 @@ export default async function AdImagesPage({
 
   return (
     <s-page heading="Step 4 — Ad images">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={base}>
         {pipeline.name}
       </s-link>

@@ -48,6 +48,7 @@ import { GenerationProgress, useElapsedSeconds } from "./GenerationProgress";
 import { LaunchControl } from "./LaunchControl";
 import { useUnsavedChangesWarning } from "@/components/polaris/useUnsavedChangesWarning";
 import { useToast } from "@/components/polaris/useToast";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ported from the SaaS `components/campaigns/GoogleBuildWorkspace.tsx` (Phase 7). Same exports
@@ -61,7 +62,8 @@ import { useToast } from "@/components/polaris/useToast";
 //   · Markup: cards → `s-section`, Alert → `s-banner`, inputs → `s-text-field` / `s-text-area`
 //     (visually labelled by their row number, with the SaaS aria-label as the field label),
 //     the per-row Remove button → a tertiary critical `s-button`.
-//   · NOT YET: the SaaS had no "Ask the assistant" button here, so nothing is left out.
+//   · Phase 9: every warning/critical `s-banner` here (the SaaS's danger/warning Alerts) has
+//     "Ask the assistant what this means" (`AskAssistantButton`), as the SaaS's AlertExtras did.
 //
 // THE GOOGLE BUILD WORKSPACE: keywords → ad copy → review → launch.
 //
@@ -143,6 +145,7 @@ export function GoogleBuildWorkspace({
             </s-paragraph>
             <s-text color="subdued">Code: {lastErrorCode}</s-text>
           </s-stack>
+          <AskAssistantButton />
         </s-banner>
       ) : lastErrorCode ? (
         (() => {
@@ -160,6 +163,7 @@ export function GoogleBuildWorkspace({
                 <s-paragraph>{failure.text}</s-paragraph>
                 <s-text color="subdued">Code: {lastErrorCode}</s-text>
               </s-stack>
+              <AskAssistantButton />
             </s-banner>
           );
         })()
@@ -573,6 +577,7 @@ export function CopyPanel({
                 Read my website
               </s-button>
             ) : null}
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -616,6 +621,7 @@ export function CopyPanel({
         {genError ? (
           <s-banner tone="critical" heading={genError}>
             {genDetails.length > 0 ? <ProblemList items={genDetails} /> : null}
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -628,10 +634,12 @@ export function CopyPanel({
         {error ? (
           <s-banner tone="critical" heading={error}>
             {problems.length > 0 ? <ProblemList items={problems} /> : null}
+            <AskAssistantButton />
           </s-banner>
         ) : problems.length > 0 ? (
           <s-banner tone="warning" heading="This copy is not sendable yet">
             <ProblemList items={problems} />
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

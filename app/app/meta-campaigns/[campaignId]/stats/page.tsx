@@ -20,6 +20,8 @@ import { MetaAnalysisSection } from "@/components/campaigns/meta-stats/MetaAnaly
 import { findMetaAnalysis, listMetaRecommendations } from "@/lib/db/repo/meta-recommendations";
 import { isActionableRecommendation } from "@/lib/meta-ads/recommendation-apply";
 import { formatUtc, LOCAL_STATUS_LABEL, metaCampaignDisplayName, minorUnitsToAmount } from "@/components/campaigns/meta-stats/format";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const metadata: Metadata = { title: "Meta campaign stats" };
 export const dynamic = "force-dynamic";
@@ -137,6 +139,7 @@ export default async function MetaCampaignStatsPage({
 
   return (
     <s-page heading={metaCampaignDisplayName(campaign.campaignName)}>
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>
@@ -166,6 +169,7 @@ export default async function MetaCampaignStatsPage({
               : `Confirmed with Meta ${formatUtc(campaign.statusConfirmedAt ? new Date(campaign.statusConfirmedAt).toISOString() : null)}.`}
             {view.effectiveStatus ? ` Meta reports delivery as ${view.effectiveStatus}.` : ""}
           </s-paragraph>
+          {campaign.localStatus === "unknown" ? <AskAssistantButton /> : null}
         </s-banner>
 
         {/* MANUAL controls. The server reads Meta's live status before acting. */}
@@ -192,6 +196,7 @@ export default async function MetaCampaignStatsPage({
               The last refresh ({formatUtc(view.attemptedAt)}) did not read any figures, and none have been saved
               before. Check the Meta connection, then refresh again.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : (
           <>

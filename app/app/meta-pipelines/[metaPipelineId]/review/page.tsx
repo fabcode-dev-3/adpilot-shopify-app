@@ -20,6 +20,7 @@ import { AdStateSummary } from "@/components/campaigns/review/AdStateSummary";
 import { MetaFlowSteps } from "@/components/campaigns/meta/MetaFlowSteps";
 import { metaFlowSteps } from "@/components/campaigns/meta/meta-flow";
 import { AdPolicyPanel } from "@/components/campaigns/ad/AdPolicyPanel";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -196,6 +197,7 @@ export default async function ReviewPage({
 
   return (
     <s-page heading="Step 5 — Review">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={base}>
         {pipeline.name}
       </s-link>

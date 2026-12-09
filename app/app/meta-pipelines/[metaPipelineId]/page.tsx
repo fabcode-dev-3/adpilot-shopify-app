@@ -23,6 +23,8 @@ import { MetaFlowSteps } from "@/components/campaigns/meta/MetaFlowSteps";
 import { metaFlowSteps, nextMetaStep } from "@/components/campaigns/meta/meta-flow";
 import { BuildRowActions } from "@/components/campaigns/BuildRowActions";
 import { OBJECTIVE_LABELS, formatMicros, formatDateTime } from "@/components/ui/format";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -159,6 +161,7 @@ export default async function MetaPipelinePage({
 
   return (
     <s-page heading={pipeline.name}>
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/campaigns">
         Campaigns
       </s-link>
@@ -219,6 +222,7 @@ export default async function MetaPipelinePage({
             <s-button slot="secondary-actions" href="/app/settings">
               Open settings
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -243,6 +247,7 @@ export default async function MetaPipelinePage({
             <s-button slot="secondary-actions" href={`/app/meta-pipelines/${metaPipelineId}/ad-set`}>
               Open the ad set
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

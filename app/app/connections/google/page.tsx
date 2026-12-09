@@ -6,6 +6,8 @@ import { toPublicGoogleConnection } from "@/lib/workspace/serialize";
 import { describeGoogleConnection } from "@/lib/workspace/connection-state";
 import { loadAccountPickerData } from "@/lib/google-ads/account-list";
 import { GoogleAccountPicker } from "@/components/settings/GoogleAccountPicker";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,7 @@ export default async function GoogleConnectionPage({
 
   return (
     <s-page heading="Choose an Ads account">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/settings">
         Settings
       </s-link>
@@ -73,6 +76,7 @@ export default async function GoogleConnectionPage({
             <s-button slot="secondary-actions" href="/app/settings">
               Back to settings
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         )}
       </s-stack>

@@ -14,6 +14,7 @@ import {
   positionsFieldFor,
   type MetaPlacementSpec,
 } from "@/lib/meta-ads/placements";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 8) from ../adpilot-saas/components/campaigns/adset/AdSetWorkspace.tsx.
@@ -298,6 +299,7 @@ export function AdSetWorkspace({
               <s-list-item key={`${problem.kind}-${problem.message}`}>{problem.message}</s-list-item>
             ))}
           </s-unordered-list>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -325,6 +327,7 @@ export function AdSetWorkspace({
           {suggestionError ? (
             <s-banner tone="warning">
               <s-paragraph>{suggestionError}</s-paragraph>
+              <AskAssistantButton text={suggestionError} />
             </s-banner>
           ) : null}
 
@@ -712,6 +715,7 @@ function SuggestionCard({
                 <s-list-item key={problem}>{problem}</s-list-item>
               ))}
             </s-unordered-list>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

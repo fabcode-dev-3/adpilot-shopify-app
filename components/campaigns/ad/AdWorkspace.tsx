@@ -21,6 +21,7 @@ import {
   RECOMMENDED_PRIMARY_TEXT_CHARS,
   charLength,
 } from "@/lib/meta-ads/ad-creative";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE AD EDITOR — the words, the image, and what Meta will be sent.
@@ -505,6 +506,7 @@ export function AdWorkspace({
               <s-list-item key={problem}>{problem}</s-list-item>
             ))}
           </s-unordered-list>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -827,6 +829,7 @@ function GenerationStatusNote({
           Look again
         </s-button>
       ) : null}
+      {tone === "warning" ? <AskAssistantButton /> : null}
     </s-banner>
   );
 }

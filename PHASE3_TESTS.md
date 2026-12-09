@@ -442,3 +442,37 @@ Run: same command, after Phase 4. **3,437 tests, 3,231 pass, 206 fail. Every fai
 - The one other is the inherited SaaS contradiction "A CLEARED CAMPAIGN IS LAUNCHABLE" (`launch-review-modal.test.ts`):
   the SaaS code fails it too. Not changed.
 - **0 fail on Phase 0–7 code otherwise.**
+
+## Phase 8 addendum (2026-12-09)
+
+- Every test reading a SaaS Meta path (`meta-pipelines/**`, `meta-campaigns/**`, `creative-assets/**`, the Meta
+  dashboard pages) was re-pointed; auth-order checks now require `requireWorkspace(request)` before the first row or
+  body read (`// Phase 8:` comments). No assertion was deleted.
+- Ported SaaS component tests: `meta/meta-flow-ux` (new), `ad/{ad-format-ux,ad-policy-ux,product-media-ux}`,
+  `adimages/{ad-images-ui,bulk-photos}`; `stack-tables` regained `MetaStatsSections`.
+- Lead fixes: `ad-images-wiring` reads through `readSourceText` (CRLF) and refuses only VALUE imports of the models
+  (D16); `phase6-oauth` expects Meta pages live and the Phase 9 assistant page not.
+
+**Phase 8 count:** 4,039 tests run, 4,033 pass, 6 fail.
+
+- Five read Phase 9 assistant sources (`app/api/workspaces/[id]/assistant/**`, `components/assistant`,
+  `components/ui/AskAssistantButton.tsx`).
+- One is the inherited SaaS contradiction "A CLEARED CAMPAIGN IS LAUNCHABLE" (unchanged).
+- **0 fail on Phase 0–8 code otherwise.**
+
+## Phase 9 addendum (2026-12-09)
+
+- Re-pointed to `app/api/assistant/**` / `components/assistant/**`: `lib/assistant/{context,suggest}.test.ts`,
+  `lib/assistant/actions/flow.test.ts` (the auth test now requires `requireWorkspace(request)` as the first await and the
+  early return as the first statement — stricter than the SaaS check, which skipped over `ctx.params`).
+- Ported: `lib/assistant/page/snapshot.test.ts` (capture root `s-page`; snapshot captured at the press and sent only while
+  the toggle is on; hand-off taken once; the server still scrubs it and never stores it) and
+  `components/ui/ask-assistant.test.ts`.
+- `lib/google-ads/refusal-codes.test.ts` "Ask the assistant closes the dialog it sits in": now asserts the button saves
+  the hand-off and navigates, never closes a modal itself, and that `useAdminModal`'s unmount cleanup hides a modal that
+  is still showing exactly once.
+
+**Phase 9 count:** 4,053 tests run, 4,052 pass, 1 fail.
+
+- The one failure is the inherited SaaS contradiction "A CLEARED CAMPAIGN IS LAUNCHABLE" (`launch-review-modal.test.ts`).
+- **0 other failures: every test deferred from Phases 3–8 now finds its source and passes.**

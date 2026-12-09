@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 import { ConfirmModal } from "@/components/polaris/ConfirmModal";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 8) from ../adpilot-saas/components/campaigns/meta-stats/MetaRelaunchControl.tsx.
@@ -79,6 +80,7 @@ export function MetaRelaunchControl({ campaignId }: { campaignId: string }) {
             </s-button>
           </s-box>
         </s-stack>
+        <AskAssistantButton />
       </s-banner>
 
       {error ? <ProblemBanner tone="critical" heading="Not relaunched" message={error} /> : null}

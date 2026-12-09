@@ -12,6 +12,7 @@ import {
 } from "@/components/campaigns/localimages/LocalImagesWorkspace";
 import { LaunchControl } from "@/components/campaigns/LaunchControl";
 import { imageRolesFor } from "@/lib/google-ads/local-campaign";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 // THE IMAGES STEP — Local store visits (Performance Max) only. Reads our own
 // rows and the synced Shopify catalogue; no platform call on a page load.
@@ -105,6 +106,7 @@ export default async function LocalImagesPage({
 
   return (
     <s-page heading="Images">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={`/app/pipelines/${pipelineId}`}>
         {pipeline.name}
       </s-link>

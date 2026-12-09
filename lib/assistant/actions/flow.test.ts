@@ -544,7 +544,8 @@ function walk(dir: string): string[] {
 test("ONE assistant module value-imports the Meta action services; nothing imports a Google mutation or launch", () => {
   const sources = [
     ...walk(join(ROOT, "lib/assistant")),
-    ...walk(join(ROOT, "app/api/workspaces/[id]/assistant")),
+    // Phase 9: re-pointed — the SaaS `app/api/workspaces/[id]/assistant` routes are `app/api/assistant` (S3).
+    ...walk(join(ROOT, "app/api/assistant")),
     ...walk(join(ROOT, "components/assistant")),
   ].filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
   const valueImports = (f: string) =>

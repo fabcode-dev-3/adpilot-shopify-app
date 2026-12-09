@@ -5,6 +5,7 @@ import { formatMicros } from "@/components/ui/format";
 import { LocalTime } from "@/components/polaris/LocalTime";
 import { MetaRecommendationActions } from "./MetaRecommendationActions";
 import { formatUtc } from "./format";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 8) from ../adpilot-saas/components/campaigns/meta-stats/MetaAnalysisSection.tsx.
@@ -111,6 +112,7 @@ export function MetaAnalysisSection({
           {analysis.caveats.map((caveat) => (
             <s-banner key={caveat} tone="warning" heading="Read with care">
               <s-paragraph>{caveat}</s-paragraph>
+              <AskAssistantButton />
             </s-banner>
           ))}
           {analysis.summary ? <s-paragraph>{analysis.summary}</s-paragraph> : null}

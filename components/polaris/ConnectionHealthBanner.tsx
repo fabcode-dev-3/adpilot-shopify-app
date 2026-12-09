@@ -1,4 +1,5 @@
 import type { ConnectionProblem } from "@/lib/ui/connection-problems";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Rebuilt in Polaris from ../adpilot-saas/components/campaigns/ConnectionHealthBanner.tsx.
 // Shown at the top of the pages people work from, so a connection that has stopped
@@ -16,6 +17,8 @@ export function ConnectionHealthBanner({ problems }: { problems: ConnectionProbl
           <s-button slot="secondary-actions" href={problem.href}>
             {problem.reconnect ? "Reconnect" : "Open settings"}
           </s-button>
+          {/* Phase 9: the SaaS rendered this as a danger/warning Alert, so it carries the button. */}
+          <AskAssistantButton />
         </s-banner>
       ))}
     </s-stack>

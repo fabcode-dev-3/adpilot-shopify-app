@@ -347,9 +347,13 @@ test("a link to a page that does not exist yet is not rendered", () => {
   assert.equal(liveHref("/app/settings"), "/app/settings");
   assert.equal(liveHref("/app/settings#google-ads"), "/app/settings#google-ads");
   assert.equal(liveHref("/app/connections/meta"), "/app/connections/meta");
-  // Phase 7: the wizard is live now; a Phase 8 Meta page is still not.
+  // Phase 7: the wizard is live now. Phase 8: the Meta pages are live too. Phase 9: the
+  // assistant page exists (`app/app/assistant/page.tsx`), so it is live; a page that still
+  // does not exist stays null.
   assert.equal(liveHref("/app/campaigns/new"), "/app/campaigns/new");
-  assert.equal(liveHref("/app/meta-pipelines/abc"), null);
+  assert.equal(liveHref("/app/meta-pipelines/abc"), "/app/meta-pipelines/abc");
+  assert.equal(liveHref("/app/assistant"), "/app/assistant");
+  assert.equal(liveHref("/app/no-such-page"), null);
   assert.equal(liveHref("/app/pipelines/123"), "/app/pipelines/123");
   assert.equal(liveHref(null), null);
 });

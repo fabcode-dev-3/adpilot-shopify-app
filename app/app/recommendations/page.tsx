@@ -8,6 +8,7 @@ import { listMetaPipelines } from "@/lib/db/repo/meta-pipelines";
 import { listCampaigns } from "@/lib/db/repo/campaigns";
 import { listMetaCampaigns } from "@/lib/db/repo/meta-campaigns";
 import { RecommendationList } from "@/components/polaris/RecommendationList";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +111,7 @@ export default async function RecommendationsPage({
 
   return (
     <s-page heading="Optimization">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app">
         Dashboard
       </s-link>

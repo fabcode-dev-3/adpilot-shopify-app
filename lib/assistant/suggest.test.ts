@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dynamicSuggestions } from "./suggest";
+import { readSourceText } from "../testing/source-scan";
 import { EMPTY_CONTEXT, type AssistantContext } from "./context";
 import type { AssistantKnowledge } from "./knowledge/types";
 
@@ -70,9 +71,11 @@ test("never more than four questions, and no duplicates", () => {
   assert.equal(new Set(out.map((s) => s.prompt)).size, out.length);
 });
 
+// Phase 9: re-pointed — the knowledge route is `app/api/assistant/knowledge` (S3), and the
+// drawer's state and logic live in the assistant page's `AssistantWorkspace`. Same assertions.
 test("it is wired to the knowledge route and the drawer, and writes nothing", () => {
-  assert.match(readFileSync("app/api/workspaces/[id]/assistant/knowledge/route.ts", "utf8"), /suggestions: dynamicSuggestions\(/);
-  const drawer = readFileSync("components/assistant/AssistantDrawer.tsx", "utf8");
+  assert.match(readSourceText("app/api/assistant/knowledge/route.ts"), /suggestions: dynamicSuggestions\(/);
+  const drawer = readSourceText("components/assistant/AssistantWorkspace.tsx");
   assert.match(drawer, /setDynamicSuggestions\(body\.suggestions/);
   assert.match(drawer, /followUps\(context, messages, pinned !== null, dynamicSuggestions\)/);
   assert.doesNotMatch(readFileSync("lib/assistant/suggest.ts", "utf8"), /fetch\(|await |process\.env/);

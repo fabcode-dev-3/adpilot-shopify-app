@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ShopifySyncResponse } from "@/lib/ui/shopify-sync-view";
 import { toShopifySyncView, type ShopifySyncView } from "@/lib/ui/shopify-sync-client-view";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PRODUCTS (S10, Phase 5). Rebuilt in Polaris from the SaaS
@@ -148,6 +149,7 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
         {error ? (
           <s-banner tone="critical" heading="That did not finish">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
         {notice ? (

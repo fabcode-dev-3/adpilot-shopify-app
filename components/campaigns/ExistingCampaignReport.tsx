@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // An on-demand analysis of an existing campaign. READ-ONLY and TRANSIENT: fetched
 // on a click, held in this component's state only, never stored. Recommendations
@@ -134,6 +135,7 @@ export function ExistingCampaignReport({
       {error ? (
         <s-banner tone="critical" heading="No report was produced">
           <s-paragraph>{error} No conclusion was drawn from missing data.</s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -155,6 +157,7 @@ export function ExistingCampaignReport({
             {report.caveats.map((c) => (
               <s-banner key={c} tone="warning" heading="Read this first">
                 <s-paragraph>{c}</s-paragraph>
+                <AskAssistantButton />
               </s-banner>
             ))}
 

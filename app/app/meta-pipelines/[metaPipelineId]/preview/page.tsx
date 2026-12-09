@@ -31,6 +31,8 @@ import { storeWebsiteUrl } from "@/lib/workspace/store-identity";
 import { MetaFlowSteps } from "@/components/campaigns/meta/MetaFlowSteps";
 import { metaFlowSteps } from "@/components/campaigns/meta/meta-flow";
 import { AdPreviewWorkspace } from "@/components/campaigns/preview/AdPreviewWorkspace";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -191,6 +193,7 @@ export default async function PreviewPage({
   if (!gate.ok) {
     return (
       <s-page heading="Step 6 — Preview and launch">
+        <AssistantPageButton />
         {pageSlots}
         <s-stack gap="large">
           {header}
@@ -203,6 +206,7 @@ export default async function PreviewPage({
                   ? "Add the images"
                   : "Go to the review"}
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         </s-stack>
       </s-page>
@@ -321,6 +325,7 @@ export default async function PreviewPage({
 
   return (
     <s-page heading="Step 6 — Preview and launch">
+      <AssistantPageButton />
       {pageSlots}
       <s-stack gap="large">
         {header}

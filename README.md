@@ -9,11 +9,11 @@ Each installation serves only the store that installed it.
 
 ## Status
 
-Phases 0–6 done and Phase 7 built (Google Ads campaign flows; live check pending):
+Phases 0–6 done; Phases 7 (Google Ads), 8 (Meta Ads) and 9 (AI assistant) built, live checks pending:
 Shopify auth and the tenant core, the domain layer, the queue and the
 worker, the store catalogue (product sync + `products/*` webhooks) with store knowledge, and
 the app shell with Settings and Google/Meta OAuth (top-level consent, return into the admin).
-Meta flows are Phase 8, the assistant Phase 9. See `CLAUDE.md` §12 for
+Release preparation is Phase 10. See `CLAUDE.md` §12 for
 what was verified.
 
 Connecting Google in development: the Google account must be a test user on the OAuth

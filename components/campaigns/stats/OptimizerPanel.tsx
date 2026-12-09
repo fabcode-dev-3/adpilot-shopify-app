@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMicros, formatNumber, formatDateTime } from "@/components/ui/format";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE OPTIMIZER LOG.
@@ -68,6 +69,7 @@ export function OptimizerPanel({
         {error ? (
           <s-banner tone="critical" heading="That run did not complete">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

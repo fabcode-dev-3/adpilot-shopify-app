@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ClosedTool, EmptyTool } from "@/components/campaigns/ToolSection";
 import { charLength, MAX_DESCRIPTION_CHARS, MAX_HEADLINE_CHARS } from "@/lib/copy/rsa";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Responsive search ad copy of a Google campaign that already exists on the ad
 // account. Read LIVE on a click, held in state only. Editing goes in two steps —
@@ -169,6 +170,7 @@ export function ExistingCampaignAdCopy({ campaignId }: { campaignId: string }) {
                 ))}
               </s-unordered-list>
             ) : null}
+            {notice.tone === "critical" ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 

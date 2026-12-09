@@ -31,6 +31,8 @@ import { MetaFlowSteps } from "@/components/campaigns/meta/MetaFlowSteps";
 import { loadAdImageReadiness } from "@/lib/meta-ads/ad-image-view";
 import { metaFlowSteps, nextMetaStep } from "@/components/campaigns/meta/meta-flow";
 import { validateAdSetPlan } from "@/lib/meta-ads/ad-set-plan";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -208,6 +210,7 @@ export default async function AdPage({
 
   return (
     <s-page heading="Step 3 — Create your ad">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={`/app/meta-pipelines/${metaPipelineId}`}>
         {pipeline.name}
       </s-link>
@@ -248,6 +251,7 @@ export default async function AdPage({
             <s-button slot="secondary-actions" href="/app/settings">
               Open settings
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

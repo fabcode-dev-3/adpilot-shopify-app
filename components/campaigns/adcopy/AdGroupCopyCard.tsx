@@ -18,6 +18,7 @@ import { GenerationProgress, useElapsedSeconds } from "../GenerationProgress";
 import { POLICY_STATUS_VIEW } from "../PolicyReviewPanel";
 import { useUnsavedChangesWarning } from "@/components/polaris/useUnsavedChangesWarning";
 import { useToast } from "@/components/polaris/useToast";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/adcopy/AdGroupCopyCard.tsx.
@@ -340,6 +341,7 @@ export function AdGroupCopyCard({
                       <s-list-item key={blocker.fix}>{blocker.message}</s-list-item>
                     ))}
                   </s-unordered-list>
+                  <AskAssistantButton />
                 </s-banner>
               ) : null}
 
@@ -382,6 +384,7 @@ export function AdGroupCopyCard({
                       ))}
                     </s-unordered-list>
                   ) : null}
+                  <AskAssistantButton />
                 </s-banner>
               ) : null}
 
@@ -404,6 +407,7 @@ export function AdGroupCopyCard({
                       ))}
                     </s-unordered-list>
                   ) : null}
+                  <AskAssistantButton />
                 </s-banner>
               ) : problems.length > 0 ? (
                 <s-banner tone="warning" heading="This copy is not sendable yet">
@@ -412,6 +416,7 @@ export function AdGroupCopyCard({
                       <s-list-item key={i}>{problem}</s-list-item>
                     ))}
                   </s-unordered-list>
+                  <AskAssistantButton />
                 </s-banner>
               ) : null}
 

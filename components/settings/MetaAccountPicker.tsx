@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SelectableRow } from "./SelectableRow";
 import { utcDay } from "./connection-tone";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Phase 6: rebuilt in Polaris web components from the SaaS
@@ -396,6 +397,7 @@ export function MetaAccountPicker({
             {loadError ? (
               <s-banner tone="critical">
                 <s-paragraph>{loadError}</s-paragraph>
+                <AskAssistantButton text={loadError} />
               </s-banner>
             ) : null}
           </s-stack>
@@ -452,6 +454,7 @@ export function MetaAccountPicker({
                       Meta returned no ad accounts for this connection. If you do have one,
                       reconnect and make sure the ads permission stays enabled.
                     </s-paragraph>
+                    <AskAssistantButton />
                   </s-banner>
                 )
               ) : (
@@ -460,6 +463,7 @@ export function MetaAccountPicker({
                     {loaded.accountsReason ??
                       "This app could not read your ad accounts from Meta. Nothing has been concluded about your account — try again shortly."}
                   </s-paragraph>
+                  <AskAssistantButton />
                 </s-banner>
               )}
             </s-stack>
@@ -490,6 +494,7 @@ export function MetaAccountPicker({
                         <s-paragraph>
                           {compatReason} You can still save; Meta checks the pair again before anything is launched.
                         </s-paragraph>
+                        <AskAssistantButton />
                       </s-banner>
                     ) : null}
                     <s-stack gap="small-200">
@@ -531,6 +536,7 @@ export function MetaAccountPicker({
                       {loaded.pagesReason ??
                         "Meta returned no Pages for this connection. If you do administer a Page, reconnect and make sure the Pages permission stays enabled."}
                     </s-paragraph>
+                    <AskAssistantButton />
                   </s-banner>
                 )
               ) : (
@@ -539,6 +545,7 @@ export function MetaAccountPicker({
                     {loaded.pagesReason ??
                       "This app could not read your Pages from Meta. Nothing has been concluded about your account — try again shortly."}
                   </s-paragraph>
+                  <AskAssistantButton />
                 </s-banner>
               )}
             </s-stack>
@@ -610,6 +617,7 @@ export function MetaAccountPicker({
                   <s-button slot="secondary-actions" onClick={() => void loadPixels(adAccountId)}>
                     Try again
                   </s-button>
+                  <AskAssistantButton />
                 </s-banner>
               )}
             </s-stack>
@@ -635,6 +643,7 @@ export function MetaAccountPicker({
               {saveError ? (
                 <s-banner tone="critical">
                   <s-paragraph>{saveError}</s-paragraph>
+                  <AskAssistantButton text={saveError} />
                 </s-banner>
               ) : null}
               {saved && saveWarnings.length === 0 && !saveError ? (
@@ -652,6 +661,7 @@ export function MetaAccountPicker({
                       <s-list-item key={warning}>{warning}</s-list-item>
                     ))}
                   </s-unordered-list>
+                  <AskAssistantButton />
                 </s-banner>
               ) : null}
 

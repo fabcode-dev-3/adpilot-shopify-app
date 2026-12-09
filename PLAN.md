@@ -280,7 +280,7 @@ confirmed or changed. **Spike code is not carried forward as-is.**
 - **Live check:** build and validate a Search campaign on a test Google Ads account. Launch
   (paused) only if you approve it.
 
-### Phase 8: Meta flows (Polaris)
+### Phase 8: Meta flows (Polaris) — ✅ built 2026-12-09; live check pending (see `CLAUDE.md` §12)
 
 - **Build steps:**
   - Campaign → Ad set (audience, placements, schedule, AI suggest) → Ad (subject, format,
@@ -293,7 +293,7 @@ confirmed or changed. **Spike code is not carried forward as-is.**
 - **Live check:** validate-only against a test ad account. Launch (paused) only if you
   approve it.
 
-### Phase 9: AI assistant
+### Phase 9: AI assistant — ✅ built 2026-12-09; live check pending (see `CLAUDE.md` §12)
 
 - A dedicated `/app/assistant` Polaris page: the conversation list, a streaming answer
   (NDJSON over `fetch` with the session token), proposal cards with Confirm/Cancel, and
@@ -303,7 +303,7 @@ confirmed or changed. **Spike code is not carried forward as-is.**
   cannot read another page's DOM, so the page sends a snapshot when it opens the assistant.
 - **Live check:** ask grounded questions, and confirm one Meta budget proposal (if approved).
 
-### Phase 10: Parity sign-off and release preparation
+### Phase 10: Parity sign-off and release preparation — 🟡 started 2026-12-09 (see `RELEASE.md`)
 
 - Walk the whole parity checklist (§6) in the development store, side by side with the SaaS.
 - Run the `shopify-app-store-review` skill as a pre-submission check.

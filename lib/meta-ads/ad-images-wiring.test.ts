@@ -2,12 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { readSourceText } from "../testing/source-scan";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
 
 /** Source with comments stripped — a scanner must never match an explanation. */
 function source(rel: string): string {
-  return readFileSync(join(REPO_ROOT, rel), "utf8")
+  // Phase 8: through `readSourceText`, so CRLF files on Windows match the `\n` regexes below.
+  return readSourceText(join(REPO_ROOT, rel))
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 }
@@ -180,8 +182,10 @@ test("THE REPOSITORY IS THE ONLY CALLER OF THE MODEL, and every read is scoped",
   }
   // And nothing outside `lib/db/` imports the model as a value.
   for (const file of walk(join(REPO_ROOT, "app")).concat(walk(join(REPO_ROOT, "components")))) {
-    const text = readFileSync(file, "utf8");
-    assert.doesNotMatch(text, /from "@\/lib\/db\/models/, file);
+    // Phase 8: a TYPE-only import erases and cannot query, so it is allowed (D16, the same
+    // line the tenancy lint rule draws); only a VALUE import of the models is refused.
+    const text = readSourceText(file);
+    assert.doesNotMatch(text, /^import (?!type\b)[^;]*from "@\/lib\/db\/models/m, file);
   }
 });
 
@@ -280,7 +284,8 @@ test("AD IMAGES IS A STEP IN THE FLOW, and saving the ad hands off to it", () =>
   // route for that case and for anyone reloading mid-review.
   assert.match(adPage, /Add the images/);
   assert.match(AD_EDITOR, /if \(payload && payload\.problems\.length === 0\)/);
-  assert.match(AD_EDITOR, /router\.push\(`\/workspaces\/\$\{workspaceId\}\/meta-pipelines\/\$\{metaPipelineId\}\/ad-images`\)/);
+  // Phase 8: page links are `/app/...` with no workspace segment (S3).
+  assert.match(AD_EDITOR, /router\.push\(`\/app\/meta-pipelines\/\$\{metaPipelineId\}\/ad-images`\)/);
   assert.doesNotMatch(AD_EDITOR, /"#review"|`#review`/);
 });
 

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { AccountPickerData } from "@/lib/google-ads/account-list";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 6) from ../adpilot-saas/components/pages/Workspace/
@@ -82,6 +83,7 @@ export function GoogleAccountPicker({ data }: { data: AccountPickerData }) {
               accounts. Reconnect with a different Google account, or enter a customer ID
               below if you know it.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         )
       ) : (
@@ -99,6 +101,7 @@ export function GoogleAccountPicker({ data }: { data: AccountPickerData }) {
           <s-button slot="secondary-actions" onClick={() => router.refresh()}>
             Try again
           </s-button>
+          <AskAssistantButton />
         </s-banner>
       )}
 

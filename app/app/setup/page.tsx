@@ -5,6 +5,8 @@ import { loadWorkspaceSetup } from "@/lib/ui/workspace-setup";
 import { liveHref } from "@/lib/ui/live-routes";
 import { SetupSteps } from "@/components/polaris/SetupSteps";
 import { CapabilityList } from "@/components/polaris/CapabilityList";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +72,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <s-page heading="Set up AdPilot for this store">
+      <AssistantPageButton />
       <s-section>
         <s-stack gap="small-300">
           <s-stack direction="inline" gap="small-300">
@@ -162,6 +165,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <s-button slot="secondary-actions" href={item.href}>
             Open settings
           </s-button>
+          <AskAssistantButton />
         </s-banner>
       ))}
     </s-page>

@@ -15,6 +15,8 @@ import { StoreKnowledgePanel } from "@/components/store/StoreKnowledgePanel";
 import { ShopifyProductsPanel } from "@/components/settings/ShopifyProductsPanel";
 import { GoogleConnectionPanel } from "@/components/settings/GoogleConnectionPanel";
 import { MetaConnectionPanel } from "@/components/settings/MetaConnectionPanel";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -116,9 +118,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <s-page heading="Settings">
+      <AssistantPageButton />
       {outcome ? (
         <s-banner tone={outcome.tone} heading={outcome.heading}>
           <s-paragraph>{outcome.body}</s-paragraph>
+          {outcome.tone === "critical" || outcome.tone === "warning" ? <AskAssistantButton /> : null}
         </s-banner>
       ) : null}
 

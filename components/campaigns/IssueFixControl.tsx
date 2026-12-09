@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { buildApplyBody, type LineFix } from "@/lib/copy/apply-fix";
 import { useToast } from "@/components/polaris/useToast";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/IssueFixControl.tsx.
@@ -135,6 +136,7 @@ export function IssueFixControl({
               ))}
             </s-unordered-list>
           ) : null}
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 

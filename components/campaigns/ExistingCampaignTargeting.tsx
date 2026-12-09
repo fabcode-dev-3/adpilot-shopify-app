@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ClosedTool, EmptyTool } from "@/components/campaigns/ToolSection";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Ad-set targeting (age, gender, countries) of a Meta campaign that already
 // exists on the ad account. Read LIVE on a click, held in state only. A change
@@ -184,6 +185,7 @@ export function ExistingCampaignTargeting({ campaignId }: { campaignId: string }
         {notice ? (
           <s-banner tone={notice.tone} heading={notice.tone === "success" ? "Applied" : "Not applied"}>
             <s-paragraph>{notice.text}</s-paragraph>
+            {notice.tone === "critical" ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 

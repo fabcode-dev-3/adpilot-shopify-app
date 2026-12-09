@@ -16,6 +16,7 @@ import {
   type PerformanceCheckView,
   type PolicyIssueView,
 } from "../PolicyReviewPanel";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/adcopy/
@@ -201,6 +202,7 @@ export function GroupPolicyReviewPanel({
         {error ? (
           <s-banner tone="critical" heading="The review did not run">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -215,6 +217,7 @@ export function GroupPolicyReviewPanel({
                 ? `. ${outcome.failed.length} could not be reviewed (${outcome.failed.join(", ")}) — those keep whatever verdict they already had, and nothing was stored for them.`
                 : "."}
             </s-paragraph>
+            {outcome.failed.length > 0 ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 
@@ -279,6 +282,7 @@ export function GroupPolicyReviewPanel({
                         {fresh.blurb ? (
                           <s-banner tone={group.freshness === "stale" ? "warning" : "info"}>
                             <s-paragraph>{fresh.blurb}</s-paragraph>
+                            {group.freshness === "stale" ? <AskAssistantButton /> : null}
                           </s-banner>
                         ) : null}
                         {afterFixes ? (
@@ -408,6 +412,7 @@ export function GroupPolicyReviewPanel({
                       {FRESHNESS[assets.freshness].blurb ? (
                         <s-banner tone={assets.freshness === "stale" ? "warning" : "info"}>
                           <s-paragraph>{FRESHNESS[assets.freshness].blurb}</s-paragraph>
+                          {assets.freshness === "stale" ? <AskAssistantButton /> : null}
                         </s-banner>
                       ) : null}
                       {assets.freshness === "unreviewed" ? null : (
@@ -558,6 +563,7 @@ function GroupCopyFixer({
                 ))}
               </s-unordered-list>
             ) : null}
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readSourceText } from "../testing/source-scan";
 import { classifyGoogleError, GOOGLE_REFUSED_ERROR, googleRefusedError, refusalCodesOf, UNKNOWN_GOOGLE_ERROR } from "./error-details";
 
 test("a 400 Google refusal is marked as a refusal", () => {
@@ -26,11 +27,21 @@ test("the launch check tells 'Google refused' from 'the check did not finish'", 
   assert.match(modal, /Google's check did not finish/);
 });
 
+// Phase 9: the assistant is a page, not a drawer over the dialog. The SaaS button closed
+// the `<dialog>` it sat in through the dialog's own cancel path; here it NAVIGATES AWAY
+// (hand-off saved first), which unmounts the modal, and `useAdminModal` hides an
+// admin-hosted modal that is unmounted while showing — exactly once, through the same
+// `hideModal` path. The button itself never closes a modal (that would desync its state).
 test("Ask the assistant closes the dialog it sits in, through the dialog's own cancel path", () => {
-  const src = readFileSync("components/ui/AskAssistantButton.tsx", "utf8");
-  assert.match(src, /closest\("dialog"\)/);
-  assert.match(src, /new Event\("cancel"/);
-  assert.doesNotMatch(src, /\.close\(\)/, "calling close() directly would desync the modal's React state");
+  const src = readSourceText("components/ui/AskAssistantButton.tsx");
+  assert.match(src, /saveHandoff\(\{[\s\S]*?\}\);\s*router\.push\(assistantHref\(from\)\)/, "the hand-off is saved, then the button navigates away");
+  assert.doesNotMatch(src, /\.close\(\)|hideOverlay|shopify\.modal|new Event\("cancel"/, "the button never closes a modal itself");
+  const hook = readSourceText("components/polaris/useAdminModal.ts");
+  assert.match(
+    hook,
+    /useEffect\(\(\) => \{\s*const el = ref\.current;\s*return \(\) => \{\s*if \(!shownRef\.current\) return;\s*shownRef\.current = false;\s*hideModal\(id, el\);\s*\};\s*\}, \[id, ref\]\);/,
+    "a modal unmounted while showing is hidden in the admin, once",
+  );
 });
 
 const body = {

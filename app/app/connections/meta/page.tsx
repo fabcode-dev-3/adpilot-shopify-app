@@ -6,6 +6,8 @@ import { toPublicMetaConnection } from "@/lib/workspace/serialize";
 import { describeMetaConnection } from "@/lib/workspace/meta-connection-state";
 import { storeDisplayName } from "@/lib/workspace/store-identity";
 import { MetaAccountPicker } from "@/components/settings/MetaAccountPicker";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +65,7 @@ export default async function MetaConnectionPage({
 
   return (
     <s-page heading="Choose your Meta assets">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href="/app/settings">
         Settings
       </s-link>
@@ -90,6 +93,7 @@ export default async function MetaConnectionPage({
             <s-button slot="secondary-actions" href="/app/settings">
               Back to settings
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         )}
       </s-stack>

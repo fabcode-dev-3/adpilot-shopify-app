@@ -7,6 +7,7 @@ import { AD_IMAGE_SLOTS } from "@/lib/meta-ads/ad-images";
 import type { AdImageScope, AdImageView, AdImageRatioView } from "@/lib/meta-ads/ad-images";
 import { productPhotosToUse } from "./bulk-photos";
 import { StoredImage } from "./StoredImage";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE AD IMAGES SCREEN.
@@ -356,6 +357,7 @@ export function AdImagesWorkspace({
                 Every product in the ad needs one — Meta shows every card. A product photo
                 counts once you choose &ldquo;Use this product photo&rdquo;.
               </s-paragraph>
+              <AskAssistantButton />
             </s-banner>
           ) : null}
         </s-stack>

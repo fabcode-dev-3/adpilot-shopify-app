@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ClosedTool, EmptyTool } from "@/components/campaigns/ToolSection";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // Ad groups (Google) / ad sets (Meta) of an existing campaign: see each one's
 // status and pause or enable it. Read LIVE on a click, held in state only. A
@@ -137,6 +138,7 @@ export function ExistingCampaignStructure({ platform, campaignId }: { platform: 
         {notice ? (
           <s-banner tone={notice.tone} heading={notice.tone === "success" ? "Applied" : "Not applied"}>
             <s-paragraph>{notice.text}</s-paragraph>
+            {notice.tone === "critical" ? <AskAssistantButton /> : null}
           </s-banner>
         ) : null}
 

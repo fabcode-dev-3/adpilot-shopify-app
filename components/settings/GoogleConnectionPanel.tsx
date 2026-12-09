@@ -16,6 +16,7 @@ import {
 import { formatAdsCustomerId, merchantTone, utcStamp } from "./connection-tone";
 import type { PublicGoogleConnection } from "@/lib/workspace/serialize";
 import type { GoogleConnectionView } from "@/lib/workspace/connection-state";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 6) from ../adpilot-saas/components/pages/Workspace/
@@ -247,6 +248,7 @@ export function GoogleConnectionPanel({ connection, view }: Props) {
         {error ? (
           <s-banner tone="critical">
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton text={error} />
           </s-banner>
         ) : null}
 

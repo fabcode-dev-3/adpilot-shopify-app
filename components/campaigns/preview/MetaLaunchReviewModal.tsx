@@ -16,6 +16,7 @@ import {
   type LaunchReadiness,
   type LaunchReview,
 } from "@/lib/meta-ads/launch-review";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REVIEW AND LAUNCH — the last thing a merchant sees before a Meta campaign is
@@ -189,6 +190,7 @@ export function MetaLaunchReviewModal({
                 </>
               ) : null}
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
         {launch.state === "launching" || launch.state === "failed" || launch.state === "launched" ? (
@@ -205,6 +207,7 @@ export function MetaLaunchReviewModal({
         {launch.state === "launching" && workerStalled ? (
           <s-banner tone="warning" heading={NO_WORKER_TITLE}>
             <s-paragraph>{NO_WORKER_MESSAGE}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
         {launch.state === "launching" && pollStopped && !workerStalled ? (
@@ -213,6 +216,7 @@ export function MetaLaunchReviewModal({
               The launch has not reported a result yet. It may still be running — reopen this page
               in a minute to see the outcome. Nothing will be launched twice.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

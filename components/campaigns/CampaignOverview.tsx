@@ -3,6 +3,7 @@ import { CampaignStatusBar } from "./CampaignStatusBar";
 import { RelaunchControl } from "./RelaunchControl";
 import { GooglePolicySummary, type PolicyReviewEntry } from "./GooglePolicySummary";
 import type { CampaignLocalStatus } from "@/lib/domain/vocabulary";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ported from the SaaS `components/campaigns/CampaignOverview.tsx` (Phase 7). Same exports and
@@ -172,6 +173,7 @@ export function CampaignOverview({
               <s-button href={`${base}/ad-copy`}>Review ad copy</s-button>
             </s-stack>
           </s-stack>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 

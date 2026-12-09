@@ -35,6 +35,8 @@ import { BudgetCheckPanel } from "./BudgetCheckPanel";
 import { NegativesPanel, type NegativeRow } from "./NegativesPanel";
 import { KeywordsTable } from "./KeywordsTable";
 import { toKeywordRow, type KeywordRow, type ResearchSettings } from "./types";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/keywords/
@@ -53,7 +55,9 @@ import { toKeywordRow, type KeywordRow, type ResearchSettings } from "./types";
 //     the results section: Polaris has no sticky positioning (and no `style`). Same
 //     handler, same gate, same text.
 //   · the unused `fileRef` (the file input lives in the research panel) is dropped.
-// "Ask the assistant" buttons are not here yet (Phase 9).
+// Phase 9: "Ask the assistant what this means" (`AskAssistantButton`) is on every warning and
+// critical banner, as the SaaS's AlertExtras put it on every danger/warning Alert (the
+// ProblemBanners carry it themselves).
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -516,6 +520,7 @@ export function KeywordsWorkspace({
 
   return (
     <s-page heading={header.title}>
+      <AssistantPageButton />
       {backLink?.href ? (
         <s-link slot="breadcrumb-actions" href={backLink.href}>
           {backLink.label}
@@ -597,6 +602,7 @@ export function KeywordsWorkspace({
             <s-button slot="secondary-actions" onClick={() => void analyze()}>
               Resume analysis
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

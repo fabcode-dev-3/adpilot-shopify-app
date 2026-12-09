@@ -4,6 +4,8 @@ import { bounceUrl, requirePageSession, type PageSearchParams } from "@/lib/shop
 import { ensureInstalled } from "@/lib/shopify-auth/install";
 import { loadMerchantDetection } from "@/lib/google-merchant/load-detection";
 import { MerchantCenterPicker } from "@/components/settings/MerchantCenterPicker";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +53,7 @@ export default async function MerchantCenterPage({
 
   return (
     <s-page heading="Choose a Merchant Center account">
+      <AssistantPageButton />
       <s-link slot="breadcrumb-actions" href={settingsHref}>
         Settings
       </s-link>
@@ -68,6 +71,7 @@ export default async function MerchantCenterPage({
             <s-button slot="secondary-actions" href={settingsHref}>
               Back to settings
             </s-button>
+            <AskAssistantButton />
           </s-banner>
         )}
       </s-stack>

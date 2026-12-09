@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatMicros } from "@/components/ui/format";
 import { PerformanceCharts } from "@/components/campaigns/stats/PerformanceCharts";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // One existing campaign in detail. READ-ONLY and TRANSIENT, fetched on a click
 // and held in this component's state only. The server decides what is shown.
@@ -102,6 +103,7 @@ export function ExistingCampaignDetail({
       {open && error ? (
         <s-banner tone="critical" heading="Details could not be read">
           <s-paragraph>{error} Nothing was assumed.</s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -110,6 +112,7 @@ export function ExistingCampaignDetail({
           {detail.seriesError ? (
             <s-banner tone="warning" heading="The daily series could not be read">
               <s-paragraph>{detail.seriesError}</s-paragraph>
+              <AskAssistantButton />
             </s-banner>
           ) : (
             <PerformanceCharts
@@ -123,6 +126,7 @@ export function ExistingCampaignDetail({
           {detail.breakdownError ? (
             <s-banner tone="warning" heading={`${detail.breakdownLabel} could not be read`}>
               <s-paragraph>{detail.breakdownError}</s-paragraph>
+              <AskAssistantButton />
             </s-banner>
           ) : detail.breakdown.length === 0 ? (
             <s-text color="subdued">

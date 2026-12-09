@@ -17,6 +17,7 @@ import {
 import { charLength } from "@/lib/copy/rsa";
 import { useToast } from "@/components/polaris/useToast";
 import { GenerationProgress, useElapsedSeconds } from "./GenerationProgress";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/AdAssetsPanel.tsx.
@@ -304,6 +305,7 @@ export function AdAssetsPanel({
                 <s-list-item key={i}>{w}</s-list-item>
               ))}
             </s-unordered-list>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -544,6 +546,7 @@ export function AdAssetsPanel({
         {error ? (
           <s-banner tone="critical" heading="That did not work" dismissible onDismiss={() => setError(null)}>
             <s-paragraph>{error}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
       </s-stack>

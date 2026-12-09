@@ -10,6 +10,7 @@ import { LAUNCH_STATE_VIEW, type LaunchState, type LaunchSummaryRow } from "@/li
 import type { ReadinessFinding } from "@/lib/google-ads/launch-readiness";
 import { GoogleFixPanel, type RefusalIssueDto } from "./GoogleFixPanel";
 import { useAdminModal, type ModalElement } from "./useAdminModal";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE CONFIRMATION STEP FOR THE ONE IRREVERSIBLE ACTION IN THE PRODUCT.
@@ -45,7 +46,9 @@ import { useAdminModal, type ModalElement } from "./useAdminModal";
 //   · the sticky header is the first block of the body (an admin modal has no sticky region);
 //   · the disabled Launch button's `title` tooltip is shown as visible text instead;
 //   · Badge/Alert/dl → s-badge, ProblemBanner/s-banner, bordered s-box rows;
-//   · "Ask the assistant" (SaaS AlertExtras) is not built yet (Phase 9).
+//   · Phase 9: "Ask the assistant what this means" (SaaS AlertExtras) is on every warning and
+//     critical banner (`AskAssistantButton`; the ProblemBanner carries its own). Pressing it
+//     leaves for the assistant page, which closes this modal (see `useAdminModal`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 type BadgeTone = "neutral" | "info" | "success" | "warning" | "critical";
@@ -262,6 +265,7 @@ export function LaunchReviewModal({
         {workerStalled && !stalled ? (
           <s-banner tone="warning" heading={NO_WORKER_TITLE}>
             <s-paragraph>{NO_WORKER_MESSAGE}</s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -283,6 +287,7 @@ export function LaunchReviewModal({
                 before creating anything.
               </s-paragraph>
             </s-stack>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 
@@ -348,6 +353,7 @@ export function LaunchReviewModal({
                   </s-stack>
                 ) : null}
               </s-stack>
+              <AskAssistantButton />
             </s-banner>
           )
         ) : null}
@@ -358,6 +364,7 @@ export function LaunchReviewModal({
               Reported as <s-text type="strong">{lastErrorCode}</s-text>. No campaign was created, so
               nothing is running and nothing was charged.
             </s-paragraph>
+            <AskAssistantButton />
           </s-banner>
         ) : null}
 

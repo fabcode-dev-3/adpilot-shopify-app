@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSelectableRow } from "./GoogleAccountPicker";
 import type { MerchantDetection } from "@/lib/google-merchant/detection";
+import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 6) from ../adpilot-saas/components/pages/Workspace/
@@ -89,6 +90,7 @@ export function MerchantCenterPicker({ detection }: { detection: MerchantDetecti
         <s-button slot="secondary-actions" onClick={() => router.refresh()}>
           Check again
         </s-button>
+        {detection.state !== "found" && detection.state !== "none_linked" ? <AskAssistantButton /> : null}
       </s-banner>
 
       {recorded && recorded.linkedToAdsAccount === false ? (
@@ -98,6 +100,7 @@ export function MerchantCenterPicker({ detection }: { detection: MerchantDetecti
             Ads reports it is not linked to this Ads account. Shopping and Performance Max would
             not be able to use it — choose a linked account below.
           </s-paragraph>
+          <AskAssistantButton />
         </s-banner>
       ) : null}
 
@@ -149,6 +152,7 @@ export function MerchantCenterPicker({ detection }: { detection: MerchantDetecti
       {error ? (
         <s-banner tone="critical">
           <s-paragraph>{error}</s-paragraph>
+          <AskAssistantButton text={error} />
         </s-banner>
       ) : null}
 
