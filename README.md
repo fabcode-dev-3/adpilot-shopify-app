@@ -45,6 +45,32 @@ shopify app dev --skip-dependencies-installation
 The CLI opens a tunnel, injects `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET`, and gives you a
 preview URL in your development store's admin.
 
+### A stable development tunnel (recommended)
+
+`shopify app dev` opens a Cloudflare **quick tunnel** with a random address (`*.trycloudflare.com`). Quick tunnels
+are for short tests: after the computer sleeps or the network changes, that address stops existing for good. The admin
+keeps pointing at it, and the app shows the browser's "server IP address could not be found" page. A hard refresh
+cannot fix it; only restarting `shopify app dev` (which opens a new tunnel and re-points the app) does.
+
+The permanent fix is a tunnel with a **fixed hostname**, started on its own:
+
+1. Run a tunnel that forwards `https://<your-hostname>` to `http://localhost:3456` and keep it running. Either:
+   - **Cloudflare named tunnel** (needs a domain managed in your Cloudflare account): `cloudflared tunnel login`,
+     `cloudflared tunnel create adpilot-dev`, `cloudflared tunnel route dns adpilot-dev dev-adpilot.<your-domain>`, a
+     config whose ingress sends that hostname to `http://localhost:3456`, then `cloudflared tunnel run adpilot-dev`.
+     It reconnects on its own and keeps the same address.
+   - **ngrok** with a reserved/static domain (a free account includes one): `ngrok http 3456 --url=<your-static-domain>`
+     (older versions use `--domain`).
+2. Put the address in `.env`: `DEV_TUNNEL_URL=https://dev-adpilot.<your-domain>` (and `DEV_TUNNEL_PORT=3456`).
+3. Start the app with `npm run dev:stable` instead of `shopify app dev`. It checks the settings and that the hostname
+   resolves, then runs `shopify app dev --tunnel-url https://<host>:3456`. It refuses a quick-tunnel address.
+
+The first run points the app's URLs at your fixed address (`automatically_update_urls_on_dev`); later runs reuse it, so a
+sleep or a network change no longer breaks the open app. These commands are provider guidance, not tested in this repo:
+check the provider's current docs. Without a stable tunnel, an open page now warns "AdPilot can't reach its server" and says
+what to do (`components/polaris/ConnectionWatch.tsx`). `shopify app dev --use-localhost` avoids a tunnel entirely, but
+webhooks (uninstall, product changes) cannot reach it.
+
 ## Checks
 
 ```bash

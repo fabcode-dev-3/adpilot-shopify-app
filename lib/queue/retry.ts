@@ -92,6 +92,8 @@ export const PLATFORM_FAILURE_CLASSIFICATION: Readonly<
   // campaign can clear it, so it is terminal and never re-sent on its own.
   invalid_request: "terminal",
   budget_too_low: "terminal",
+  // The Meta app's own mode. Every retry is refused the same way until someone switches it Live.
+  app_in_development: "terminal",
 };
 
 /**

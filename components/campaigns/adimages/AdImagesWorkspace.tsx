@@ -752,16 +752,22 @@ function AdImageCard({
     >
       <s-stack gap="small-200">
         <s-grid gridTemplateColumns="repeat(3, minmax(0, 1fr))" gap="small-100">
+          {/* THE BUTTON HOLDS ONLY THE RATIO. "4:5 Portrait Feed" and "9:16 Stories • Reels" are one
+              unbroken line inside a button, and a third of a narrow card cannot hold them: the three
+              labels ran into each other. The placement name is a caption under its button, where it
+              can wrap. */}
           {AD_IMAGE_SLOTS.map((entry) => (
-            <s-press-button
-              key={entry.placement}
-              pressed={entry.placement === activePlacement}
-              onClick={() => setActivePlacement(entry.placement)}
-              accessibilityLabel={`${entry.label} · ${entry.sublabel}`}
-              inlineSize="fill"
-            >
-              {entry.label} {entry.sublabel}
-            </s-press-button>
+            <s-stack key={entry.placement} gap="small-100" alignItems="center">
+              <s-press-button
+                pressed={entry.placement === activePlacement}
+                onClick={() => setActivePlacement(entry.placement)}
+                accessibilityLabel={`${entry.label} · ${entry.sublabel}`}
+                inlineSize="fill"
+              >
+                {entry.label}
+              </s-press-button>
+              <s-text color="subdued">{entry.sublabel}</s-text>
+            </s-stack>
           ))}
         </s-grid>
 

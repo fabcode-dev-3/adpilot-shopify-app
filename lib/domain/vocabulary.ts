@@ -73,6 +73,12 @@ export const CONNECTION_ERROR_CODE_VALUES = [
   "invalid_request",
   /** A specific invalid setting: the budget is below the platform's minimum. */
   "budget_too_low",
+  /**
+   * Meta refused to create an ad creative from a Page post because OUR Meta app is still
+   * in Development mode (Graph #100 / 1885183). Neither the merchant's settings nor their
+   * connection are at fault — the app has to be switched to Live in Meta for Developers.
+   */
+  "app_in_development",
 ] as const;
 export type ConnectionErrorCode = (typeof CONNECTION_ERROR_CODE_VALUES)[number];
 

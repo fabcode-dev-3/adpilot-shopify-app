@@ -16,6 +16,7 @@
     "db:verify": "node --import jiti/register scripts/verify-db-name.ts",
     "env:check": "node --import jiti/register scripts/check-env.ts",
     "shopify:dev": "shopify app dev",
+    "dev:stable": "node --import jiti/register scripts/dev-stable.ts",
     "db:sync-indexes": "node --import jiti/register scripts/sync-indexes.ts",
     "worker": "node --import jiti/register scripts/worker.ts",
     "jobs:status": "node --import jiti/register scripts/jobs-status.ts"

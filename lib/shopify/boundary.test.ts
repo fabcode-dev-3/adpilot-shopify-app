@@ -449,10 +449,16 @@ test("THE SHOPIFY UI IS EXACTLY THE THREE FILES THIS PHASE TOUCHES", () => {
   //
   // `AdSubjectPanel` is kept: it is no longer mounted on the ad screen, and it
   // stays listed so its removal is a decision somebody makes on purpose.
+  //
+  // `components/landing/StoreEntryForm.tsx` (2026-12-10, the public landing page) is a deliberate
+  // addition: it imports ONLY the pure `lib/shopify/store-entry` parser (no credential, no
+  // transport, no repository — the scans below cover every component) to turn a typed store
+  // address into the merchant's own admin link.
   assert.deepEqual(components, [
     "components/campaigns/ad/AdFormatPanel.tsx",
     "components/campaigns/ad/AdSubjectPanel.tsx",
     "components/campaigns/ad/AdWorkspace.tsx",
+    "components/landing/StoreEntryForm.tsx",
     // Phase 5: the Polaris rebuild of the SaaS ShopifyConnectionPanel.
     "components/settings/ShopifyProductsPanel.tsx",
   ]);

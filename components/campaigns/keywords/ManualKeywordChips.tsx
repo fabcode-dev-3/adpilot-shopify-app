@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BoundedScrollBox } from "@/components/polaris/BoundedScrollBox";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/keywords/
@@ -85,7 +86,7 @@ export function ManualKeywordChips({
           </s-button>
         </s-stack>
       </s-stack>
-      <s-scroll-box maxBlockSize="192px">
+      <BoundedScrollBox height={192} scroll={shown.length > 40} label="Detected keywords">
         <s-stack direction="inline" gap="small-300">
           {shown.map((kw) => (
             <s-clickable-chip
@@ -97,7 +98,7 @@ export function ManualKeywordChips({
             </s-clickable-chip>
           ))}
         </s-stack>
-      </s-scroll-box>
+      </BoundedScrollBox>
       {hidden > 0 ? (
         <s-paragraph color="subdued">
           {hidden.toLocaleString()} more not shown — all {keywords.length.toLocaleString()} will be

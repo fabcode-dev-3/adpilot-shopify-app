@@ -156,7 +156,16 @@ export function pageCompatibility(account: AccountFacts, page: PageFacts, facts:
   }
 
   // 2. Meta's own list of Pages this ad account can promote.
-  if (facts.promotablePageIds !== null && !facts.promotablePageIds.has(page.id)) {
+  //
+  // ONLY A NON-EMPTY LIST IS EVIDENCE (changed 2026-12-11, user-approved). MEASURED live
+  // on 2026-12-11: `promote_pages` answered an EMPTY list for all three ad accounts of a
+  // connected user — including an ad account whose own Business owns the Page and has it in
+  // the same Business asset group, and a personal ad account. An edge that is empty for
+  // every account says nothing about any one Page, so an empty list is treated like an
+  // unreadable one: it does not block, and the Business relationship edges below decide.
+  // Meta's own validate-only pass still runs before anything is created. A list that has
+  // entries but omits this Page is still Meta saying "not this one".
+  if (facts.promotablePageIds !== null && facts.promotablePageIds.size > 0 && !facts.promotablePageIds.has(page.id)) {
     return {
       ...base,
       verdict: "incompatible",

@@ -40,7 +40,14 @@
   (`padding`, `gap`, `tone`, `variant`) always take a string value, never boolean shorthand.
 - **Columns:** use `s-grid` when form fields and actions must line up in columns. Use an
   inline `s-stack` only for content that sizes itself (badges, buttons, text).
-- **There are no UI exceptions.** On 2026-12-04 the user declined custom UI for charts,
+- **There is ONE UI exception, and only one (user decision, 2026-12-10): the PUBLIC LANDING PAGE, `components/landing/**`,
+  shown at `/` outside the Shopify admin.** It may use its own CSS module and plain HTML (`className`, `<svg>`, `<img>`,
+  `<button>`, `<input>`) so it can be a modern marketing page. The exception is built into the lint config
+  (`eslint-rules/polaris-only.mjs` → `LANDING_FILES`), scoped to that one folder by glob, and proven narrow by tests: inside
+  it Tailwind, icon/animation/UI libraries, inline `style`, `dangerouslySetInnerHTML`, `<style>`, `<iframe>`, `<video>`
+  and `<canvas>` stay banned, inline `eslint-disable` still does nothing, and it does **not** reach `app/**`, the admin pages
+  or any other component. **Everything inside the Shopify admin remains Polaris-only with no exceptions.**
+- On 2026-12-04 (before that) the user declined custom UI for charts,
   image cropping, ad previews and the assistant chat.
   - **Charts** become Polaris metrics cards plus daily `s-table`s.
   - **Ad previews** become Polaris layouts.
@@ -54,7 +61,7 @@
     `clsx` and `tailwind-merge` imports.
   - It also refuses `className=` and `style=` props, and `<svg>` and `<canvas>` elements, in
     `components/**` and `app/**`.
-  - There is no allow-list. Do not silence the rule with a disable comment; use Polaris.
+  - The only allow-list is the public landing folder (above). Do not silence the rule with a disable comment; use Polaris.
 
 ### Rule 2: The app serves only the store it is installed on
 
@@ -1358,7 +1365,7 @@ hand-off) plus two parallel agents (the page, and the button rollout). `adpilot-
 Approved by the user on 2026-12-09 while the Phase 7–9 live checks were still open.
 
 - **Done:** the Shopify App Store **pre-submission check** (Shopify's live requirements list, fetched with
-  `shopify doc fetch`): 31 applicable requirements → **27 likely passing, 0 failing, 4 needing review**
+  `shopify doc fetch`): 31 applicable requirements → **27 likely passing, 0 failing, 4 needing review**  
   (1.1.1 incognito/local-storage behaviour, 1.2.1 confirm the app is free, 2.3.3 production `application_url`/
   `redirect_urls` still template placeholders, 3.1.1 TLS once deployed). Section 5 skipped (no extensions exist).
   This is a partial local check, **not a compliance claim**. Side effect: the Shopify CLI updated itself to 5.2.3.
@@ -1369,3 +1376,136 @@ Approved by the user on 2026-12-09 while the Phase 7–9 live checks were still 
   OAuth verification (V2), Google Ads API access level (V1), Meta App Review + Business Verification (V8); support
   contacts, reviewer test accounts, screencast, listing text and screenshots; the cost approval, then deployment.
 - **No deployment, purchase or submission has been made.** Each deployment step needs the user's go-ahead.
+
+### Public landing page (2026-12-10, user request)
+
+Found live: opening the app's own address (the `trycloudflare.com` tunnel or `localhost:3000`) outside the Shopify admin
+ended on a blank page: `/` → `/app` → no session token → `/bounce`, which renders nothing. The user asked for a proper
+landing page that explains the app and lets a visitor enter their store address.
+
+- **`/` now has two audiences** (`app/page.tsx`): a load carrying any of `shop`, `host`, `embedded`, `id_token` is the
+  Shopify admin and is forwarded to `/app` with its full query string exactly as before (checked: the `Location` keeps
+  `id_token`); everyone else sees **`components/landing/LandingPage.tsx`**. First built with Polaris web components,
+  then restyled (see the next entry). It uses no App Bridge,
+  no session, no store data; the only inputs are the public client id, `APP_STORE_URL` and `LANDING_STORE_ENTRY`.
+- **Content** (facts about the app as built; no statistics, testimonials, "official" wording or promised results):
+  hero, "What AdPilot does" (8 cards), "How it works" (6 steps), "You stay in control, and your data stays yours",
+  "Good to know" (needs your own Google/Meta accounts; ad spend paid to them; AI copy is a draft; not affiliated with
+  Shopify, Google or Meta). The App Store button shows only when `APP_STORE_URL` is a `https://apps.shopify.com/` link,
+  otherwise "Shopify App Store listing coming soon".
+- **"Already installed? Open AdPilot in your store"** (`components/landing/StoreEntryForm.tsx`, `lib/shopify/store-entry.ts`):
+  accepts `handle`, `handle.myshopify.com`, a URL with a path, or `admin.shopify.com/store/handle`; refuses a custom domain
+  with how to find the Shopify address; the destination is always rebuilt from a validated handle as
+  `https://{handle}.myshopify.com/admin/apps/{client id}` (the OAuth return path, proved live in Phase 0b), so no part of the
+  input can choose the host (tested against credentials, ports and look-alike hosts). Nothing is sent to our server.
+- **⚠ App Store requirement 2.3.1** forbids asking for a store address during **installation**. This field only **opens an
+  installed app** and says so, but a reviewer could still object: `LANDING_STORE_ENTRY=off` removes it with no other
+  change. Decide before submitting.
+- **Tests:** `lib/shopify/store-entry.test.ts` (7). **Not verified:** the page has not been viewed in a browser (no browser
+  access here): layout (centred column, card grid) and how Polaris components render outside the admin need a look.
+
+### Landing page redesign and the one UI exception (2026-12-10, user decision)
+
+The user pointed to their own CatalogBoost AI landing page (https://the-product-optimizer.vercel.app/) as the look wanted for
+AdPilot's landing page: modern and impressive. That look is custom CSS, which the "Polaris only, no exceptions" rule forbids, so
+the user was asked and **chose a scoped exception for the public landing page only**.
+
+- **The exception** is a config-level, folder-scoped relaxation (`eslint-rules/polaris-only.mjs`: `LANDING_FILES`,
+  `LANDING_BANNED_JSX`, `withoutStylesheetBans`; `eslint.config.mjs`: block "landing-page-imports"). Allowed in
+  `components/landing/**` only: its own CSS module, `className`, `<svg>`, `<img>`, `<button>`, `<input>`. Proven by 12 new tests in
+  `eslint-rules/polaris-only.test.ts` (41 pass), including that it does NOT leak to a sibling folder, `app/app/**` or `app/page.tsx`.
+- **The page** (`components/landing/{LandingPage.tsx, StoreEntryForm.tsx, icons.tsx, landing.module.css}`): a frosted sticky nav; a hero
+  with an eyebrow pill, a gradient headline, a lead, the App Store button or "listing coming soon", three trust ticks, the "Already
+  installed? Open AdPilot in your store" card, and a mockup of the campaign builder labelled "Illustration. Example only." (no numbers);
+  "What AdPilot does" (8 cards), "How it works" (6 steps), "Safe by design" (3 cards + "Good to know"), a dark-green closing banner,
+  and a footer ("independent app, not affiliated with Shopify, Google or Meta"). Green palette, Inter (Shopify's font CDN), soft
+  glows, rounded shadowed cards; responsive; honours `prefers-reduced-motion`.
+- **Copy** is unchanged in substance from the first version: facts about the app as built, no statistics, testimonials, "official"
+  wording or promised results (requirement 1.1.4); the privacy-policy link goes in the footer once the policy has a public URL.
+  The reference page's own numbers and claims (a sample SEO score, "Free plan available") were deliberately NOT copied.
+- **Verified:** `typecheck` ✔, `lint` ✔, `build` ✔ (the stylesheet compiles), 98 tests across the landing, boundary and lint-rule
+  files pass, and on the dev server `/` serves the page (200, the CSS chunk 200), while an admin-style load still redirects to
+  `/app` with its full query string. `lib/shopify/boundary.test.ts` now lists `StoreEntryForm.tsx` as a deliberate UI file that
+  imports the pure `lib/shopify/store-entry` parser.
+- **Not verified:** **the page has not been viewed in a browser** (no browser access here): spacing, the hero mockup, the glows and
+  the responsive layout need a look. The "Already installed" field has not been clicked through to a real admin.
+
+### Privacy policy page and landing-page fixes (2026-12-10, user request)
+
+- **`/privacy`** (`app/privacy/page.tsx` + `components/landing/PrivacyPolicy.tsx`): the public privacy policy, in the landing
+  page's design (sticky contents list, 15 numbered sections, "at a glance" cards). No session, no store data. The landing page
+  links to it from the **header ("Privacy") and the footer ("Privacy Policy")** through shared chrome
+  (`components/landing/SiteChrome.tsx`), which both pages now use.
+- **Every statement was checked against the code on 2026-12-10:** the stored fields (Workspace and ShopifyProduct models), the
+  providers actually called (Anthropic, Replicate, Firecrawl, DataForSEO, Cloudinary, Google, Meta), that a chosen product photo is
+  sent to the image provider as `input_image`, that there are **no analytics or tracking tools** and the **only cookie** is the
+  10-minute connect cookie (`/oauth/launch`), the retention windows (`lib/queue/retention.ts`: 13 months, 24 months, 90 days) and
+  the uninstall/erasure behaviour (S5: tokens destroyed at once, full deletion on `shop/redact` about 48 h later, 25-day backstop).
+- **Nothing about the publisher is invented.** Company name, contact email, postal address and effective date are settings
+  (`PRIVACY_COMPANY_NAME`, `PRIVACY_CONTACT_EMAIL`, `PRIVACY_POSTAL_ADDRESS`, `PRIVACY_POLICY_EFFECTIVE_DATE`, in `.env.example`).
+  Until the email AND the date are set the page shows a **"Draft … not in force"** notice. A test asserts no email address is
+  hard-coded.
+- **Commitments, not code facts** (true before publishing): staff do not read Google data except for support/legal/security;
+  database backups are kept **no more than 30 days** (the production Atlas setting does not exist yet); the AI providers'
+  terms do not allow training on the data sent to them. `RELEASE.md` §4 lists them.
+- **Landing fixes from review (screenshot):** the icons inside the floating chips and step pills had no size, so they filled their
+  container (a giant circle in "Created paused", wrapped "Ad copy") and the bottom chip sat on a check. Icons are now sized,
+  chips and pills do not wrap, and the mockup has bottom room for the chip. A regression test pins it.
+- **Tests:** `components/landing/landing.test.ts` (4); 102 pass across the landing, boundary and lint-rule files. `build` ✔
+  (`/privacy` listed). **Not verified:** neither page has been viewed in a browser here.
+- **Header made solid white (2026-12-10, user request):** the sticky header was semi-transparent with a blur, so scrolling content showed through it; it is now fully opaque white.
+- **Privacy contact address (2026-12-10, user-provided):** `fabdevteam.qa@gmail.com` is the page's built-in default contact (`DEFAULT_CONTACT_EMAIL` in `app/privacy/page.tsx`; `PRIVACY_CONTACT_EMAIL` overrides it). The page still shows a "Draft" notice, now naming only the **effective date**, until `PRIVACY_POLICY_EFFECTIVE_DATE` is set. Note: this is a QA/Gmail mailbox on a public legal page; swap it for a company mailbox before launch if preferred.
+
+### Meta asset compatibility: empty `promote_pages` no longer blocks (2026-12-11, user-approved)
+
+- **Found live:** every Page in the picker showed "Not compatible", including the Page owned by the ad account's own Business.
+  Read-only check of the connected user: `act_<id>/promote_pages` returned an EMPTY list for all three ad accounts (one personal), while the
+  Business `owned_pages` edge listed the Page. Both assets were in the same Business asset group, and Business Settings → Page →
+  Connect assets offers Instagram only, so there is no Meta-side way to add an ad account to that list.
+- **Change (a deliberate departure from the ported SaaS rule):** `pageCompatibility` rule 2 in `lib/meta-ads/asset-compatibility.ts` now blocks
+  only when `promote_pages` is non-empty and omits the Page. An empty list is treated like an unreadable one, so the `owned_pages` /
+  `client_pages` edges decide. A Page of a different, unshared Business is still `different_business` (incompatible).
+- **Tests:** the old "not listed" test now uses a non-empty list; 4 new tests cover the empty-list cases. `lib/meta-ads/**` 685/685 pass,
+  `typecheck` ✔, `lint` ✔.
+- **Live result:** the user selected the ad account and Page in the dev store and the connection saved.
+- **Not verified:** a Meta validate-only launch for this pair (Meta may still refuse with #200 / 1487194; the app reports it then).
+
+### Meta ad step: product list spilled over the form (2026-12-11, user report)
+
+- **Found live:** on "Step 3 — Create your ad" the "Choose products" list was painted over the fields below it (Ad name, Copy angle, Primary text).
+- **Cause (reproduced in headless Chrome against the real `polaris.js`):** `<s-scroll-box maxBlockSize=…>` does NOT clip. Polaris wraps a scroll container of
+  `auto` height in a box that only has a MAX height, so the content grows and overflows visibly (an explicit `overflow="auto"` does not help). A DEFINITE `blockSize` clips and scrolls.
+- **Fix:** new `components/polaris/BoundedScrollBox.tsx` (definite `blockSize`, applied only when the list is long, so a short list keeps its natural height), used by
+  `AdFormatPanel` (256px, scrolls above 4 products), `AdSubjectPanel` (320px, above 6) and `ManualKeywordChips` (192px, above 40 chips) — the same bug was in all three.
+- **Rule: never bound an `s-scroll-box` with `maxBlockSize` alone; use `BoundedScrollBox`.** `components/polaris/bounded-scroll.test.ts` fails on any `s-scroll-box` with `maxBlockSize`.
+- **Verified:** `typecheck` ✔, `lint` ✔, `components/**/campaigns` tests pass except the inherited "A CLEARED CAMPAIGN IS LAUNCHABLE". The clipping behaviour was proven in a headless-Chrome test page, **not** in the running admin.
+
+### Meta Ad images step: shape tabs overlapped (2026-12-11, user report)
+
+- **Found live:** on "Step 4 — Ad images" the three tabs ran into each other ("4:5 Portrait Feed", "9:16 Stories • Reels"): each `s-press-button` held its ratio AND its placement name on one non-wrapping line, in a third of a narrow card.
+- **Fix** (`AdImageCard` in `components/campaigns/adimages/AdImagesWorkspace.tsx`): the button holds only the ratio (1:1, 4:5, 9:16, with the full name still in its `accessibilityLabel`); the placement name is a subdued caption under it that can wrap. Reproduced and re-checked in headless Chrome against the real `polaris.js`; **not** yet seen in the running admin.
+- **General rule:** never put a long label on one line inside a button in a multi-column grid; put the short key in the button and the long text beside or under it.
+
+### Meta Preview step: placement buttons overlapped (2026-12-11, user report)
+
+- **Found live:** on "Step 6 — Preview and launch" the four placement buttons ("Facebook Feed 1:1", "Instagram Feed 4:5", Stories, Reels) ran into each other: four columns of a 420px box, each label an unbroken line inside a button.
+- **Fix** (`AdPreviewWorkspace.tsx`): a 2×2 grid (`repeat(2, minmax(0, 1fr))`), so each button gets half the width. The labels cannot be shortened to the ratio (Stories and Reels are both 9:16). Reproduced and re-checked in headless Chrome against the real `polaris.js`; not yet seen in the running admin.
+- Same class of bug as the Ad images tabs (previous entry). No other `s-press-button` in `components/` or `app/` sits in a multi-column grid.
+
+### Meta "app in Development mode" now has its own clear message (2026-12-11, user-approved)
+
+- **Found live:** the launch review blocked on "Ad creative — Meta refused this in a validation pass" with no reason. Replaying the validate-only creative call (creates nothing) showed
+  Meta's real answer: **#100 / 1885183, "Ads creative post was created by an app that is in development mode"**. The campaign validated; the Page-post creative did not. The Meta app
+  in use here is **"AdsPilot"** (`META_APP_ID` 3057773624571905, Business Pixelfex); it is in Development mode, and Meta only lets a **Live** app create this ad.
+- **Change:** new connection error code `app_in_development` (`lib/domain/vocabulary.ts`), classified from #100 / 1885183 in `lib/meta-ads/error-details.ts` with OUR sentence (not Meta's text) telling the
+  merchant to switch the app's App Mode to Live; terminal in `lib/queue/retry.ts` (a retry is refused identically); readable from the stored code via `describeMetaFailureCode`. Tests added
+  (`error-details.test.ts`, `retry.test.ts`).
+- **The fix itself is outside the code:** developers.facebook.com → AdsPilot → Basic settings (privacy policy URL, app icon, category, user-data-deletion URL) → App Mode → Live.
+
+### Idle "error screen" after the dev tunnel dies, and a proper error UI (2026-12-11, claude2.md)
+
+- **Cause (from the screenshot's DNS error):** `shopify app dev` serves the app through a Cloudflare quick tunnel (`*.trycloudflare.com`). It is ephemeral: it dies after sleep or a network change, the CLI does not recreate it, and the address changes on restart. The admin iframe still points at the dead host, so reloading cannot help; only restarting `shopify app dev` did.
+- **In-app handling:** `app/api/health/route.ts` (no auth, no data), `lib/ui/reachability.ts`, `components/polaris/ConnectionWatch.tsx` (rendered in `app/app/layout.tsx`: a critical banner "AdPilot can't reach its server" with a dev/production explanation, "Check again" and "Reload page"), `components/polaris/ErrorPanel.tsx`, and `app/error.tsx`, `app/app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` (only the error digest is shown, never the message).
+- **Permanent fix (needs the user's own tunnel):** `npm run dev:stable` (`scripts/dev-stable.ts`, `lib/dev/tunnel-url.ts`) runs `shopify app dev --tunnel-url` against a fixed `DEV_TUNNEL_URL` (named Cloudflare tunnel or ngrok static domain); see `.env.example` and README.
+- **Verified:** typecheck, lint, 22 new tests, `next build`, headless-Chrome renders of the error panel and the banner.
+- **Not verified:** `dev:stable` end to end (needs a stable tunnel); the banner in the real admin; a fresh load of a dead host still shows the browser's own error page, which no app code can replace.

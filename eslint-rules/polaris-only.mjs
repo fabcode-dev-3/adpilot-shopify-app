@@ -7,6 +7,15 @@
 // If Polaris cannot draw something, the answer is a Polaris composition or a decision by
 // the user, never a local escape hatch.
 //
+// THE ONE EXCEPTION (user decision, 2026-12-10): the PUBLIC LANDING PAGE, `components/landing/**`,
+// which is shown OUTSIDE the Shopify admin to visitors. It may use its own stylesheet (a CSS
+// module) and plain HTML (`className`, <svg>, <img>, <button>, <input>) so it can look like a
+// modern marketing page. The exception is a CONFIG-LEVEL, FOLDER-SCOPED relaxation (see
+// `LANDING_FILES` below), not a comment: nothing under `app/app/**`, no other component, and
+// nothing the merchant sees inside the admin is affected, and inline `eslint-disable` stays
+// switched off there too. Still banned in the landing folder: Tailwind and every UI/icon/animation
+// library, inline `style`, `dangerouslySetInnerHTML`, <style>, <iframe>, <video>, <canvas>.
+//
 // Three parts:
 //   1. BANNED_IMPORTS: UI libraries, CSS frameworks, icon packs, animation libraries,
 //      Polaris React (deprecated), and stylesheet imports. Applied everywhere.
@@ -90,13 +99,45 @@ export const BANNED_JSX = [
 /** The folders that hold UI. */
 export const UI_FILES = ["app/**/*.{ts,tsx,mts}", "components/**/*.{ts,tsx,mts}"];
 
+/**
+ * THE PUBLIC LANDING PAGE'S FOLDER, the only place the Polaris-only JSX and stylesheet bans are
+ * relaxed (see the header). One folder, by glob, so widening it is a visible change to this file.
+ */
+export const LANDING_FILES = ["components/landing/**/*.{ts,tsx,mts}"];
+
+/** What the landing folder may use that the rest of the UI may not. */
+const LANDING_ALLOWED_SELECTORS = new Set([
+  "JSXAttribute[name.name='className']",
+  "JSXOpeningElement[name.name='svg']",
+  "JSXOpeningElement[name.name='img']",
+  "JSXOpeningElement[name.name='button']",
+  "JSXOpeningElement[name.name='input']",
+]);
+
+/** The JSX bans that still hold in the landing folder: everything except the allowed set above. */
+export const LANDING_BANNED_JSX = BANNED_JSX.filter((rule) => !LANDING_ALLOWED_SELECTORS.has(rule.selector));
+
+/** The stylesheet import patterns (`*.css` ...) removed for the landing folder; every other ban stays. */
+export function withoutStylesheetBans(patterns) {
+  return patterns.map((p) => ({
+    ...p,
+    group: p.group.filter((g) => !/^\*\.(css|scss|sass|less)$/.test(g)),
+  }));
+}
+
 /** Flat-config objects for the UI folders (part 2 + part 3). */
 export function polarisUiConfigs() {
   return [
     {
       name: "adpilot-shopify/polaris-only-jsx",
       files: UI_FILES,
+      ignores: LANDING_FILES,
       rules: { "no-restricted-syntax": ["error", ...BANNED_JSX] },
+    },
+    {
+      name: "adpilot-shopify/landing-page-jsx",
+      files: LANDING_FILES,
+      rules: { "no-restricted-syntax": ["error", ...LANDING_BANNED_JSX] },
     },
     {
       name: "adpilot-shopify/polaris-only-no-inline-config",

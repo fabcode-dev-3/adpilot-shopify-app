@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
+import { BoundedScrollBox } from "@/components/polaris/BoundedScrollBox";
 import type { AdSubjectKind } from "@/lib/shopify/ad-subject";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 
@@ -213,7 +214,7 @@ export function AdSubjectPanel({
             ) : null}
 
             {products !== null && products.length > 0 && !locked ? (
-              <s-scroll-box maxBlockSize="320px">
+              <BoundedScrollBox height={320} scroll={products.length > 6} label="Products you can advertise">
                 <s-grid gridTemplateColumns="repeat(auto-fill, minmax(16rem, 1fr))" gap="small-200">
                   {products.map((product) => (
                     <s-clickable
@@ -226,7 +227,7 @@ export function AdSubjectPanel({
                     </s-clickable>
                   ))}
                 </s-grid>
-              </s-scroll-box>
+              </BoundedScrollBox>
             ) : null}
           </s-stack>
         )

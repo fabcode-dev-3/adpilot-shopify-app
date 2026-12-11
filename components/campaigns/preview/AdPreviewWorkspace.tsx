@@ -241,8 +241,12 @@ export function AdPreviewWorkspace({
           </s-box>
 
           {/* ── 2. THE PLACEMENT / RATIO SELECTOR ───────────────────────── */}
+          {/* TWO COLUMNS, NOT ONE ROW. Four labels such as "Instagram Feed 4:5" share one
+              unbroken line each inside a button, and a quarter of 420px cannot hold them: they ran
+              into each other. Stories and Reels are both 9:16, so the label cannot be shortened to
+              the ratio; each button gets half the width instead. */}
           <s-box inlineSize="100%" maxInlineSize="420px">
-            <s-grid gridTemplateColumns={`repeat(${PREVIEW_PLACEMENTS.length}, minmax(0, 1fr))`} gap="small-100">
+            <s-grid gridTemplateColumns="repeat(2, minmax(0, 1fr))" gap="small-100">
               {PREVIEW_PLACEMENTS.map((entry) => (
                 <s-press-button
                   key={entry.value}

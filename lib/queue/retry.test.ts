@@ -53,6 +53,8 @@ test("the terminal / retryable split is exactly as documented", () => {
     // parameters and is refused the same way. Budget-too-low is its commonest form.
     "invalid_request",
     "budget_too_low",
+    // The Meta app's own mode (Graph #100 / 1885183): refused identically until someone switches it Live.
+    "app_in_development",
   ];
   const retryable: ConnectionErrorCode[] = ["rate_limited", "network", "unknown"];
 

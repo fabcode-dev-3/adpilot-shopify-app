@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ConnectionWatch } from "@/components/polaris/ConnectionWatch";
 
 // The embedded app frame: the admin's left-hand app navigation (App Bridge s-app-nav).
 //
@@ -26,6 +27,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         <s-link href="/app/setup">Getting started</s-link>
         <s-link href="/app/settings">Settings</s-link>
       </s-app-nav>
+      {/* Warns on an OPEN page when its server or tunnel stops answering (see the component). */}
+      <ConnectionWatch />
       {children}
     </>
   );

@@ -73,10 +73,37 @@ test("INCOMPATIBLE: no business relationship at all (the Page is in no Business,
   assert.equal(pair.relationship, "no_business_relationship");
 });
 
-test("INCOMPATIBLE: Meta's own promote_pages does not list the Page", () => {
-  const pair = pageCompatibility(PERSONAL, PAGE_PIXELFEX, { promotablePageIds: new Set(), businessOwnedPageIds: null, businessClientPageIds: null });
+test("INCOMPATIBLE: Meta's own promote_pages lists other Pages but not this one", () => {
+  const pair = pageCompatibility(PERSONAL, PAGE_PIXELFEX, { promotablePageIds: new Set([PAGE_TEST.id]), businessOwnedPageIds: null, businessClientPageIds: null });
   assert.equal(pair.verdict, "incompatible");
   assert.equal(pair.relationship, "not_promotable");
+});
+
+// MEASURED 2026-12-11: promote_pages was EMPTY for every ad account of a connected user, even one whose
+// Business owns the Page. An empty list is not evidence about any one Page; the Business edges decide.
+test("AN EMPTY promote_pages DOES NOT BLOCK: the Page the account's own Business owns is compatible", () => {
+  const facts: RelationshipFacts = { promotablePageIds: new Set(), businessOwnedPageIds: new Set([PAGE_TEST.id]), businessClientPageIds: new Set() };
+  const pair = pageCompatibility(PIXELFEX_ADS, PAGE_TEST, facts);
+  assert.equal(pair.verdict, "compatible");
+  assert.equal(pair.relationship, "same_business");
+});
+
+test("AN EMPTY promote_pages STILL REFUSES a Page of another Business that was never shared", () => {
+  const facts: RelationshipFacts = { promotablePageIds: new Set(), businessOwnedPageIds: new Set([PAGE_TEST.id]), businessClientPageIds: new Set() };
+  const pair = pageCompatibility(PIXELFEX_ADS, PAGE_PIXELFEX, facts);
+  assert.equal(pair.verdict, "incompatible");
+  assert.equal(pair.relationship, "different_business");
+});
+
+test("AN EMPTY promote_pages on a personal ad account is unconfirmed (warns), never incompatible", () => {
+  const pair = pageCompatibility(PERSONAL, PAGE_PIXELFEX, { promotablePageIds: new Set(), businessOwnedPageIds: null, businessClientPageIds: null });
+  assert.equal(pair.verdict, "unconfirmed");
+});
+
+test("AN EMPTY promote_pages does not hide the other rules: no ADVERTISE task is still incompatible", () => {
+  const facts: RelationshipFacts = { promotablePageIds: new Set(), businessOwnedPageIds: new Set([PAGE_TEST.id]), businessClientPageIds: new Set() };
+  const pair = pageCompatibility(PIXELFEX_ADS, { ...PAGE_TEST, tasks: ["ANALYZE"] }, facts);
+  assert.equal(pair.relationship, "page_cannot_advertise");
 });
 
 test("INCOMPATIBLE: the user cannot advertise for the Page (no ADVERTISE task)", () => {

@@ -1,4 +1,6 @@
-# Privacy Policy — DRAFT (not legal advice; not yet reviewed)
+# Privacy Policy — DRAFT (SUPERSEDED 2026-12-10 by the page at `/privacy`: `components/landing/PrivacyPolicy.tsx`)
+
+> Kept for reference only. Edit the page, not this file.
 
 > **Before publishing:** replace every `[PLACEHOLDER]`, have it reviewed by someone qualified, and make sure each statement is still true on the day you publish. The data and retention statements below describe how the app is built (see `CLAUDE.md`). Items marked **(confirm)** describe production settings that do not exist yet, and items marked **Commitment** are promises you must be willing to keep.
 

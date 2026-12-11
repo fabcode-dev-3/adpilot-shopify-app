@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ProblemBanner } from "@/components/polaris/ProblemBanner";
+import { BoundedScrollBox } from "@/components/polaris/BoundedScrollBox";
 import {
   CARD_DESCRIPTION_MAX,
   CARD_HEADLINE_MAX,
@@ -343,7 +344,7 @@ export function AdFormatPanel({
                 {available.length === 0 ? (
                   <s-text color="subdued">Every product in your catalogue is already selected.</s-text>
                 ) : (
-                  <s-scroll-box maxBlockSize="256px">
+                  <BoundedScrollBox height={256} scroll={available.length > 4} label="Products you can add">
                     <s-stack gap="small-100">
                       {available.map((candidate) => (
                         <s-clickable
@@ -363,7 +364,7 @@ export function AdFormatPanel({
                         </s-clickable>
                       ))}
                     </s-stack>
-                  </s-scroll-box>
+                  </BoundedScrollBox>
                 )}
                 <s-stack direction="inline" gap="small-200" alignItems="center" justifyContent="space-between">
                   <s-text color="subdued">

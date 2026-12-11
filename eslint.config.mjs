@@ -1,7 +1,13 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import { BANNED_IMPORT_PATHS, BANNED_IMPORT_PATTERNS, polarisUiConfigs } from "./eslint-rules/polaris-only.mjs";
+import {
+  BANNED_IMPORT_PATHS,
+  BANNED_IMPORT_PATTERNS,
+  LANDING_FILES,
+  polarisUiConfigs,
+  withoutStylesheetBans,
+} from "./eslint-rules/polaris-only.mjs";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Two mechanical rules. Conventions are not enough; both reference projects lost a
@@ -50,7 +56,7 @@ const eslintConfig = defineConfig([
   {
     name: "adpilot-shopify/tenancy-and-polaris-imports",
     files: ALL_CODE,
-    ignores: ["lib/db/**"],
+    ignores: ["lib/db/**", ...LANDING_FILES],
     rules: {
       "no-restricted-imports": "off",
       "@typescript-eslint/no-restricted-imports": [
@@ -58,6 +64,23 @@ const eslintConfig = defineConfig([
         {
           paths: [...TENANCY_PATHS, ...BANNED_IMPORT_PATHS],
           patterns: [...TENANCY_PATTERNS, ...BANNED_IMPORT_PATTERNS],
+        },
+      ],
+    },
+  },
+  // THE PUBLIC LANDING PAGE (user decision, 2026-12-10; eslint-rules/polaris-only.mjs): the same
+  // tenancy and import bans as everywhere else, EXCEPT that its own CSS module may be imported.
+  // Tailwind, icon packs, animation and UI libraries stay banned there.
+  {
+    name: "adpilot-shopify/landing-page-imports",
+    files: LANDING_FILES,
+    rules: {
+      "no-restricted-imports": "off",
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [...TENANCY_PATHS, ...BANNED_IMPORT_PATHS],
+          patterns: [...TENANCY_PATTERNS, ...withoutStylesheetBans(BANNED_IMPORT_PATTERNS)],
         },
       ],
     },

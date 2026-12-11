@@ -129,6 +129,21 @@ const UNKNOWN_REFUSAL: ClassifiedMetaError = {
  * the account's currency and the optimisation goal, so no figure is stated.
  */
 const PARAMETER_SUBCODES: Readonly<Record<number, ClassifiedMetaError>> = {
+  // MEASURED LIVE 2026-12-11 with a validate-only ad creative: Meta answered #100 / 1885183,
+  // "Ads creative post was created by an app that is in development mode". The campaign
+  // validated; only the Page-post creative was refused. It is the APP's mode, not the merchant's
+  // settings or connection, so it is not a reconnect verdict and says exactly what to change.
+  1885183: {
+    code: "app_in_development",
+    message:
+      "Meta will not create this ad yet, because the Meta app AdPilot connects through is " +
+      "still in Development mode — Meta only lets a Live app create an ad from a Page post. " +
+      "Nothing was created, and your connection and ad settings are fine. In Meta for " +
+      "Developers, open this app, switch App Mode to Live (its Basic settings must be " +
+      "complete first), then validate and launch again.",
+    requiresReconnect: false,
+    retryable: false,
+  },
   1885272: {
     code: "budget_too_low",
     message:
@@ -458,6 +473,8 @@ export function describeMetaFailureCode(code: string | null | undefined): string
   switch (code) {
     case "budget_too_low":
       return PARAMETER_SUBCODES[1885272].message;
+    case "app_in_development":
+      return PARAMETER_SUBCODES[1885183].message;
     case "invalid_request":
       return INVALID_REQUEST.message;
     case "invalid_grant":

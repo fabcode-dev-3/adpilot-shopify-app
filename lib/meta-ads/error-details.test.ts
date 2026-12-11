@@ -169,6 +169,37 @@ test("THE 2026-09-24 LAUNCH: #100/1885272 is BUDGET_TOO_LOW, never a reconnect",
   assert.match(classified.message, /not duplicated/i);
 });
 
+test("THE 2026-12-11 LAUNCH: #100/1885183 is APP_IN_DEVELOPMENT — names the Meta app mode, never a reconnect", () => {
+  // The exact Graph error a validate-only ad creative returned for a Page post while the Meta app
+  // was in Development mode. The campaign validated; only the creative was refused.
+  const classified = classifyMetaError({
+    status: 400,
+    error: {
+      type: "OAuthException",
+      code: 100,
+      error_subcode: 1885183,
+      message: "Invalid parameter",
+      error_user_title: "Ads creative post was created by an app that is in development mode",
+      error_user_msg: "LEAK_MARKER_USER_MSG It must be in public to create this ad.",
+    },
+  });
+  assert.equal(classified.code, "app_in_development");
+  assert.equal(classified.requiresReconnect, false);
+  assert.equal(classified.retryable, false);
+  assert.match(classified.message, /Development mode/);
+  assert.match(classified.message, /switch App Mode to Live/);
+  assert.match(classified.message, /connection and ad settings are fine/);
+  // Our sentence only — Meta's own text never escapes.
+  assert.doesNotMatch(JSON.stringify(classified), /LEAK_MARKER/);
+});
+
+test("app_in_development reads back from its STORED code, and a retry is pointless (terminal)", async () => {
+  const { describeMetaFailureCode } = await import("./error-details");
+  const { PLATFORM_FAILURE_CLASSIFICATION } = await import("../queue/retry");
+  assert.match(describeMetaFailureCode("app_in_development"), /App Mode to Live/);
+  assert.equal(PLATFORM_FAILURE_CLASSIFICATION.app_in_development, "terminal");
+});
+
 test("a #100 parameter error is INVALID_REQUEST, not an auth failure", () => {
   const classified = classifyMetaError({ error: { type: "OAuthException", code: 100, error_subcode: 12345 } });
   assert.equal(classified.code, "invalid_request");
