@@ -110,6 +110,9 @@ export const LOCK_DURATION_MS: Partial<Readonly<Record<JobType, number>>> = {
   "creative.generate": JOB_TIMEOUT_MS["creative.generate"] + 30_000,
 };
 
+/** Seconds an idle worker waits per blocking poll (BullMQ default 5). See `createJobWorker`. */
+export const IDLE_DRAIN_DELAY_SECONDS = 60;
+
 export interface WorkerOptions {
   concurrency?: number;
   ports?: ExecuteJobPorts;
@@ -139,6 +142,12 @@ export function createJobWorker(jobType: JobType, options: WorkerOptions = {}): 
       // nothing, which is the failure mode this project keeps trying to avoid.
       prefix: QUEUE_PREFIX,
       concurrency: options.concurrency ?? DEFAULT_WORKER_CONCURRENCY,
+      // IDLE COST ON A PER-COMMAND REDIS (Upstash bills every command). An idle worker
+      // sits in one blocking wait (BZPOPMIN) and re-issues it every `drainDelay` seconds;
+      // BullMQ's default of 5 s is ~17,000 commands per day PER QUEUE, and this app runs
+      // one Worker per job type. A job added meanwhile still wakes the wait at once, so a
+      // longer delay costs NO latency — it only makes the idle poll rarer.
+      drainDelay: IDLE_DRAIN_DELAY_SECONDS,
       // HOW OFTEN BullMQ checks for a job whose LOCK has already expired —
       // not, on its own, how long a job may run: as long as the lock keeps
       // getting renewed (see `LOCK_DURATION_MS` above), a live job is never

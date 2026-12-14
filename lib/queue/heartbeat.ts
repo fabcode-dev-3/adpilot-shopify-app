@@ -12,8 +12,10 @@ import { workerHeartbeatKey } from "./keys";
 // The value is a millisecond timestamp and nothing else — no host, no pid, no tenant.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const HEARTBEAT_INTERVAL_MS = 15_000;
-export const HEARTBEAT_TTL_MS = 60_000;
+// Once a minute (was every 15 s): on a per-command Redis the heartbeat alone was ~5,800
+// commands a day. The TTL keeps the 3x margin, so one missed beat never reads as "down".
+export const HEARTBEAT_INTERVAL_MS = 60_000;
+export const HEARTBEAT_TTL_MS = 180_000;
 
 export type WorkerStatus =
   | { state: "running"; lastBeatAt: Date }

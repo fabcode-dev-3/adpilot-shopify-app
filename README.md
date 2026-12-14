@@ -95,7 +95,7 @@ npm run jobs:status   # read-only: job counts per queue + worker heartbeat age
 - **Graceful shutdown.** On SIGTERM the worker stops taking jobs, gives in-flight jobs up to
   280 s to settle, clears its heartbeat and exits. A job cut off after that is recovered by
   BullMQ's stalled check and the 15-minute stale-claim window.
-- **In-app signal.** `/app` shows a warning banner when no worker heartbeat is fresh (60 s TTL).
+- **In-app signal.** `/app` shows a warning banner when no worker heartbeat is fresh (3 min TTL; the worker beats once a minute).
 - **Log alerts.** Set these up on Render's log stream or your log drain. Lines carry ids and
   codes only, never tokens or payloads.
 

@@ -23,7 +23,7 @@ import { bootstrapScript } from "./_bootstrap";
 // in-flight jobs to settle their claims first.
 //
 // PHASE 4 additions (production readiness):
-//   · a Redis HEARTBEAT every 15 s (lib/queue/heartbeat.ts). The app reads it to show
+//   · a Redis HEARTBEAT every 60 s (lib/queue/heartbeat.ts). The app reads it to show
 //     "the background worker is not running", and `npm run jobs:status` prints it;
 //   · STALLED-JOB logging. BullMQ already re-queues a job whose lock expired
 //     (`stalledInterval`, `maxStalledCount` in lib/queue/worker.ts); each event is now
