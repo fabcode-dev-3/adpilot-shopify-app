@@ -1509,3 +1509,18 @@ the user was asked and **chose a scoped exception for the public landing page on
 - **Permanent fix (needs the user's own tunnel):** `npm run dev:stable` (`scripts/dev-stable.ts`, `lib/dev/tunnel-url.ts`) runs `shopify app dev --tunnel-url` against a fixed `DEV_TUNNEL_URL` (named Cloudflare tunnel or ngrok static domain); see `.env.example` and README.
 - **Verified:** typecheck, lint, 22 new tests, `next build`, headless-Chrome renders of the error panel and the banner.
 - **Not verified:** `dev:stable` end to end (needs a stable tunnel); the banner in the real admin; a fresh load of a dead host still shows the browser's own error page, which no app code can replace.
+
+### Refresh status did not visibly refresh (2026-12-15, user report)
+
+- **Found live:** on a paused Search campaign, "Refresh status" appeared to do nothing; "last confirmed" stayed at a week-old time.
+- **Cause (inherited from the SaaS):** `app/api/campaigns/[campaignId]/reconcile/route.ts` wrote the status and its confirmation instant only when the status CHANGED. A verified read that found the same status (paused → paused) wrote nothing, and the page showed nothing either.
+- **Change (a deliberate departure from the SaaS):** a VERIFIED read always calls `setLocalStatus` (stamping the confirmation instant). The change-log and audit rows are still written only on a real transition. `CampaignStatusBar` now shows "Checked with Google Ads just now" after a verified read.
+- **Verified:** `typecheck` ✔, `lint` ✔, 351 related tests pass; the user confirmed live that Refresh status now updates the time.
+- **Not verified:** "Refresh from Google" on the stats page (0 of 30 days read) has not been exercised; no test pins the new reconcile write.
+
+### Negative keywords list: duplicate React key after reload (2026-12-15, claude2.md)
+
+- **Found live:** the Keywords step logged "Each child in a list should have a unique key prop" in `NegativeGroup`.
+- **Cause:** the server page seeds negatives with `_id`, but after a reload `KeywordsWorkspace.loadNegatives` cast the API reply, and the API goes through `serializeDoc`, which returns `id`. Every reloaded row had `_id` undefined. Same defect as the earlier keyword rows (`toKeywordRow`); inherited from the SaaS.
+- **Fix:** new `toNegativeRow` in `NegativesPanel.tsx` rebuilds each row from either shape; `loadNegatives` uses it.
+- **Verified:** typecheck, lint and the keyword component tests. **Not verified:** reloading the page in the admin; no test pins `toNegativeRow`.

@@ -111,8 +111,12 @@ export async function POST(
       presence.state === "missing"
         ? ("removed" as const)
         : toLocalStatus(presence.googleStatus ?? "UNKNOWN");
+    // Deliberate departure from the SaaS: a VERIFIED read stamps the confirmation instant even
+    // when the status did not change. The SaaS only wrote on a change, so pressing Refresh on a
+    // campaign that was still paused left "last confirmed" a week old and looked like nothing
+    // happened. The change log and audit row below still record only real transitions.
+    await setLocalStatus(id, campaignId, status, now);
     if (status !== campaign.localStatus) {
-      await setLocalStatus(id, campaignId, status, now);
       await recordChange(id, {
         campaignId,
         pipelineId: campaign.pipelineId,

@@ -64,10 +64,10 @@ Legend: ✅ run live in the dev store · 🧪 tested by automated tests only · 
 
 **Google campaign build** (partly live)
 - ✅ Wizard, Search build, keywords and ad copy reached "Google accepted this in a validation pass" · ✅ launch blocked until each ad group's policy review is done
-- ⬜ Policy review run to completion · ⬜ paused launch · ⬜ Relaunch / Fix · ⬜ Shopping, Performance Max · ⬜ Local and YouTube **images and crop** (Cloudinary never run) · ⬜ Local needs a Business Profile linked
+- ✅ Policy review completed and ✅ paused Search launch ("Plus Test 123"; user-confirmed 2026-12-15: paused, budget, ad groups, keywords and ads match in the Google Ads UI) · ⬜ Relaunch / Fix · ⬜ Shopping, Performance Max · ⬜ Local and YouTube **images and crop** (Cloudinary never run) · ⬜ Local needs a Business Profile linked
 - The dashboard showed two launched campaigns (YouTube, App promotion, created paused). Where they came from has not been confirmed.
 
-**After launch** — ⬜ stats sync, optimizer, pause/resume, budget change, reconcile · ⬜ existing campaigns · ⬜ Recommendations · ⬜ Reports
+**After launch** — ✅ Refresh status and Refresh from Google (user-confirmed 2026-12-15) · ⬜ optimizer, pause/resume, budget change, reconcile · ⬜ existing campaigns · ⬜ Recommendations · ⬜ Reports
 
 **Meta** — ⬜ the whole build → launch → stats path (built in Phase 8; blocked on a Facebook Page and a Meta reconnect)
 

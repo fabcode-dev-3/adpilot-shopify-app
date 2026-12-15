@@ -37,6 +37,26 @@ export interface NegativeRow {
   reason?: string | null;
 }
 
+/**
+ * NORMALISED, not cast. The server page seeds `_id`, but the negatives API goes through
+ * `serializeDoc`, which returns `id`. Casting the API reply left every row's `_id` undefined
+ * after a reload, so React warned "Each child in a list should have a unique key" and the
+ * rows could not be told apart. Same defect as `toKeywordRow`; the row is rebuilt so the
+ * `_id` is always present, from either shape.
+ */
+export function toNegativeRow(raw: Record<string, unknown>): NegativeRow {
+  const id = raw._id ?? raw.id;
+  return {
+    _id: String(id ?? ""),
+    text: String(raw.text ?? ""),
+    matchType: String(raw.matchType ?? ""),
+    level: raw.level === "campaign" ? "campaign" : "ad_group",
+    adGroupName: typeof raw.adGroupName === "string" ? raw.adGroupName : null,
+    source: String(raw.source ?? ""),
+    reason: typeof raw.reason === "string" ? raw.reason : null,
+  };
+}
+
 export function NegativesPanel({ negatives }: { negatives: NegativeRow[] }) {
   const [open, setOpen] = useState(false);
 

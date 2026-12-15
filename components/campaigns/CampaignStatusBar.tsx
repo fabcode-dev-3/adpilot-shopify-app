@@ -107,6 +107,9 @@ export function CampaignStatusBar({
     // what is known — so it is reported rather than quietly refreshed over.
     if (body?.presence && body.presence.verified === false) {
       setUnavailable(body.presence.message ?? "Google Ads could not be reached.");
+    } else if (body?.presence?.verified === true) {
+      // Said out loud, so a refresh that found nothing new does not look like a dead button.
+      setResult({ tone: "info", text: "Checked with Google Ads just now. The status above is what Google reported." });
     }
     router.refresh();
   }

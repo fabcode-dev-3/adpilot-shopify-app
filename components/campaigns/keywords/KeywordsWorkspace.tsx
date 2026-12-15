@@ -32,7 +32,7 @@ import { AdGroupsPanel } from "./AdGroupsPanel";
 import { KeywordResearchPanel } from "./KeywordResearchPanel";
 import { CancelRunControl } from "./CancelRunControl";
 import { BudgetCheckPanel } from "./BudgetCheckPanel";
-import { NegativesPanel, type NegativeRow } from "./NegativesPanel";
+import { NegativesPanel, toNegativeRow, type NegativeRow } from "./NegativesPanel";
 import { KeywordsTable } from "./KeywordsTable";
 import { toKeywordRow, type KeywordRow, type ResearchSettings } from "./types";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
@@ -161,8 +161,9 @@ export function KeywordsWorkspace({
   const loadNegatives = useCallback(async () => {
     const res = await fetch(`${base}/negatives`, { cache: "no-store" });
     if (!res.ok) return;
-    const body = (await res.json()) as { negatives?: NegativeRow[] };
-    setNegatives(body.negatives ?? []);
+    const body = (await res.json()) as { negatives?: Record<string, unknown>[] };
+    // NORMALIZED, not cast: the API returns `id`, the server page seeds `_id` (see `toNegativeRow`).
+    setNegatives((body.negatives ?? []).map(toNegativeRow));
   }, [base]);
 
   function reset() {
