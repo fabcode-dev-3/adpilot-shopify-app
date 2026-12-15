@@ -136,7 +136,7 @@ const PARAMETER_SUBCODES: Readonly<Record<number, ClassifiedMetaError>> = {
   1885183: {
     code: "app_in_development",
     message:
-      "Meta will not create this ad yet, because the Meta app AdPilot connects through is " +
+      "Meta will not create this ad yet, because the Meta app AdsPilot connects through is " +
       "still in Development mode — Meta only lets a Live app create an ad from a Page post. " +
       "Nothing was created, and your connection and ad settings are fine. In Meta for " +
       "Developers, open this app, switch App Mode to Live (its Basic settings must be " +

@@ -26,7 +26,7 @@ import {
 // NEW (Phase 7) — THE SERVER-SIDE CROP (option A, CLAUDE.md §1/§9).
 //
 // Replaces the SaaS's browser `<canvas>` crop, which Polaris-only UI cannot draw. Same
-// promise as the SaaS: AdPilot never crops without asking, and nothing is saved until the
+// promise as the SaaS: AdsPilot never crops without asking, and nothing is saved until the
 // merchant approves the crop they were shown.
 //
 //   POST   (form: role, file)                         → stage the ORIGINAL, privately; its size

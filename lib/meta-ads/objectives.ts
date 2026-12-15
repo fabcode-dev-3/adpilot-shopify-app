@@ -86,7 +86,7 @@ const MAPPING: Readonly<Record<CampaignObjective, MetaObjectiveMapping>> = {
     billingEvent: "IMPRESSIONS",
     requiresPromotedObject: true,
   },
-  // App promotion is GOOGLE-ONLY in AdPilot today. Meta's OUTCOME_APP_PROMOTION
+  // App promotion is GOOGLE-ONLY in AdsPilot today. Meta's OUTCOME_APP_PROMOTION
   // needs a promoted_object naming an app registered with Meta, which this
   // project has no model or picker for — so it is mapped (the table must be
   // total) and REFUSED by both gates below, never offered in the Meta picker.
@@ -96,7 +96,7 @@ const MAPPING: Readonly<Record<CampaignObjective, MetaObjectiveMapping>> = {
     billingEvent: "IMPRESSIONS",
     requiresPromotedObject: true,
   },
-  // Google-only in AdPilot today, like App promotion: mapped (the table must be
+  // Google-only in AdsPilot today, like App promotion: mapped (the table must be
   // total) and REFUSED by both gates, never offered in the Meta picker.
   local_store_visits: {
     objective: "OUTCOME_AWARENESS",
@@ -114,14 +114,14 @@ const MAPPING: Readonly<Record<CampaignObjective, MetaObjectiveMapping>> = {
 };
 
 const META_LOCAL_STORE_REASON =
-  "Local store visits on Meta need your store locations set up with Meta, which AdPilot " +
+  "Local store visits on Meta need your store locations set up with Meta, which AdsPilot " +
   "does not support yet. Google Local store visits campaigns are available.";
 
 const META_YOUTUBE_REASON =
   "YouTube campaigns run on Google, not Meta. Choose Google Ads to build one.";
 
 const META_APP_PROMOTION_REASON =
-  "App promotion on Meta needs your app registered with Meta, which AdPilot does not " +
+  "App promotion on Meta needs your app registered with Meta, which AdsPilot does not " +
   "support yet. Google App promotion campaigns are available.";
 
 export function metaObjectiveMapping(objective: CampaignObjective): MetaObjectiveMapping {
@@ -208,7 +208,7 @@ export function metaObjectiveSelectable(objective: CampaignObjective): Availabil
       available: false,
       reason:
         "Leads campaigns on Meta need an instant lead form on your Facebook Page, which " +
-        "AdPilot does not support yet. Google Leads campaigns are unaffected.",
+        "AdsPilot does not support yet. Google Leads campaigns are unaffected.",
     };
   }
   return { available: true, reason: null };

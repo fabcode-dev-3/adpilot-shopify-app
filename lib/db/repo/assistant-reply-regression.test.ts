@@ -21,7 +21,7 @@ import type { AiResult } from "../../ai/anthropic";
 import type { AssistantStreamEvent } from "../../assistant/stream";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// REGRESSION: "The AI service returned a reply AdPilot could not read" on
+// REGRESSION: "The AI service returned a reply AdsPilot could not read" on
 // ordinary questions (2026-09-25).
 //
 // Root cause, reproduced against the live model: answers quote campaign names,
@@ -66,7 +66,7 @@ const insert = (model: { collection: { insertMany(docs: never[]): Promise<unknow
 beforeEach(async () => {
   await Promise.all(MODELS.map((m) => (m as unknown as mongoose.Model<object>).deleteMany({})));
   // The screenshot's workspace: one paused campaign per platform, stored under
-  // the names AdPilot really gave them — reconcile markers included.
+  // the names AdsPilot really gave them — reconcile markers included.
   await insert(Pipeline, [{ _id: GOOGLE_PIPELINE_ID, workspaceId: A.id, name: "Testing-SAAS", campaignType: "rsa", objective: "leads", stage: "launched", createdAt: NOW }]);
   await insert(Campaign, [
     { _id: "g-camp-a", workspaceId: A.id, pipelineId: GOOGLE_PIPELINE_ID, googleCampaignId: "123456", campaignType: "rsa", campaignName: `Testing-SAAS [pipeline ${GOOGLE_PIPELINE_ID}]`, localStatus: "paused", statusConfirmedAt: CONFIRMED, budgetDailyMicros: 2_000_000_000, createdAt: NOW, launchedAt: CONFIRMED },
@@ -186,7 +186,7 @@ for (const mode of ["plain", "streaming"] as const) {
       turn += 1;
       return turn === 1
         ? `{"answer": "You have 1 Meta campaign: "Test-meta", which is paused."}`
-        : `{"answer": "AdPilot does not have the ad sets of "Test-meta" in the data for this question. Open the campaign and ask again to see them."}`;
+        : `{"answer": "AdsPilot does not have the ad sets of "Test-meta" in the data for this question. Open the campaign and ask again to see them."}`;
     });
     const first = await startConversation(A, USER, { content: "how many compaign we have in meta" }, h.deps, NOW, h.sink);
     assertAnswered(first as never, h, mode);

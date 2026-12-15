@@ -128,7 +128,7 @@ test("an answer that echoes an INTERNAL ID is refused", async () => {
 // ── missing data ────────────────────────────────────────────────────────────
 
 test("MISSING DATA is stated in the facts, and an answer saying so passes", async () => {
-  const { calls, deps } = fakeModel(answer("AdPilot has not read any figures from Meta for this campaign yet, so I can't say how it is performing."));
+  const { calls, deps } = fakeModel(answer("AdsPilot has not read any figures from Meta for this campaign yet, so I can't say how it is performing."));
   const started = await startConversation(A, USER, { content: "How many clicks did it get?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
   assert.equal(started.outcome, "answered");

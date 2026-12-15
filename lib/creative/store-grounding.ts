@@ -253,15 +253,15 @@ function describeBasis(input: StoreGroundingInput, services: boolean): string {
   if (input.products.length > 0) {
     parts.push(
       services
-        ? `${input.products.length} offering${input.products.length === 1 ? "" : "s"} AdPilot read from your pages`
-        : `${input.products.length} product${input.products.length === 1 ? "" : "s"} AdPilot read from your pages`,
+        ? `${input.products.length} offering${input.products.length === 1 ? "" : "s"} AdsPilot read from your pages`
+        : `${input.products.length} product${input.products.length === 1 ? "" : "s"} AdsPilot read from your pages`,
     );
   }
   if (input.policies.length > 0) parts.push("your published policies");
 
   if (parts.length === 0) {
     return (
-      "AdPilot found almost nothing on your site to write from, so anything specific " +
+      "AdsPilot found almost nothing on your site to write from, so anything specific " +
       "will be blocked as unsupported. Re-crawl the site, or type the facts yourself."
     );
   }

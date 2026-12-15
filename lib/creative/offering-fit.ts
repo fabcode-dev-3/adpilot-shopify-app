@@ -131,7 +131,7 @@ export function checkOfferingFit(input: {
           phrase: framing[0],
           field,
           message:
-            `"${framing[0]}" asks the reader to shop or buy, and nothing AdPilot read says ` +
+            `"${framing[0]}" asks the reader to shop or buy, and nothing AdsPilot read says ` +
             "this business sells products. Describe the service it provides instead.",
         });
       }
@@ -157,7 +157,7 @@ export function checkOfferingFit(input: {
         field,
         message:
           `This makes the business appear to sell ${match[0].toLowerCase()}, and nothing ` +
-          "AdPilot read says it does. Write only about what the facts say it offers.",
+          "AdsPilot read says it does. Write only about what the facts say it offers.",
       });
     }
   }

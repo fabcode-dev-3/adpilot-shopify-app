@@ -67,7 +67,7 @@ export function CancelRunControl({
               : "The upload stops here. Keywords already saved are kept."}
           </s-paragraph>
           <s-paragraph color="subdued">
-            A request AdPilot has already received may still finish, so a few more keywords can appear in the table below.
+            A request AdsPilot has already received may still finish, so a few more keywords can appear in the table below.
           </s-paragraph>
         </s-stack>
       </ConfirmModal>

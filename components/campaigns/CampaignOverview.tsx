@@ -18,7 +18,7 @@ import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 // The lifecycle rail, the ad groups and the assets all come from rows this
 // workspace already holds. Nothing on this page is a live read of Google, and
 // two places say so outright: the status bar (which offers a real refresh) and
-// the assets section (which says what AdPilot SENT, not what the account
+// the assets section (which says what AdsPilot SENT, not what the account
 // currently carries).
 //
 // ── HOW MANY ASSETS WERE SENT IS THE LAUNCH'S OWN RECORD ──
@@ -230,7 +230,7 @@ export function CampaignOverview({
           <s-section heading="Ad groups">
             <s-stack gap="small-300">
               <s-stack direction="inline" gap="small-200" alignItems="center">
-                <s-text color="subdued">The ad groups AdPilot created on the account at launch.</s-text>
+                <s-text color="subdued">The ad groups AdsPilot created on the account at launch.</s-text>
                 <s-badge tone="neutral">{adGroups.length}</s-badge>
               </s-stack>
               {adGroups.length === 0 ? (
@@ -260,7 +260,7 @@ export function CampaignOverview({
                 ))
               )}
               <s-text color="subdued">
-                Per-ad-group enabled/paused state is not tracked by AdPilot yet, so none is shown here rather than a
+                Per-ad-group enabled/paused state is not tracked by AdsPilot yet, so none is shown here rather than a
                 badge that could be wrong. The campaign-level status is above.
               </s-text>
             </s-stack>
@@ -273,7 +273,7 @@ export function CampaignOverview({
               <s-stack gap="small-200">
                 <s-paragraph color="subdued">
                   Sitelinks, callouts and structured snippets. Only approved assets are sent, and only at launch or
-                  relaunch — AdPilot does not read assets back from Google Ads, so anything changed in Google since
+                  relaunch — AdsPilot does not read assets back from Google Ads, so anything changed in Google since
                   launch is not reflected here.
                 </s-paragraph>
                 <s-box>
@@ -290,7 +290,7 @@ export function CampaignOverview({
                     This build holds {unapprovedCount} asset{unapprovedCount === 1 ? "" : "s"} that{" "}
                     {unapprovedCount === 1 ? "was" : "were"} never approved, so the launch sent none. Approving{" "}
                     {unapprovedCount === 1 ? "it" : "them"} now does not add {unapprovedCount === 1 ? "it" : "them"}{" "}
-                    to this live campaign — AdPilot attaches assets only when a campaign is launched or relaunched.
+                    to this live campaign — AdsPilot attaches assets only when a campaign is launched or relaunched.
                   </s-paragraph>
                 </s-banner>
               ) : null}

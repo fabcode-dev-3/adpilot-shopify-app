@@ -1,4 +1,4 @@
-# AdPilot for Shopify
+# AdsPilot for Shopify
 
 A public, embedded Shopify app for Google Ads and Meta Ads, converted from `../adpilot-saas`.
 Each installation serves only the store that installed it.
@@ -67,7 +67,7 @@ The permanent fix is a tunnel with a **fixed hostname**, started on its own:
 
 The first run points the app's URLs at your fixed address (`automatically_update_urls_on_dev`); later runs reuse it, so a
 sleep or a network change no longer breaks the open app. These commands are provider guidance, not tested in this repo:
-check the provider's current docs. Without a stable tunnel, an open page now warns "AdPilot can't reach its server" and says
+check the provider's current docs. Without a stable tunnel, an open page now warns "AdsPilot can't reach its server" and says
 what to do (`components/polaris/ConnectionWatch.tsx`). `shopify app dev --use-localhost` avoids a tunnel entirely, but
 webhooks (uninstall, product changes) cannot reach it.
 

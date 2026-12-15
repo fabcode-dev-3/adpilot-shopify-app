@@ -42,7 +42,7 @@ function source(rel: string): string {
   return found.text;
 }
 
-// ── ADAPTED IN PHASE 3 (AdPilot for Shopify) ─────────────────────────────────
+// ── ADAPTED IN PHASE 3 (AdsPilot for Shopify) ─────────────────────────────────
 // The SaaS scanned its Shopify CODE-GRANT flow: a start route, an OAuth callback, a
 // disconnect route and `lib/shopify/oauth.ts`. S4 replaced all four with Shopify managed
 // install + token exchange, and uninstall is the only disconnect. The scans below are

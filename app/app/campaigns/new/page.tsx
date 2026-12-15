@@ -41,7 +41,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Create a campaign">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -66,7 +66,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
       </s-link>
       <s-stack gap="base">
         <s-paragraph color="subdued">
-          Pick a platform and a campaign type, set the budget and market, and AdPilot creates a draft campaign. Nothing
+          Pick a platform and a campaign type, set the budget and market, and AdsPilot creates a draft campaign. Nothing
           reaches the ad platform until you launch — and a launch creates the campaign paused.
         </s-paragraph>
 

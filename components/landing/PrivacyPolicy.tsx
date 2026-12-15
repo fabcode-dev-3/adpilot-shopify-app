@@ -85,7 +85,7 @@ function missing(email: string | null, date: string | null): string {
 
 export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
   const email = facts.contactEmail && EMAIL.test(facts.contactEmail) ? facts.contactEmail : null;
-  const who = facts.companyName ?? "the AdPilot team";
+  const who = facts.companyName ?? "the AdsPilot team";
   const draft = !email || !facts.effectiveDate;
   const contact = email ? <a href={`mailto:${email}`}>{email}</a> : <strong>the contact address, to be added before this policy takes effect</strong>;
 
@@ -101,7 +101,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
               <span className={styles.dot} />
               Privacy Policy
             </span>
-            <h1 className={styles.policyTitle}>How AdPilot handles your information</h1>
+            <h1 className={styles.policyTitle}>How AdsPilot handles your information</h1>
             <p className={styles.policyMeta}>
               What the app collects from your store and your Google and Meta accounts, why, who it is shared with, how
               long it is kept, and how to have it deleted.
@@ -117,7 +117,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
             <div className={styles.glance}>
               <div className={styles.glanceCard}>
                 <p className={styles.glanceTitle}>Products only</p>
-                <p className={styles.glanceText}>AdPilot reads your products. It never asks for customer or order data.</p>
+                <p className={styles.glanceText}>AdsPilot reads your products. It never asks for customer or order data.</p>
               </div>
               <div className={styles.glanceCard}>
                 <p className={styles.glanceTitle}>Your accounts, encrypted</p>
@@ -154,7 +154,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
           <div className={styles.policyBody}>
             <Section id="who">
               <p>
-                AdPilot (&ldquo;the app&rdquo;, &ldquo;we&rdquo;) is an app for Shopify merchants that helps them plan, check,
+                AdsPilot (&ldquo;the app&rdquo;, &ldquo;we&rdquo;) is an app for Shopify merchants that helps them plan, check,
                 launch and follow Google Ads and Meta Ads campaigns. It is provided by {who}.
               </p>
               <p>
@@ -235,7 +235,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
 
             <Section id="google">
               <p>
-                AdPilot&apos;s use and transfer to any other app of information received from Google APIs adheres to the{" "}
+                AdsPilot&apos;s use and transfer to any other app of information received from Google APIs adheres to the{" "}
                 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
                   Google API Services User Data Policy
                 </a>
@@ -310,7 +310,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
               <Rows
                 items={[
                   ["Connection credentials", "Until you disconnect or uninstall. Then destroyed immediately."],
-                  ["Your store's data and builds", "While AdPilot is installed on your store."],
+                  ["Your store's data and builds", "While AdsPilot is installed on your store."],
                   ["Assistant conversations and campaign result snapshots", "13 months."],
                   ["Change history (what the app changed on your accounts)", "24 months, while installed."],
                   ["Settled recommendations", "90 days."],
@@ -341,7 +341,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
                 </li>
               </ul>
               <p className={styles.callout}>
-                Ads that are already running keep running on your Google and Meta accounts. Without credentials AdPilot can
+                Ads that are already running keep running on your Google and Meta accounts. Without credentials AdsPilot can
                 no longer pause or change them, so manage them in Google Ads or Meta Ads Manager.
               </p>
               <p>You can also ask us to delete your data at any time by contacting {contact}.</p>
@@ -366,7 +366,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
             </Section>
 
             <Section id="children">
-              <p>AdPilot is a business tool for merchants. It is not directed at children.</p>
+              <p>AdsPilot is a business tool for merchants. It is not directed at children.</p>
             </Section>
 
             <Section id="changes">

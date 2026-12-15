@@ -348,7 +348,7 @@ test("THE PROXY CANNOT INTERCEPT A CRON ROUTE (no public-path list is needed)", 
   // its own list: Vercel's bearer request was redirected to /login and THAT
   // CRON'S OWN SECRET CHECK NEVER RAN.
   //
-  // Phase 4 (AdPilot for Shopify): this app's proxy authenticates NOTHING — it only sets
+  // Phase 4 (AdsPilot for Shopify): this app's proxy authenticates NOTHING — it only sets
   // the iframe CSP and always continues. So the SaaS public-path list does not exist,
   // and the property is asserted directly: the proxy never redirects, rewrites or
   // answers on its own, so no cron request can be turned away before its own check.

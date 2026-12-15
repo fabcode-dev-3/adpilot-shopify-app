@@ -214,7 +214,7 @@ test("META AD TREND: the saved DAILY ad rows — a bounded read at ad level, ren
   assert.ok(started.ok);
   assert.deepEqual(h.calls.reads, ["meta_daily_ad"]);
   assert.match(facts(prompt), /FOCUS — ADS TREND/);
-  assert.match(facts(prompt), /Source: AdPilot's saved Meta Insights daily figures, 2026-09-18 to 2026-09-24/);
+  assert.match(facts(prompt), /Source: AdsPilot's saved Meta Insights daily figures, 2026-09-18 to 2026-09-24/);
   assert.match(facts(prompt), /\| 2026-09-20 \| "ALPHA-ad" \| 300\.00 INR \| 1200 \| 30 \|/);
   assert.doesNotMatch(facts(prompt), /BETA/);
 });
@@ -229,7 +229,7 @@ test("META ONE DAY: a named date reads that day's saved campaign row; a day outs
   assert.match(facts(prompt), /^Spend: 300\.00 INR$/m);
   assert.match(facts(prompt), /^Clicks: 30$/m);
   await startConversation(A, USER, { content: "How did this campaign do on 2026-07-01?", context: META_PAGE }, h.deps, NOW);
-  assert.match(facts(prompt), /AdPilot keeps Meta daily figures for 2026-08-26 to 2026-09-24 \(the last Stats refresh\); 2026-07-01 is outside that range/);
+  assert.match(facts(prompt), /AdsPilot keeps Meta daily figures for 2026-08-26 to 2026-09-24 \(the last Stats refresh\); 2026-07-01 is outside that range/);
 });
 
 // ── degraded live reads ─────────────────────────────────────────────────────
@@ -245,7 +245,7 @@ test("DEGRADED: each Google failure class maps to its own honest sentence; the s
   const started = await startConversation(A, USER, { content: "Which keywords get the most clicks?", context: GOOGLE_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
   assert.deepEqual(started.liveData, { requested: true, status: "unavailable", category: "api_disabled", reason: degraded("google_keyword_metrics", "api_disabled").reason });
-  assert.match(facts(prompt), /Live figures UNAVAILABLE — Live Google Ads figures are switched off for this AdPilot deployment/);
+  assert.match(facts(prompt), /Live figures UNAVAILABLE — Live Google Ads figures are switched off for this AdsPilot deployment/);
   assert.match(facts(prompt), /Saved keyword figures: none were saved for this window/, "the working saved fallback is unchanged — and honest when empty");
 });
 

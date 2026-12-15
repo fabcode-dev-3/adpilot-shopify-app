@@ -128,7 +128,7 @@ function workspaceQuestions(k: AssistantKnowledge, add: (s: Suggestion) => void)
     add(ask("Which products to advertise?", "Which of my products would be best to advertise first?"));
   }
   if (k.store.status === "ok" && k.store.data.activeCrawl === null) {
-    add(ask("Why no store data yet?", "Why has AdPilot not read my store yet, and what should I do?"));
+    add(ask("Why no store data yet?", "Why has AdsPilot not read my store yet, and what should I do?"));
   }
   add(ask("Business overview", "How is this business doing overall?"));
 }

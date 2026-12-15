@@ -241,7 +241,7 @@ export function previewGate(input: {
     return {
       ok: false,
       reason:
-        "AdPilot has not checked this wording yet, or the wording has changed since it " +
+        "AdsPilot has not checked this wording yet, or the wording has changed since it " +
         "did. Run the review, then come back.",
       fixHref: "review",
     };
@@ -271,7 +271,7 @@ export type LaunchReviewGate =
   | { ok: false; code: "review_missing" | "review_stale" | "review_blocking"; reason: string };
 
 /**
- * MAY THIS AD BE SENT TO META YET — as far as AdPilot's own review is concerned?
+ * MAY THIS AD BE SENT TO META YET — as far as AdsPilot's own review is concerned?
  *
  * ── WHY THIS IS NOT `previewGate` ──
  *
@@ -299,7 +299,7 @@ export type LaunchReviewGate =
  * check refused, and that is the one this stops.
  *
  * IT SAYS NOTHING ABOUT META. Meta reviews an ad after it is submitted; this is
- * AdPilot refusing to submit something its own checks refused.
+ * AdsPilot refusing to submit something its own checks refused.
  */
 export function launchReviewGate(input: {
   /** `unreviewed` | `current` | `stale`. */
@@ -312,7 +312,7 @@ export function launchReviewGate(input: {
       ok: false,
       code: "review_missing",
       reason:
-        "AdPilot has not checked this ad's wording yet. Run the review on the Review step, " +
+        "AdsPilot has not checked this ad's wording yet. Run the review on the Review step, " +
         "then launch. Nothing has been created on Meta.",
     };
   }
@@ -419,7 +419,7 @@ export function launchRequirements(input: {
     passed: input.countries.length > 0,
     detail:
       input.countries.length > 0
-        ? `${input.adSetConfigured ? "Your ad set" : "AdPilot defaults"} — ${input.countries.join(", ")}`
+        ? `${input.adSetConfigured ? "Your ad set" : "AdsPilot defaults"} — ${input.countries.join(", ")}`
         : "No market set, so Meta would have nowhere to show this.",
     blocking: true,
   });
@@ -481,7 +481,7 @@ export function launchRequirements(input: {
 
   rows.push({
     area: "review",
-    label: "AdPilot review",
+    label: "AdsPilot review",
     passed: input.reviewCurrent && input.reviewStatus !== "needs_revision",
     detail: !input.reviewCurrent
       ? "Not checked since the wording last changed."

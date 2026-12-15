@@ -251,7 +251,7 @@ export async function readGoogleCampaignDetail(input: {
 // ── inputs for an on-demand report: daily rows + spend-ranked keywords ─────
 //
 // The SAME rows `fetchDailyMetrics` / `fetchTopKeywords` read for a campaign
-// AdPilot launched, but returned to the caller and never stored. The window is
+// AdsPilot launched, but returned to the caller and never stored. The window is
 // the Stats pages' own (`resolveWindow`: complete days, ending yesterday, in the
 // account's timezone), so a report here cannot disagree with a Stats page.
 

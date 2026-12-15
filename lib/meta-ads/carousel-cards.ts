@@ -149,7 +149,7 @@ export async function resolveImageHash(
   if (!asset) {
     report(
       card.productPhotoOnly
-        ? `“${label}” shows the product's own photo, which AdPilot has not stored, so it ` +
+        ? `“${label}” shows the product's own photo, which AdsPilot has not stored, so it ` +
             "cannot be sent to Meta. On the Ad images step, approve an image for it."
         : `“${label}” has no picture stored in this app, so there is nothing to send for its ` +
             "card. Give it an image on the Ad images step.",
@@ -183,7 +183,7 @@ export async function resolveImageHash(
   // enforces, so a custom upload that was accepted is never refused here.
   if (asset.contentType && !AD_IMAGE_SENDABLE_TYPES.includes(asset.contentType)) {
     report(
-      `“${label}”'s picture is ${asset.contentType}, and AdPilot sends only JPEG, PNG and ` +
+      `“${label}”'s picture is ${asset.contentType}, and AdsPilot sends only JPEG, PNG and ` +
         "WebP. Upload or make one of those on the Ad images step.",
     );
     return null;

@@ -242,7 +242,7 @@ test("a campaign needs a platform, and a child needs its campaign — refused be
   assert.deepEqual(calls, []);
 });
 
-// ── existing campaigns (not created in AdPilot) ─────────────────────────────
+// ── existing campaigns (not created in AdsPilot) ─────────────────────────────
 
 test("an existing campaign resolves, flagged external, with the PLATFORM's id and live name", async () => {
   const r = await resolveAssistantContext(A, { externalPlatform: "google", externalCampaignId: "111" }, lookups);
@@ -266,7 +266,7 @@ test("the lookup always receives the AUTHORIZED workspace id, never one from the
   assert.deepEqual(calls, [`external:${A}:meta:222`]);
 });
 
-test("an existing campaign needs BOTH fields and cannot be mixed with an AdPilot campaign", async () => {
+test("an existing campaign needs BOTH fields and cannot be mixed with an AdsPilot campaign", async () => {
   for (const hint of [
     { externalPlatform: "google" as const },
     { externalCampaignId: "111" },
@@ -295,7 +295,7 @@ test("a stored snapshot of an existing campaign carries NO platform name and no 
   assert.deepEqual(stored.campaign, { id: "111", name: EXTERNAL_CAMPAIGN_STORED_NAME, status: null });
   assert.doesNotMatch(JSON.stringify(stored), /Brand search/);
   assert.match(describeContext(r.context), /^Existing Google Ads campaign “Brand search”/);
-  // An AdPilot campaign's context is stored unchanged.
+  // An AdsPilot campaign's context is stored unchanged.
   const own = await resolveAssistantContext(A, { platform: "google", campaignId: "g-camp-a" }, lookups);
   assert.ok(own.ok);
   assert.equal(storableContext(own.context), own.context);

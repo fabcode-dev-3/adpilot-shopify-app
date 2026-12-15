@@ -23,7 +23,7 @@ import type { AiResult } from "../../ai/anthropic";
 //
 // What is pinned: the answer is grounded in the LIVE facts only; the figures and the
 // platform's campaign name are NEVER stored; a change request never reaches the
-// model; a campaign on another workspace's account is a 404; and the AdPilot-
+// model; a campaign on another workspace's account is a 404; and the AdsPilot-
 // campaign path is untouched.
 
 let mongod: MongoMemoryServer;
@@ -128,7 +128,7 @@ const factsOf = (prompt: string) => prompt.slice(prompt.indexOf("<facts>"), prom
 test("a question about an existing campaign is answered from the LIVE facts, with the live system prompt", async () => {
   const { sources, log } = liveSources();
   const { calls, deps } = fakeModel(
-    answer("“Brand search” spent 140.00 USD over the last 7 days and Google reported 12 conversions. This is a live read; AdPilot does not save it."),
+    answer("“Brand search” spent 140.00 USD over the last 7 days and Google reported 12 conversions. This is a live read; AdsPilot does not save it."),
     sources,
   );
   const started = await startConversation(A, USER, { content: "How is this campaign performing?", context: HINT }, deps, NOW);
@@ -150,13 +150,13 @@ test("a question about an existing campaign is answered from the LIVE facts, wit
   assert.deepEqual(log.reads.map((r) => [r.workspaceId, r.platform, r.campaignId]), [[A.id, "google", CAMPAIGN_ID]]);
 });
 
-test("none of AdPilot's saved-campaign retrieval is used for an existing campaign", async () => {
+test("none of AdsPilot's saved-campaign retrieval is used for an existing campaign", async () => {
   const { sources } = liveSources();
   const { calls, deps } = fakeModel(answer("Brand search is enabled."), sources);
   const started = await startConversation(A, USER, { content: "What is its status?", context: HINT }, deps, NOW);
   assert.ok(started.ok);
   const facts = factsOf(calls[0]!.prompt);
-  assert.doesNotMatch(facts, /not found|Stats|saved in AdPilot earlier/i);
+  assert.doesNotMatch(facts, /not found|Stats|saved in AdsPilot earlier/i);
 });
 
 test("an INVENTED figure is refused, and so is the platform's campaign id", async () => {
@@ -172,7 +172,7 @@ test("an INVENTED figure is refused, and so is the platform's campaign id", asyn
 
 test("a failed live read is stated as UNAVAILABLE — never presented as 'no data'", async () => {
   const { sources } = liveSources({ facts: "fail" });
-  const { calls, deps } = fakeModel(answer("AdPilot could not read this campaign's figures just now, so I can't say how it is performing."), sources);
+  const { calls, deps } = fakeModel(answer("AdsPilot could not read this campaign's figures just now, so I can't say how it is performing."), sources);
   const started = await startConversation(A, USER, { content: "How is it doing?", context: HINT }, deps, NOW);
   assert.ok(started.ok);
   assert.match(factsOf(calls[0]!.prompt), /UNAVAILABLE — Google Ads did not answer\./);
@@ -263,7 +263,7 @@ test("a campaign on ANOTHER workspace's account is the same 404 as a nonexistent
   assert.equal(log.reads.length, 0);
 });
 
-test("an AdPilot campaign's turn is unchanged: no live external read is made", async () => {
+test("an AdsPilot campaign's turn is unchanged: no live external read is made", async () => {
   const { sources, log } = liveSources();
   const { calls, deps } = fakeModel(answer("Noted."), sources);
   const started = await startConversation(A, USER, { content: "What needs attention?", context: { pagePath: "/app/reports" } }, deps, NOW);

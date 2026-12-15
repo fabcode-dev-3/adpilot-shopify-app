@@ -25,7 +25,7 @@ import { appendAuditLog } from "../db/repo/audit";
 //     `countries` and `location_types`. An ad set that also targets cities,
 //     regions or radii is read-only for geography, with the reason — rewriting its
 //     countries would drop them;
-//   · the youngest age is held to AdPilot's 18 floor ONLY WHEN THE MERCHANT
+//   · the youngest age is held to AdsPilot's 18 floor ONLY WHEN THE MERCHANT
 //     CHANGES IT — an ad set already targeting 13+ is not blocked from an
 //     unrelated edit, and this app never newly sends under-18;
 //   · Meta's own validate-only pass runs first, then the write; a refusal from
@@ -84,10 +84,10 @@ export function summariseAdSet(raw: MetaCampaignAdSet): ExistingAdSet | null {
       countries = list.length > 0 ? list : null;
       geoNote = `This ad set also targets ${extra.map((k) => k.replace(/_/g, " ")).join(", ")}, so countries can't be changed here without dropping them. Edit geography in Ads Manager.`;
     } else {
-      geoNote = "This ad set has no country targeting AdPilot can read, so geography is read-only here.";
+      geoNote = "This ad set has no country targeting AdsPilot can read, so geography is read-only here.";
     }
   } else {
-    geoNote = "This ad set has no country targeting AdPilot can read, so geography is read-only here.";
+    geoNote = "This ad set has no country targeting AdsPilot can read, so geography is read-only here.";
   }
 
   const auto = isObject(t.targeting_automation) ? t.targeting_automation : null;
@@ -184,7 +184,7 @@ async function prepare(
   }
   const read = await ports.readAdSets(workspaceId, metaCampaignId);
   if (!read.ok) {
-    return refuse(read.classified.code, `${read.message} AdPilot could not read this campaign's ad sets, so nothing was changed. That is not the same as there being none.`, 502);
+    return refuse(read.classified.code, `${read.message} AdsPilot could not read this campaign's ad sets, so nothing was changed. That is not the same as there being none.`, 502);
   }
   const connected = normalizeId(connection.adAccountId);
   // Every ad set must belong to the connected account and to THIS campaign.
@@ -259,7 +259,7 @@ export async function updateExternalAdSetTargeting(
     }
     const before = summariseAdSet(raw);
     if (!before || !raw.targeting) {
-      return refuse("targeting_unreadable", "AdPilot could not read this ad set's targeting in full, so it will not rewrite it.");
+      return refuse("targeting_unreadable", "AdsPilot could not read this ad set's targeting in full, so it will not rewrite it.");
     }
     if (countries !== undefined && !before.geoEditable) {
       return refuse("geo_locked", before.geoNote ?? "This ad set's geography can't be changed here.");
@@ -269,7 +269,7 @@ export async function updateExternalAdSetTargeting(
     const ageMin = change.ageMin ?? before.ageMin;
     const ageMax = change.ageMax ?? before.ageMax;
     if (ageMin !== before.ageMin && ageMin < META_AGE_FLOOR) {
-      return refuse("age_floor", `AdPilot won't newly target anyone under ${META_AGE_FLOOR}: advertising to under-18s has rules it has not implemented.`, 400);
+      return refuse("age_floor", `AdsPilot won't newly target anyone under ${META_AGE_FLOOR}: advertising to under-18s has rules it has not implemented.`, 400);
     }
     if (ageMax > META_AGE_CEILING) {
       return refuse("age_ceiling", `${META_AGE_CEILING} is Meta's highest age and means "${META_AGE_CEILING} and over".`, 400);

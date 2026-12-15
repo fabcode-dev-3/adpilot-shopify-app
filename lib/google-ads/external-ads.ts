@@ -148,7 +148,7 @@ async function prepare(
     return refuse("no_connection", "Connect a Google Ads account first, so nothing was sent to Google.");
   }
   const live = await ports.readCampaign(workspaceId, connection.customerId, campaignId);
-  if (!live.ok) return refuse(live.code, `${live.message} AdPilot could not read this campaign, so nothing was sent to Google.`, 502);
+  if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read this campaign, so nothing was sent to Google.`, 502);
   if (!live.campaign) return refuse("not_found", "That campaign was not found on the connected account.", 404);
   if (live.campaign.status === "REMOVED") return refuse("removed", "Google reports this campaign as removed, so nothing was changed.");
   return { ok: true, customerId: connection.customerId };
@@ -204,7 +204,7 @@ export async function updateExternalAdCopy(
     if (!prep.ok) return prep;
 
     const live = await ports.readAds(workspaceId, prep.customerId, campaignId);
-    if (!live.ok) return refuse(live.code, `${live.message} AdPilot could not read the current ads, so nothing was changed.`, 502);
+    if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read the current ads, so nothing was changed.`, 502);
 
     // Only an ad the live read of THIS campaign returned.
     const ad = live.ads.find((a) => a.adId === adId);

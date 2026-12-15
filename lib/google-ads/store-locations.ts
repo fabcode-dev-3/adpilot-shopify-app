@@ -6,7 +6,7 @@ import { searchGoogleAds } from "./api";
 // A Local store visits campaign needs the merchant's stores, which Google takes
 // from location assets — created automatically when a Google Business Profile
 // is linked to the Google Ads account (a LOCATION_SYNC asset set). Campaigns
-// inherit customer-level location assets, so AdPilot only has to know whether
+// inherit customer-level location assets, so AdsPilot only has to know whether
 // any exist; it never links a profile itself (decision 2026-12-02).
 //
 // TRANSIENT, per §3.5.2: one row is read (LIMIT 1), the answer is a state, and
@@ -48,7 +48,7 @@ export function storeLocationProblem(state: StoreLocationState): string | null {
       );
     case "unknown":
       return (
-        "AdPilot could not check this account's store locations, so it did not launch. That " +
+        "AdsPilot could not check this account's store locations, so it did not launch. That " +
         "is a read failure, not a finding about your account — try again in a moment. Nothing " +
         "was created."
       );

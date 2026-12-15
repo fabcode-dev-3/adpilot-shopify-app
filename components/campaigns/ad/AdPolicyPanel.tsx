@@ -50,7 +50,7 @@ import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 //
 // ── IT IS NOT META'S REVIEW, AND NEVER SAYS IT IS ──
 //
-// AdPilot checks the wording BEFORE submission; Meta reviews the ad AFTER it.
+// AdsPilot checks the wording BEFORE submission; Meta reviews the ad AFTER it.
 // Nothing here reports a Meta rejection or a Meta violation, because this
 // project has never made a live Meta ad call (V8) and is in no position to.
 //
@@ -171,7 +171,7 @@ export function AdPolicyPanel({
           <s-stack gap="small-100">
             <s-heading>Policy and quality review</s-heading>
             <s-text color="subdued">
-              AdPilot checks the wording against its own restrictions and against what it
+              AdsPilot checks the wording against its own restrictions and against what it
               actually read on your site, before you submit. It changes nothing — you fix what
               it finds.
             </s-text>
@@ -232,9 +232,9 @@ export function AdPolicyPanel({
             <s-paragraph>
               {summary.warnings > 0
                 ? `Nothing is blocking this ad. The ${summary.warnings} warning${summary.warnings === 1 ? "" : "s"} below ${summary.warnings === 1 ? "is" : "are"} worth a look, but ${summary.warnings === 1 ? "it does" : "they do"} not hold anything up.`
-                : "AdPilot found nothing to fix."}{" "}
+                : "AdsPilot found nothing to fix."}{" "}
               This is not an approval from Meta — Meta reviews an ad after it is submitted,
-              and AdPilot has no way to know that outcome in advance.
+              and AdsPilot has no way to know that outcome in advance.
             </s-paragraph>
           </s-banner>
         ) : null}
@@ -279,7 +279,7 @@ export function AdPolicyPanel({
 
         <s-text color="subdued">
           Editing the ad after a review makes the result out of date, and the re-check is
-          always something you ask for. AdPilot never rewrites your copy.
+          always something you ask for. AdsPilot never rewrites your copy.
         </s-text>
       </s-stack>
     </s-section>

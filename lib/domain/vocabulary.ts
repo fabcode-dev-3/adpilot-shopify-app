@@ -140,7 +140,7 @@ export const AUDIT_ACTION_VALUES = [
   "campaign.paused",
   "campaign.resumed",
   "campaign.budget_changed",
-  // Existing (not AdPilot-created) Google campaign: campaign-level negative keywords added or removed.
+  // Existing (not AdsPilot-created) Google campaign: campaign-level negative keywords added or removed.
   "campaign.negatives_changed",
   "campaign.keywords_changed",
   "campaign.ad_copy_changed",
@@ -619,7 +619,7 @@ export type CreativeAssetStatus = (typeof CREATIVE_ASSET_STATUS_VALUES)[number];
  * what can honestly be said ABOUT them, and that is the whole reason this is a
  * stored field rather than something inferred:
  *
- *   `generated`       AdPilot asked a model for it, at a ratio it chose, from a
+ *   `generated`       AdsPilot asked a model for it, at a ratio it chose, from a
  *                     brief it fingerprinted. `placement`, `aspectRatio` and
  *                     `model` all describe that request.
  *   `shopify_product` the merchant's own photograph, copied from the product

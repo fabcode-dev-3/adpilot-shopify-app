@@ -53,7 +53,7 @@ test("a date's PARTS are not figures: '9' and '23' are not grounded by 2026-09-2
 });
 
 test("a number the USER wrote may be echoed; list markers are not figures", () => {
-  assert.ok(check("Over the 14 days you asked about, AdPilot only has the 30-day window.", "what about the last 14 days?").ok);
+  assert.ok(check("Over the 14 days you asked about, AdsPilot only has the 30-day window.", "what about the last 14 days?").ok);
   assert.ok(check("1. Clicks: 340\n2. Conversions: 7\n3. Impressions: 12000").ok);
 });
 

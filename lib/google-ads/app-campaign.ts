@@ -41,7 +41,7 @@ export const APP_AD_MAX_DESCRIPTIONS = 5;
 export const APP_HEADLINE_MAX_CHARS = 30;
 export const APP_DESCRIPTION_MAX_CHARS = 90;
 
-/** Google's own goal enum for the one App bidding mode AdPilot builds. */
+/** Google's own goal enum for the one App bidding mode AdsPilot builds. */
 export const APP_BIDDING_GOAL = "OPTIMIZE_INSTALLS_WITHOUT_TARGET_INSTALL_COST";
 
 /** Our store vocabulary → Google's `AppCampaignAppStore`. The one mapping. */

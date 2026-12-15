@@ -51,7 +51,7 @@ export function MetaCampaignControls({
       );
       startTransition(() => router.refresh());
     } catch {
-      setResult({ tone: "danger", text: "AdPilot could not be reached. Nothing was sent to Meta." });
+      setResult({ tone: "danger", text: "AdsPilot could not be reached. Nothing was sent to Meta." });
     } finally {
       setBusy(null);
     }

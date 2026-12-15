@@ -19,7 +19,7 @@
 // would drift.
 //
 // What this adds is only what the server's sentence CANNOT know: that this is
-// AdPilot's own usage limit rather than a Google Ads problem, and whether the
+// AdsPilot's own usage limit rather than a Google Ads problem, and whether the
 // batches already classified in this run survived.
 //
 // ── A NON-RETRYABLE REFUSAL OFFERS NO RETRY BUTTON ──
@@ -118,7 +118,7 @@ export function readAnalysisFailure(input: {
     // refused. Without it a merchant reads a spending refusal as an ad-account
     // problem and goes looking in Google Ads for something that is not there.
     notes.push(
-      "This is AdPilot's own usage limit, not a problem with Google Ads — nothing is " +
+      "This is AdsPilot's own usage limit, not a problem with Google Ads — nothing is " +
         "wrong with your ad account, your campaign or your keywords.",
     );
   }

@@ -217,8 +217,8 @@ export interface ExistingListRow {
   status: string;
   typeLabel: string | null;
   dailyBudgetMicros: number | null;
-  /** True when this workspace launched it through AdPilot. */
-  managedByAdPilot: boolean;
+  /** True when this workspace launched it through AdsPilot. */
+  managedByAdsPilot: boolean;
   /** Null = no row in the window, which is NOT a measured zero. */
   metrics: ExistingCampaignMetrics | null;
 }
@@ -265,7 +265,7 @@ export async function readExistingList(input: {
         status: c.status,
         typeLabel: c.channelType,
         dailyBudgetMicros: c.dailyBudgetMicros,
-        managedByAdPilot: ourIds.has(c.id),
+        managedByAdsPilot: ourIds.has(c.id),
         metrics: metrics.ok ? (metrics.byCampaign[c.id] ?? null) : null,
       })),
     };
@@ -302,7 +302,7 @@ export async function readExistingList(input: {
         c.dailyBudgetMinorUnits !== null && exponent >= 0
           ? Math.round((c.dailyBudgetMinorUnits / 10 ** exponent) * 1_000_000)
           : null,
-      managedByAdPilot: ourIds.has(c.id),
+      managedByAdsPilot: ourIds.has(c.id),
       metrics: byCampaign ? (byCampaign[c.id] ?? null) : null,
     })),
   };

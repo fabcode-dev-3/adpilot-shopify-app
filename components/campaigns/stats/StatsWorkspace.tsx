@@ -198,7 +198,7 @@ export function StatsWorkspace({
       } catch {
         // NEVER SWALLOWED. A dropped request that left the page looking
         // unchanged would be indistinguishable from a period with no movement.
-        setError("That did not reach AdPilot — check your connection and try again.");
+        setError("That did not reach AdsPilot — check your connection and try again.");
       } finally {
         setLoading(false);
       }
@@ -219,7 +219,7 @@ export function StatsWorkspace({
       }
       setData(body);
     } catch {
-      setError("That did not reach AdPilot — check your connection and try again.");
+      setError("That did not reach AdsPilot — check your connection and try again.");
     } finally {
       setRefreshing(false);
     }
@@ -237,7 +237,7 @@ export function StatsWorkspace({
       }
       setRuns(body.runs ?? []);
     } catch {
-      setOptimizerError("That did not reach AdPilot — check your connection and try again.");
+      setOptimizerError("That did not reach AdsPilot — check your connection and try again.");
     } finally {
       setRunning(false);
     }

@@ -59,7 +59,7 @@ export function OptimizerPanel({
         <s-grid gridTemplateColumns="minmax(0, 1fr) auto" gap="base" alignItems="start">
           <s-text color="subdued">
             Evaluates the checks over the figures already read and records what it concluded. It never changes your
-            campaign — AdPilot reports, and the decision stays yours.
+            campaign — AdsPilot reports, and the decision stays yours.
           </s-text>
           <s-button variant="secondary" icon="wand" loading={running} onClick={onRun}>
             Run optimizer

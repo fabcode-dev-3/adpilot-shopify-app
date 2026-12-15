@@ -259,7 +259,7 @@ function googleCampaignLines(k: GoogleCampaignKnowledge, analysis: QuestionAnaly
     }
   }
 
-  lines.push("", "Recommendations (from AdPilot's rules — advisory):");
+  lines.push("", "Recommendations (from AdsPilot's rules — advisory):");
   if (k.recommendations.status !== "ok") {
     lines.push(absent(k.recommendations));
   } else {
@@ -381,7 +381,7 @@ function metaCampaignLines(k: MetaCampaignKnowledge, analysis: QuestionAnalysis,
     }
   }
 
-  lines.push("", "Recommendations (from AdPilot's rules — advisory):");
+  lines.push("", "Recommendations (from AdsPilot's rules — advisory):");
   if (k.recommendations.status !== "ok") {
     lines.push(absent(k.recommendations));
   } else {
@@ -456,8 +456,8 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
   const included: string[] = [];
   const out: string[] = [
     focus?.live
-      ? `Data as of ${input.now.toISOString().slice(0, 10)}. The FOCUS block below includes a live Google Ads read made for this question (it says so); everything else was saved in AdPilot earlier.`
-      : `Data as of ${input.now.toISOString().slice(0, 10)}. Everything below was saved in AdPilot earlier; nothing was fetched live from Google Ads or Meta.`,
+      ? `Data as of ${input.now.toISOString().slice(0, 10)}. The FOCUS block below includes a live Google Ads read made for this question (it says so); everything else was saved in AdsPilot earlier.`
+      : `Data as of ${input.now.toISOString().slice(0, 10)}. Everything below was saved in AdsPilot earlier; nothing was fetched live from Google Ads or Meta.`,
   ];
   if (focus) {
     out.push("", "The FOCUS block answers this question directly. Its rankings and counts are final — copy them; do not re-sort or recount.", "", focus.text);

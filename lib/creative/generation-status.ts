@@ -118,7 +118,7 @@ export function describeGenerationStatus(input: {
     return {
       state: "idle",
       label: "No options yet",
-      detail: "Ask AdPilot to write some, or write the ad yourself.",
+      detail: "Ask AdsPilot to write some, or write the ad yourself.",
       polling: false,
     };
   }
@@ -150,7 +150,7 @@ export function describeGenerationStatus(input: {
     return {
       state: "running",
       label: "Writing…",
-      detail: "AdPilot is writing options from what it read on your site.",
+      detail: "AdsPilot is writing options from what it read on your site.",
       polling: true,
     };
   }
@@ -205,7 +205,7 @@ export function describeGenerationStatus(input: {
  */
 function blockedDetail(blocked: number): string {
   return (
-    `AdPilot wrote ${blocked} option${blocked === 1 ? "" : "s"} and refused ${blocked === 1 ? "it" : "them all"}: ` +
+    `AdsPilot wrote ${blocked} option${blocked === 1 ? "" : "s"} and refused ${blocked === 1 ? "it" : "them all"}: ` +
     "each made a claim it could not trace back to anything on your site. They are listed " +
     "below with the reason. Add the missing facts, or write the ad yourself — nothing about " +
     "your ad has changed."
@@ -227,7 +227,7 @@ export function describeFailure(kind: string | null): string {
       return "The AI service could not be reached.";
     case "not_authorized":
       return (
-        "AdPilot refused the request — usually because there was nothing about your " +
+        "AdsPilot refused the request — usually because there was nothing about your " +
         "business to write from."
       );
     case "rate_limited":

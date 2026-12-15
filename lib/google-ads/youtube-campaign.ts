@@ -27,10 +27,10 @@ import { LOCAL_BUSINESS_NAME_MAX_CHARS, LOCAL_IMAGE_SPECS, localImageProblem, ty
 //
 // NOT STATED by the API pages read, and therefore assumptions:
 //   · The text limits. Google's Demand Gen asset specs live on a Help Center
-//     page that was not read; AdPilot uses 1–5 headlines of 40, 1–5 long
+//     page that was not read; AdsPilot uses 1–5 headlines of 40, 1–5 long
 //     headlines of 90, 1–5 descriptions of 90 — Google's published Demand Gen
 //     video-ad limits — and refuses rather than truncates.
-//   · Whether the video must be public or unlisted. AdPilot only checks the id
+//   · Whether the video must be public or unlisted. AdsPilot only checks the id
 //     is well formed; Google's own review is the authority on the video.
 //
 // PURE: no I/O, no clock, no env.

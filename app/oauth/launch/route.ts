@@ -22,7 +22,7 @@ const TICKET = /^[A-Za-z0-9_-]{43}$/;
 
 function refuse(): Response {
   return new Response(
-    "This connection link has expired or was already used. Go back to AdPilot in your Shopify admin and select Connect again.",
+    "This connection link has expired or was already used. Go back to AdsPilot in your Shopify admin and select Connect again.",
     { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } },
   );
 }

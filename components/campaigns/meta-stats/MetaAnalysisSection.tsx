@@ -231,7 +231,7 @@ export function MetaAnalysisSection({
         <s-section heading="Checks that could not be judged">
           <s-stack gap="small-200">
             <s-text color="subdued">
-              Not enough data, or a figure AdPilot does not read. A skipped check is not a pass.
+              Not enough data, or a figure AdsPilot does not read. A skipped check is not a pass.
             </s-text>
             <s-unordered-list>
               {analysis.skipped.map((s) => (

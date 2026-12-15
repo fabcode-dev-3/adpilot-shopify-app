@@ -73,10 +73,10 @@ export function welcomeOptions(capabilities: readonly CampaignCapability[]): Wel
 /** The three steps, in plain words. The same for every business. */
 export const HOW_IT_WORKS: readonly { title: string; body: string }[] = [
   { title: "Pick a type", body: "Choose where your ad should appear. If you are unsure, Search is a safe start." },
-  { title: "Fill it in with help", body: "Add keywords and write the ad. AdPilot suggests, you review and edit anything." },
+  { title: "Fill it in with help", body: "Add keywords and write the ad. AdsPilot suggests, you review and edit anything." },
   {
     title: "Check and launch",
-    body: "AdPilot checks it with the platform first. A new campaign starts paused, so nothing is charged until you turn it on.",
+    body: "AdsPilot checks it with the platform first. A new campaign starts paused, so nothing is charged until you turn it on.",
   },
 ];
 

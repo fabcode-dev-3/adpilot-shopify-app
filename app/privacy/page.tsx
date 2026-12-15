@@ -4,9 +4,9 @@ import { PrivacyPolicy } from "@/components/landing/PrivacyPolicy";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | AdPilot",
+  title: "Privacy Policy | AdsPilot",
   description:
-    "How AdPilot handles information about your Shopify store and your Google and Meta accounts: what it collects, " +
+    "How AdsPilot handles information about your Shopify store and your Google and Meta accounts: what it collects, " +
     "why, who it is shared with, how long it is kept, and how to delete it.",
 };
 

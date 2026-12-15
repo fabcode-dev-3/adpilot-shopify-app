@@ -132,7 +132,7 @@ export async function retrieveKnowledge(
   } else if (scope === "google_campaign") {
     google = await googleCampaign(ws, context, sources, options.windowDays);
     meta = notInScope("This question is about a Google Ads campaign, so Meta data was not read.");
-    shopify = notInScope("AdPilot's Google campaigns do not use Shopify products; they are listed for the business as a whole and for Meta campaigns that use them.");
+    shopify = notInScope("AdsPilot's Google campaigns do not use Shopify products; they are listed for the business as a whole and for Meta campaigns that use them.");
   } else {
     const loaded = await metaCampaign(ws, workspace.websiteUrl, context, sources, metaWindow(options.windowDays));
     meta = loaded.section;

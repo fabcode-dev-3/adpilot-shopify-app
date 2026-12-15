@@ -111,7 +111,7 @@ const CAMPAIGN_WORD = /\bcampaigns?\b/i;
 
 /**
  * Whether the question is about the campaigns already on the connected ad
- * account (the ones AdPilot did not necessarily create). At the workspace level
+ * account (the ones AdsPilot did not necessarily create). At the workspace level
  * any question about "campaigns" is; on a campaign page only an explicit ask for
  * the existing / other / all campaigns is — a question about THIS campaign never
  * triggers a read of the whole account.

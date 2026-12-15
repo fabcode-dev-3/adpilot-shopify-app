@@ -130,7 +130,7 @@ export async function handleShopifyWebhook(
 
     case "customers/data_request":
     case "customers/redact": {
-      // AdPilot stores no Shopify customer or order data (no scope is requested for it),
+      // AdsPilot stores no Shopify customer or order data (no scope is requested for it),
       // so there is nothing to export or erase. Record THAT the request came, with no
       // customer identifier.
       const ws = await findWorkspaceByShopAnyState(shop);

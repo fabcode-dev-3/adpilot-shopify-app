@@ -164,7 +164,7 @@ export interface ProposalView {
 const VIEWS: Record<Exclude<ProposalOutcome, "awaiting">, Omit<ProposalView, "expiry">> = {
   running: { tone: "running", label: "Sending to Meta…", canDecide: false },
   done: { tone: "success", label: "Done — confirmed by Meta", canDecide: false },
-  done_unverified: { tone: "warning", label: "Done on Meta — AdPilot's record not updated yet", canDecide: false },
+  done_unverified: { tone: "warning", label: "Done on Meta — AdsPilot's record not updated yet", canDecide: false },
   not_done: { tone: "danger", label: "Not done", canDecide: false },
   interrupted: { tone: "warning", label: "Interrupted — result unknown", canDecide: false },
   outdated: { tone: "muted", label: "Out of date — nothing was sent", canDecide: false },
@@ -261,7 +261,7 @@ export function starterSuggestions(context: AssistantContext | null): Suggestion
     ask("What needs attention?", "Which campaign needs my attention right now?"),
     ask("Business overview", "How is this business doing overall?"),
     ask("Google vs Meta", "Compare my Google Ads and Meta campaigns."),
-    ask("About my store", "What does AdPilot know about my store and products?"),
+    ask("About my store", "What does AdsPilot know about my store and products?"),
   ];
 }
 

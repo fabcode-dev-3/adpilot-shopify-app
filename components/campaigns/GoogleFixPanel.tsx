@@ -205,7 +205,7 @@ export function GoogleFixPanel({
               </>
             ) : (
               <s-text color="subdued">
-                {result.adviceNote ?? "AdPilot cannot change this itself. Use the steps above, or ask the assistant."}
+                {result.adviceNote ?? "AdsPilot cannot change this itself. Use the steps above, or ask the assistant."}
               </s-text>
             )}
           </s-stack>

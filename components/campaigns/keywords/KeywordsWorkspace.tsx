@@ -219,7 +219,7 @@ export function KeywordsWorkspace({
       await refresh();
       router.refresh();
       setNotice(
-        "Upload cancelled. If the file had already reached AdPilot, its keywords may still appear in the table below.",
+        "Upload cancelled. If the file had already reached AdsPilot, its keywords may still appear in the table below.",
       );
       return "cancelled";
     } finally {

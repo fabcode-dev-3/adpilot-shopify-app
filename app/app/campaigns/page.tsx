@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
  *
  * TWO LISTS, AND THE DISTINCTION MATTERS.
  *
- *   · BUILDS are AdPilot's own work in progress. They exist only here and cost
+ *   · BUILDS are AdsPilot's own work in progress. They exist only here and cost
  *     nothing; deleting one changes nothing on the ad platform.
  *   · LAUNCHED CAMPAIGNS exist on Google or Meta. Their status is what our last
  *     confirmed platform call recorded — NOT a live read, which is why the note
@@ -60,7 +60,7 @@ export default async function CampaignsPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Campaigns">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -193,7 +193,7 @@ export default async function CampaignsPage({
       <s-stack gap="large">
         <s-stack gap="small-200">
           <s-text color="subdued">
-            Builds are AdPilot&apos;s work in progress. Launched campaigns exist on the ad platform and were created
+            Builds are AdsPilot&apos;s work in progress. Launched campaigns exist on the ad platform and were created
             paused.
           </s-text>
           <s-stack direction="inline" gap="small-200">
@@ -282,7 +282,7 @@ export default async function CampaignsPage({
         <s-section heading="Launched">
           <s-stack gap="base">
             <s-text color="subdued">
-              Created on the ad platform by AdPilot. Status is as of the last confirmed platform call.
+              Created on the ad platform by AdsPilot. Status is as of the last confirmed platform call.
             </s-text>
             {activeRows.length === 0 ? (
               <s-box padding="base" border="base" borderRadius="base">
@@ -299,7 +299,7 @@ export default async function CampaignsPage({
                       ? "Nothing launched matches this search. Clear it to see everything."
                       : removedRows.length > 0
                       ? "Every campaign launched from this store has since been removed in Google Ads. They are below, and each one can be relaunched as a new campaign."
-                      : "When you launch a campaign, AdPilot creates it paused on the platform after a validation pass — so nothing spends until you resume it in Google Ads or Meta."}
+                      : "When you launch a campaign, AdsPilot creates it paused on the platform after a validation pass — so nothing spends until you resume it in Google Ads or Meta."}
                   </s-text>
                 </s-stack>
               </s-box>
@@ -322,7 +322,7 @@ export default async function CampaignsPage({
         <s-section heading="Already on your ad accounts">
           <s-stack gap="base">
             <s-text color="subdued">
-              Campaigns that exist on Google Ads or Meta, including ones AdPilot did not create. Read live when this
+              Campaigns that exist on Google Ads or Meta, including ones AdsPilot did not create. Read live when this
               page opens; open one to manage it. Nothing is stored.
             </s-text>
             <ExistingCampaignsPanel

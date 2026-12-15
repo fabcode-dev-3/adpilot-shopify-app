@@ -456,7 +456,7 @@ function campaignFindings(
       check: `${nouns.costLabel} against target`,
       reason:
         `This campaign has no ${nouns.singular} target saved, so there is no figure to judge ` +
-        "its cost against. AdPilot will not assume one — set Target Cost per Lead on the " +
+        "its cost against. AdsPilot will not assume one — set Target Cost per Lead on the " +
         "campaign's settings and this check runs.",
     });
   }

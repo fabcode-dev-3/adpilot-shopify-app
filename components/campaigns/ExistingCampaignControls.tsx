@@ -85,7 +85,7 @@ export function ExistingCampaignControls({
         onApplied({ status: body.status === "paused" ? "PAUSED" : platform === "google" ? "ENABLED" : "ACTIVE" });
       }
     } catch {
-      setNotice({ tone: "critical", text: "Could not reach AdPilot. It is not known whether the change was applied — refresh the list." });
+      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — refresh the list." });
     } finally {
       setRunning(false);
       setConfirming(null);

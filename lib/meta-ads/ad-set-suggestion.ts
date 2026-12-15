@@ -276,7 +276,7 @@ export function checkAdSetSuggestion(
 export function describeSuggestionBasis(context: AdSetSuggestionContext): string {
   const parts = [`your site's niche ("${context.niche}")`];
   if (context.targetAudience) parts.push("who the site says it is for");
-  parts.push("the products AdPilot crawled");
+  parts.push("the products AdsPilot crawled");
   return `Derived from ${joinList(parts)}. Nothing was measured from ad delivery — no campaign from this business has run yet.`;
 }
 

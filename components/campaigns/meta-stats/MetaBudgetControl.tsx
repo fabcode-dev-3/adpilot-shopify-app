@@ -19,7 +19,7 @@ import { ProblemBanner } from "@/components/polaris/ProblemBanner";
 /**
  * CHANGE THE DAILY BUDGET — manual only. The server reads the live budget from
  * Meta, refuses on drift or a change beyond ×1.5, writes Meta first and only
- * then updates AdPilot's record. This component shows what the server said.
+ * then updates AdsPilot's record. This component shows what the server said.
  */
 export function MetaBudgetControl({
   campaignId,
@@ -53,7 +53,7 @@ export function MetaBudgetControl({
       );
       startTransition(() => router.refresh());
     } catch {
-      setResult({ tone: "danger", text: "AdPilot could not be reached. Nothing was sent to Meta." });
+      setResult({ tone: "danger", text: "AdsPilot could not be reached. Nothing was sent to Meta." });
     } finally {
       setBusy(false);
     }
@@ -78,7 +78,7 @@ export function MetaBudgetControl({
         </s-button>
       </s-grid>
       <s-text color="subdued">
-        One change can move the budget by at most ×1.5 either way. AdPilot reads the budget on Meta first and will not
+        One change can move the budget by at most ×1.5 either way. AdsPilot reads the budget on Meta first and will not
         overwrite a change made in Ads Manager.
       </s-text>
       {result ? (

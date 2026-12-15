@@ -11,7 +11,7 @@ import type { PageGuideRef } from "./pages";
 // ─────────────────────────────────────────────────────────────────────────────
 // WHAT THE CAMPAIGN BEING BUILT ALREADY HOLDS — the data half of the page guide.
 //
-// Read from AdPilot's OWN database, `{ _id, workspaceId }`, never a platform: a
+// Read from AdsPilot's OWN database, `{ _id, workspaceId }`, never a platform: a
 // build is the merchant's own draft, so none of it is platform-authored data. The
 // build id comes from the page path, so an id that is not this workspace's simply
 // finds nothing and the guide is given without a "so far" section.

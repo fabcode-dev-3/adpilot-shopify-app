@@ -56,8 +56,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   if (!result.ok) {
     if (result.reason === "retry_session") redirect(bounceUrl("/app", sp));
     return (
-      <s-page heading="AdPilot">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+      <s-page heading="AdsPilot">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -122,7 +122,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const nextHref = liveHref(setup.nextAction?.href);
 
   return (
-    <s-page heading={view.name ?? "AdPilot"}>
+    <s-page heading={view.name ?? "AdsPilot"}>
       <AssistantPageButton />
       <s-button slot="primary-action" variant="primary" href="/app/campaigns/new">
         Create campaign
@@ -135,8 +135,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <s-banner tone="warning" heading="Background work is paused">
           <s-paragraph>
             {worker.state === "not_running"
-              ? "AdPilot's background worker is not running right now. Product syncs, campaign launches and image generation will wait and start automatically when it is back. Nothing has been lost."
-              : "AdPilot's background queue is not reachable right now. Product syncs, campaign launches and image generation cannot start until it is. Please try again later."}
+              ? "AdsPilot's background worker is not running right now. Product syncs, campaign launches and image generation will wait and start automatically when it is back. Nothing has been lost."
+              : "AdsPilot's background queue is not reachable right now. Product syncs, campaign launches and image generation cannot start until it is. Please try again later."}
           </s-paragraph>
         </s-banner>
       ) : null}
@@ -237,7 +237,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <StatTile
             label="Launched campaigns"
             value={`${launchedCount}`}
-            detail="Created on the platform by AdPilot. Each one was created paused."
+            detail="Created on the platform by AdsPilot. Each one was created paused."
           />
           <StatTile
             label="Things to do"
@@ -246,7 +246,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
               requiredCount > 0
                 ? `${requiredCount} required.`
                 : recommendations.length === 0
-                  ? "Nothing outstanding that AdPilot can see."
+                  ? "Nothing outstanding that AdsPilot can see."
                   : "Setup gaps, unfinished campaigns and unlockable campaign types."
             }
           />
@@ -325,7 +325,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <s-paragraph>
             <s-text color="subdued">
               {launchedCount === 0
-                ? "Nothing has been launched from this store yet, so there is no performance data to report. AdPilot will not show estimated or sample figures in place of it — a number here would be a claim about your account that no read supports."
+                ? "Nothing has been launched from this store yet, so there is no performance data to report. AdsPilot will not show estimated or sample figures in place of it — a number here would be a claim about your account that no read supports."
                 : `${launchedCount} ${launchedCount === 1 ? "campaign launched" : "campaigns launched"}. Reports shows a day only when a read for that day was confirmed — a missing day means no read, never a zero.`}
             </s-text>
           </s-paragraph>

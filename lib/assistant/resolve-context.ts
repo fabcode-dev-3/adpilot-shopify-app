@@ -75,7 +75,7 @@ export async function resolveAssistantContext(
   if (wantsExternal) {
     if (!hint.externalPlatform || !hint.externalCampaignId) return badRequest("Say which platform and campaign.");
     if (hint.campaignId || hint.platform || hint.adGroupId || hint.adSetId || hint.adId) {
-      return badRequest("An existing campaign cannot be combined with an AdPilot campaign.");
+      return badRequest("An existing campaign cannot be combined with an AdsPilot campaign.");
     }
   }
   if (hint.campaignId && !hint.platform) return badRequest("Say which platform the campaign is on.");

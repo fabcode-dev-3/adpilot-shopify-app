@@ -112,7 +112,7 @@ export async function GET(
           finalUrl: savedByName.get(name)?.finalUrl ?? null,
         }))
       : pipeline.campaignType === "local" || pipeline.campaignType === "youtube"
-        ? // Performance Max: one asset group; YouTube: AdPilot builds its one ad
+        ? // Performance Max: one asset group; YouTube: AdsPilot builds its one ad
           // group with the ad. Both are checked as their own assets below.
           []
         : pipeline.campaignType === "app"

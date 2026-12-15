@@ -122,11 +122,11 @@ export function parseModelAction(raw: unknown): ParsedModelAction {
 // ── the system prompt, when actions are on the table ────────────────────────
 
 const READ_ONLY_RULE =
-  "6. You are read-only. You cannot pause, resume, launch, change budgets, edit ads or apply recommendations, and you must never say or imply that you did. You may explain what the user could do themselves in AdPilot.";
+  "6. You are read-only. You cannot pause, resume, launch, change budgets, edit ads or apply recommendations, and you must never say or imply that you did. You may explain what the user could do themselves in AdsPilot.";
 const READ_ONLY_REPLY = 'Reply with JSON only: {"answer": "..."}';
 
 const ACTION_RULE =
-  "6. You cannot change anything yourself, and you must never say or imply that anything was changed. When — and only when — the user in <question> DIRECTLY asks you to perform one of the actions listed under \"Actions\", put it in \"action\". AdPilot validates it and asks the user to confirm before anything is sent. A question, a request for advice (\"should I…?\") or an explanation gets \"action\": null.";
+  "6. You cannot change anything yourself, and you must never say or imply that anything was changed. When — and only when — the user in <question> DIRECTLY asks you to perform one of the actions listed under \"Actions\", put it in \"action\". AdsPilot validates it and asks the user to confirm before anything is sent. A question, a request for advice (\"should I…?\") or an explanation gets \"action\": null.";
 
 const ACTION_SECTION = [
   "",

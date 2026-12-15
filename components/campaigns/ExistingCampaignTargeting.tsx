@@ -77,7 +77,7 @@ export function ExistingCampaignTargeting({ campaignId }: { campaignId: string }
   async function load(): Promise<void> {
     const reply = await call({ action: "list" });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdPilot. Nothing was changed." });
+      setNotice({ tone: "critical", text: "Could not reach AdsPilot. Nothing was changed." });
       return;
     }
     if (!reply.ok || !reply.adSets) {
@@ -134,7 +134,7 @@ export function ExistingCampaignTargeting({ campaignId }: { campaignId: string }
       ...(a.geoEditable ? { countries: p.countries } : {}),
     });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdPilot. It is not known whether the change was applied — reload the list." });
+      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — reload the list." });
     } else if (!reply.ok) {
       setNotice({ tone: "critical", text: reply.error ?? "The targeting was not changed." });
       setReviewing(false);

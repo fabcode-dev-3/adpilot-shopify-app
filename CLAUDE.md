@@ -1524,3 +1524,11 @@ the user was asked and **chose a scoped exception for the public landing page on
 - **Cause:** the server page seeds negatives with `_id`, but after a reload `KeywordsWorkspace.loadNegatives` cast the API reply, and the API goes through `serializeDoc`, which returns `id`. Every reloaded row had `_id` undefined. Same defect as the earlier keyword rows (`toKeywordRow`); inherited from the SaaS.
 - **Fix:** new `toNegativeRow` in `NegativesPanel.tsx` rebuilds each row from either shape; `loadNegatives` uses it.
 - **Verified:** typecheck, lint and the keyword component tests. **Not verified:** reloading the page in the admin; no test pins `toNegativeRow`.
+
+### Rename: AdPilot → AdsPilot (2026-12-15, user request)
+
+- **Changed:** the display name "AdPilot" became "AdsPilot" in every user-visible string, comment and test fixture under `app/`, `components/`, `lib/`, `scripts/`, `package.json` (description), `.env.example`, `README.md`, `PRIVACY_POLICY_DRAFT.md`, and `shopify.app.toml` (`name = "AdsPilot App"`). 235 files; text only.
+- **Deliberately NOT changed:** `lib/db/db-name.ts` and its test and `lib/dev/tunnel-url.test.ts` (the database-name denylist must keep matching `AdPilot`/`adpilot_saas`); every lowercase machine name: database `adpilot_shopify`, Redis prefix `adpilot_shopify`, Cloudinary prefix `adpilot-shopify`, the npm package name, the folder, `ADPILOT_SAAS_BUILD_SPEC.md`, and the historical changelog above.
+- **The name in Shopify's own sidebar and app list** comes from the Partner Dashboard app name, which `shopify app deploy` updates from `shopify.app.toml`. **Not run** (a deployment needs the user's go-ahead); until then the admin still shows the old name.
+- **Verified:** `typecheck` ✔, `lint` ✔, full test run: only the inherited "A CLEARED CAMPAIGN IS LAUNCHABLE" failure. **Not verified:** nothing was viewed in the admin.
+- **Deployed (2026-12-15, user approved):** `shopify app deploy --allow-updates` released version `adspilot-app-3` ("Rename app to AdsPilot") with the new name. **Not verified:** that the admin sidebar now shows the new name (refresh the admin), and the Vercel site must be redeployed for the new in-app text.

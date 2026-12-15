@@ -7,7 +7,7 @@
 // — `Your Meta campaign "Test-meta" is paused`. Models regularly write those
 // quotes UNESCAPED inside the JSON string. The reply is then not valid JSON, the
 // shared `parseJsonReply` throws, and a correct, checkable answer reached the
-// merchant as "The AI service returned a reply AdPilot could not read" —
+// merchant as "The AI service returned a reply AdsPilot could not read" —
 // reproduced against the live model on the exact failing turns (a Meta ad-set
 // count, "which campaign is live"), 2026-09-25. Nothing in the answer was wrong;
 // only its envelope was.

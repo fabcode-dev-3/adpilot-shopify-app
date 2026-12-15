@@ -61,7 +61,7 @@ const LANGUAGE: Readonly<Record<MetaPolicyCode, FindingLanguage>> = {
   prohibited_claim: {
     title: "Restricted kind of claim",
     why:
-      "AdPilot refuses this class of wording outright — guarantees, superlatives, health " +
+      "AdsPilot refuses this class of wording outright — guarantees, superlatives, health " +
       "and money promises and the like — whatever evidence sits behind it. That is a rule " +
       "about the phrasing, not a judgement that what you said is untrue.",
     fix: "Rewrite the phrase so it describes what you offer without promising an outcome.",
@@ -69,7 +69,7 @@ const LANGUAGE: Readonly<Record<MetaPolicyCode, FindingLanguage>> = {
   unsupported_specific: {
     title: "Specific claim nothing backs up",
     why:
-      "AdPilot could not trace this figure or fact to anything it read on your site or to " +
+      "AdsPilot could not trace this figure or fact to anything it read on your site or to " +
       "anything you supplied, so there is nothing on record standing behind it.",
     fix:
       "Either drop the specific figure, or put the fact it comes from on your site and " +
@@ -79,7 +79,7 @@ const LANGUAGE: Readonly<Record<MetaPolicyCode, FindingLanguage>> = {
     title: "Promise with no published policy",
     why:
       "A promise about shipping, returns, refunds or a guarantee needs a policy published " +
-      "somewhere. AdPilot has not read one for this business, so the ad would be promising " +
+      "somewhere. AdsPilot has not read one for this business, so the ad would be promising " +
       "something nothing confirms.",
     fix: "Remove the promise, or publish the policy on your site and read the site again.",
   },
@@ -93,7 +93,7 @@ const LANGUAGE: Readonly<Record<MetaPolicyCode, FindingLanguage>> = {
   claimed_affiliation: {
     title: "Claimed partnership or endorsement",
     why:
-      "This states a relationship with another company or certifier. AdPilot has no way to " +
+      "This states a relationship with another company or certifier. AdsPilot has no way to " +
       "verify somebody else's endorsement, so it will not let an ad assert one.",
     fix: "Remove the claimed partnership, certification or endorsement.",
   },
@@ -146,7 +146,7 @@ const LANGUAGE: Readonly<Record<MetaPolicyCode, FindingLanguage>> = {
   media_check: {
     title: "Image does not suit the placements",
     why:
-      "AdPilot checked the image against the placements chosen on the ad set. An image " +
+      "AdsPilot checked the image against the placements chosen on the ad set. An image " +
       "that does not fit is cropped or letterboxed. This is a warning and never blocks " +
       "the launch.",
     fix: "On Ad images, use an image at the shape the ad set's placements suit.",
@@ -169,7 +169,7 @@ export function findingLanguage(code: string, field?: string): FindingLanguage {
   if (known) return known;
   return {
     title: "Flagged by the review",
-    why: `The review recorded this as "${code}", which this version of AdPilot does not recognise.`,
+    why: `The review recorded this as "${code}", which this version of AdsPilot does not recognise.`,
     fix: null,
   };
 }
@@ -407,7 +407,7 @@ function headlineFor(
       "a look before you move on."
     );
   }
-  return "AdPilot's checks found nothing to fix. Meta reviews the ad itself after you submit it.";
+  return "AdsPilot's checks found nothing to fix. Meta reviews the ad itself after you submit it.";
 }
 
 function count(n: number, one: string, many: string): string {

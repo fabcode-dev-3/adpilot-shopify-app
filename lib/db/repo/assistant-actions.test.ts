@@ -92,7 +92,7 @@ function harness(reply: (request: AssistantModelRequest) => unknown) {
     },
     changeBudget: async (ws, id, amount, user) => {
       executed.push({ port: "changeBudget", args: [ws, id, amount, user] });
-      return { ok: false, code: "budget_drift", message: "The budget on Meta differs from AdPilot's record. Nothing was changed.", httpStatus: 409 };
+      return { ok: false, code: "budget_drift", message: "The budget on Meta differs from AdsPilot's record. Nothing was changed.", httpStatus: 409 };
     },
     applyRecommendation: async (ws, id, recId, user) => {
       executed.push({ port: "applyRecommendation", args: [ws, id, recId, user] });

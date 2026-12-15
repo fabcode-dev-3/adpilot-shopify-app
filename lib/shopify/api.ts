@@ -172,7 +172,7 @@ export interface ShopInfo {
   primaryDomainUrl: string | null;
 }
 
-const SHOP_QUERY = `query AdPilotShop { shop { name currencyCode primaryDomain { url } } }`;
+const SHOP_QUERY = `query AdsPilotShop { shop { name currencyCode primaryDomain { url } } }`;
 
 export function parseShopInfo(payload: unknown): ShopInfo {
   const shop = (payload as { data?: { shop?: unknown } })?.data?.shop as
@@ -229,7 +229,7 @@ const PRODUCT_FIELDS = `
       }`;
 
 const PRODUCTS_QUERY = `
-query AdPilotProducts($first: Int!, $after: String) {
+query AdsPilotProducts($first: Int!, $after: String) {
   products(first: $first, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes {${PRODUCT_FIELDS}
@@ -245,7 +245,7 @@ query AdPilotProducts($first: Int!, $after: String) {
  * shape it uses is not the shape `normalizeProduct` validates).
  */
 const PRODUCT_QUERY = `
-query AdPilotProduct($id: ID!) {
+query AdsPilotProduct($id: ID!) {
   product(id: $id) {${PRODUCT_FIELDS}
   }
 }`.trim();

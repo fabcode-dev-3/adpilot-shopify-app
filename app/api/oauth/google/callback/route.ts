@@ -47,7 +47,7 @@ export async function GET(request: Request) {
     clientId = loadShopifyAppConfig().apiKey;
   } catch {
     console.error("[oauth] google callback: app not configured");
-    return plain(503, "AdPilot is not fully configured. Nothing was changed. Open AdPilot from your Shopify admin.");
+    return plain(503, "AdsPilot is not fully configured. Nothing was changed. Open AdsPilot from your Shopify admin.");
   }
 
   // ── 1–5. state, launch cookie, installed shop, single-use nonce ─────────────

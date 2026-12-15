@@ -113,7 +113,7 @@ test("UNDER-18 IS REFUSED, and the reason blames this app rather than Meta", () 
     verdict.problems.map((problem) => problem.kind),
     ["bad_age_range"],
   );
-  assert.match(verdict.problems[0].message, /AdPilot has not implemented/);
+  assert.match(verdict.problems[0].message, /AdsPilot has not implemented/);
   assert.equal(META_AGE_FLOOR, 18);
 });
 

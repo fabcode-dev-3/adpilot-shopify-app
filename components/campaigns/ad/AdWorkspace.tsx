@@ -428,7 +428,7 @@ export function AdWorkspace({
         state: "not_started",
         label: "This is taking too long",
         detail:
-          "AdPilot stopped waiting. The run may still finish — press Refresh to look " +
+          "AdsPilot stopped waiting. The run may still finish — press Refresh to look " +
           "again. Nothing about your ad has changed.",
         polling: false,
       });
@@ -610,7 +610,7 @@ export function AdWorkspace({
               <>
                 <s-text-field
                   label="Ad name (optional)"
-                  details="Only you see this. Meta gets a name AdPilot generates so a retried launch can find the ad again."
+                  details="Only you see this. Meta gets a name AdsPilot generates so a retried launch can find the ad again."
                   value={name}
                   maxLength={120}
                   disabled={launched}
@@ -761,7 +761,7 @@ export function AdWorkspace({
                     rather than refusing copy Meta would have accepted (D49). */}
                 <s-text color="subdued">
                   Going past a counter is allowed. Meta clips what it shows in the feed and
-                  the ad still runs — AdPilot never shortens what you wrote.
+                  the ad still runs — AdsPilot never shortens what you wrote.
                 </s-text>
               </>
             }
@@ -943,7 +943,7 @@ function VariantList({
                     <s-text tone="caution">
                       {(variant.sendabilityProblems ?? []).length > 0
                         ? `Not offered: ${(variant.sendabilityProblems ?? []).join(" ")}`
-                        : `Not offered: this option made a claim AdPilot could not trace back to anything on your site${variant.issueKind ? ` (${variant.issueKind.replace(/_/g, " ")})` : ""}.`}
+                        : `Not offered: this option made a claim AdsPilot could not trace back to anything on your site${variant.issueKind ? ` (${variant.issueKind.replace(/_/g, " ")})` : ""}.`}
                     </s-text>
                   ) : (
                     <s-stack direction="inline">

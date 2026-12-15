@@ -141,7 +141,7 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
     <s-section heading="Products">
       <s-stack gap="base">
         <s-paragraph>
-          AdPilot reads your store&apos;s products so ads can feature them. It reads products only —
+          AdsPilot reads your store&apos;s products so ads can feature them. It reads products only —
           never orders, customers or anything else. Changes you make in Shopify are picked up
           automatically.
         </s-paragraph>
@@ -161,7 +161,7 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
         {!view.connected ? (
           <s-banner tone="warning" heading="Products are not available">
             <s-paragraph>
-              AdPilot has no access to this store&apos;s products. Reopen the app from your Shopify
+              AdsPilot has no access to this store&apos;s products. Reopen the app from your Shopify
               admin to restore it.
             </s-paragraph>
           </s-banner>

@@ -80,7 +80,7 @@ export function ErrorPanel({
 }
 
 export const CRASH_SUMMARY =
-  "AdPilot ran into an unexpected problem while building this page. Opening a page does not " +
+  "AdsPilot ran into an unexpected problem while building this page. Opening a page does not " +
   "launch or change anything on your Google or Meta ad accounts, so nothing was changed by this.";
 
 export const CRASH_STEPS = [

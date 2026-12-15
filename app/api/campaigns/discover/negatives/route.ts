@@ -17,7 +17,7 @@ import { KEYWORD_MATCH_TYPE_VALUES } from "@/lib/domain/vocabulary";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NEGATIVES — read, add and remove CAMPAIGN-LEVEL negative keywords on a Google
-// campaign that already exists on the connected account, including ones AdPilot
+// campaign that already exists on the connected account, including ones AdsPilot
 // did not create.
 //
 // A POST for every action (a metered platform read is never a page load).

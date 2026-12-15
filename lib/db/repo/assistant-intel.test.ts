@@ -159,7 +159,7 @@ test("A named WINDOW reaches the live read ('last 7 days' → 7)", async () => {
 });
 
 test("PLATFORM SEPARATION: a Meta question makes NO Google read and carries no Google facts", async () => {
-  const h = harness(() => ({ answer: "AdPilot has not saved any Meta figures for this campaign yet." }));
+  const h = harness(() => ({ answer: "AdsPilot has not saved any Meta figures for this campaign yet." }));
   const started = await startConversation(A, USER, { content: "Which ad has the most impressions?", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
   assert.deepEqual(h.reads, []);

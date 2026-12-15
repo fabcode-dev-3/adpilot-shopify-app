@@ -198,7 +198,7 @@ const REJECT_MESSAGES: Record<Exclude<RejectCode, "invalid_amount" | "no_change"
     "Meta campaign's daily budget, or apply its pending budget recommendation — each only after you confirm. " +
     NOTHING,
   platform_unsupported:
-    "The assistant can't change Google Ads campaigns — AdPilot has no manual Google Ads action yet. " +
+    "The assistant can't change Google Ads campaigns — AdsPilot has no manual Google Ads action yet. " +
     `${NOTHING} You can make this change in Google Ads directly.`,
   missing_target:
     "Open the Meta campaign you want to change, then ask again from its page. The assistant only acts on the " +
@@ -210,7 +210,7 @@ const REJECT_MESSAGES: Record<Exclude<RejectCode, "invalid_amount" | "no_change"
     "I couldn't tell exactly which change you want, so I haven't proposed one. Ask for one change at a time — for " +
     `example “pause this campaign” or “set the daily budget to 600”. ${NOTHING}`,
   malformed:
-    "I couldn't turn that into a change AdPilot can check, so I haven't proposed one. Ask for one change at a time — " +
+    "I couldn't turn that into a change AdsPilot can check, so I haven't proposed one. Ask for one change at a time — " +
     `for example “pause this campaign” or “set the daily budget to 600”. ${NOTHING}`,
   target_gone: `That campaign could not be found in this business any more. ${NOTHING}`,
   removed: `This campaign is deleted or archived on Meta (as last confirmed), so it can't be changed. ${NOTHING}`,
@@ -307,7 +307,7 @@ export async function validateAction(
         fingerprint: fingerprint(base),
         summary:
           `Pause the Meta campaign ${name}.\n` +
-          `Meta will be asked to stop delivering it. AdPilot's last confirmed status: ${statusWords(campaign.localStatus)}.\n\n${FOOTER}`,
+          `Meta will be asked to stop delivering it. AdsPilot's last confirmed status: ${statusWords(campaign.localStatus)}.\n\n${FOOTER}`,
       };
 
     case "meta_resume_campaign": {
@@ -321,7 +321,7 @@ export async function validateAction(
         summary:
           `Resume the Meta campaign ${name}.\n` +
           `Its ad, ad set and campaign will be set active on Meta, and it can spend its daily budget of ${budget} again. ` +
-          `AdPilot's last confirmed status: ${statusWords(campaign.localStatus)}.\n\n${FOOTER}`,
+          `AdsPilot's last confirmed status: ${statusWords(campaign.localStatus)}.\n\n${FOOTER}`,
       };
     }
 
@@ -342,7 +342,7 @@ export async function validateAction(
         return {
           ok: false,
           code: "no_change",
-          message: `AdPilot's record already shows a daily budget of ${from} for ${name}, so there is nothing to change.`,
+          message: `AdsPilot's record already shows a daily budget of ${from} for ${name}, so there is nothing to change.`,
         };
       }
       const to = ports.describeMinorUnits(parsed.minorUnits, campaign.currencyCode);
@@ -354,7 +354,7 @@ export async function validateAction(
         fingerprint: fingerprint({ ...base, adSetBudget: adSet.budgetDailyMinorUnits, to: parsed.minorUnits }),
         summary:
           `Change the daily budget of the Meta campaign ${name} from ${from} to ${to}.\n` +
-          "AdPilot reads the live budget from Meta first, and refuses if it was changed elsewhere or if this is more " +
+          "AdsPilot reads the live budget from Meta first, and refuses if it was changed elsewhere or if this is more " +
           `than ×1.5 either way in one step.\n\n${FOOTER}`,
       };
     }
@@ -647,10 +647,10 @@ async function conflict(
 }
 
 const VERIFY_NOTE =
-  "\n\nMeta confirmed the change, but AdPilot's saved record doesn't show it yet. Check the campaign's stats page.";
+  "\n\nMeta confirmed the change, but AdsPilot's saved record doesn't show it yet. Check the campaign's stats page.";
 
 const INTERNAL_FAILURE =
-  "Something went wrong while carrying this out, so AdPilot can't say whether Meta received it. Check the " +
+  "Something went wrong while carrying this out, so AdsPilot can't say whether Meta received it. Check the " +
   "campaign's stats page for its current state before trying again.";
 
 async function execute(

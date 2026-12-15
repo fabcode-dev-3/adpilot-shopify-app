@@ -156,10 +156,10 @@ export function buildRecommendations(input: RecommendationInput): Recommendation
 
   // ── 5. launched campaigns still paused.
   //
-  // REPORTED, NOT NAGGED. Paused is the designed outcome of a launch — AdPilot
+  // REPORTED, NOT NAGGED. Paused is the designed outcome of a launch — AdsPilot
   // creates every campaign paused on purpose — so this exists to tell a
   // merchant the ball is in their court, and it deliberately offers no button
-  // that would resume spend from inside AdPilot.
+  // that would resume spend from inside AdsPilot.
   const pausedGoogle = input.campaigns.filter((campaign) => campaign.localStatus === "paused");
   const pausedMeta = input.metaCampaigns.filter((campaign) => campaign.localStatus === "paused");
   const pausedCount = pausedGoogle.length + pausedMeta.length;
@@ -173,7 +173,7 @@ export function buildRecommendations(input: RecommendationInput): Recommendation
           ? "One launched campaign is still paused"
           : `${pausedCount} launched campaigns are still paused`,
       detail:
-        "AdPilot creates every campaign paused so nothing spends unexpectedly. As last " +
+        "AdsPilot creates every campaign paused so nothing spends unexpectedly. As last " +
         "confirmed, these have not been resumed — do that in Google Ads or Meta when you are " +
         "ready for them to spend.",
       action: { label: "See campaigns", href: `/app/campaigns` },

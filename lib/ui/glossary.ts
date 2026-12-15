@@ -70,7 +70,7 @@ export const GLOSSARY = {
   },
   target_cpl: {
     term: "Target cost per lead",
-    meaning: "What you can afford to pay to get one enquiry. AdPilot uses it to suggest a sensible budget. It is your number; nothing works it out for you.",
+    meaning: "What you can afford to pay to get one enquiry. AdsPilot uses it to suggest a sensible budget. It is your number; nothing works it out for you.",
     example: "If a lead is worth 2,000 to you and you want to spend at most a quarter of it, enter 500.",
   },
   value_per_lead: {
@@ -185,7 +185,7 @@ export const GLOSSARY = {
   },
   product_category: {
     term: "Product category",
-    meaning: "A short description of what you sell. It helps AdPilot pick the right keywords and write fitting ads.",
+    meaning: "A short description of what you sell. It helps AdsPilot pick the right keywords and write fitting ads.",
     example: "“handmade ceramic mugs”.",
   },
 } as const satisfies Record<string, GlossaryEntry>;

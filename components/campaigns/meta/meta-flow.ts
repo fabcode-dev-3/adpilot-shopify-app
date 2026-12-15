@@ -94,7 +94,7 @@ export function metaFlowSteps(input: {
       done: input.adSetSaved && input.adSetReady,
       hint: input.adSetSaved
         ? "Who sees the ad, where it can appear, and when it runs."
-        : "Not set up yet — AdPilot would use its defaults.",
+        : "Not set up yet — AdsPilot would use its defaults.",
     },
     {
       id: "ad",
@@ -125,8 +125,8 @@ export function metaFlowSteps(input: {
       href: `${base}/review`,
       done: input.reviewCurrent && input.reviewClean,
       hint: input.reviewCurrent
-        ? "AdPilot has checked this wording."
-        : "AdPilot checks the wording before you submit it.",
+        ? "AdsPilot has checked this wording."
+        : "AdsPilot checks the wording before you submit it.",
     },
     {
       id: "preview",

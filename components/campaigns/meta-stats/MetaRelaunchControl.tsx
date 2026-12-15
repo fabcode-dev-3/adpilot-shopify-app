@@ -60,7 +60,7 @@ export function MetaRelaunchControl({ campaignId }: { campaignId: string }) {
       router.push(body.nextHref);
       router.refresh();
     } catch {
-      setError("AdPilot could not be reached, so nothing was changed.");
+      setError("AdsPilot could not be reached, so nothing was changed.");
       setBusy(false);
       setOpen(false);
     }
@@ -94,7 +94,7 @@ export function MetaRelaunchControl({ campaignId }: { campaignId: string }) {
         busy={busy}
       >
         <s-stack gap="small-200">
-          <s-paragraph>AdPilot will first ask Meta to confirm the campaign is really deleted.</s-paragraph>
+          <s-paragraph>AdsPilot will first ask Meta to confirm the campaign is really deleted.</s-paragraph>
           <s-paragraph>
             A relaunch creates a <s-text type="strong">new</s-text> campaign, ad set and ad from this build&apos;s
             current settings. All of it is created <s-text type="strong">paused</s-text>, so nothing spends until you
@@ -106,7 +106,7 @@ export function MetaRelaunchControl({ campaignId }: { campaignId: string }) {
           </s-paragraph>
           <s-paragraph>
             The deleted campaign&apos;s saved figures and recommendations are cleared here, so the new campaign starts
-            clean. The history of what AdPilot changed on your account is kept. If Meta says the campaign is archived
+            clean. The history of what AdsPilot changed on your account is kept. If Meta says the campaign is archived
             or still exists, nothing is changed.
           </s-paragraph>
         </s-stack>

@@ -30,11 +30,11 @@ import { appendAuditLog } from "../db/repo/audit";
 //
 // WHAT RESUME MEANS HERE. We did not build this campaign, so we set the CAMPAIGN
 // active and nothing else: its ad sets and ads keep whatever status the merchant
-// gave them, and the message says so. (AdPilot's own launches activate all three;
+// gave them, and the message says so. (AdsPilot's own launches activate all three;
 // that is deliberately not done to someone else's structure.)
 //
 // BUDGET IS CAMPAIGN-LEVEL ONLY. A budget set on the ad sets (the usual case) is
-// refused with that reason rather than guessed at. There is no "AdPilot's
+// refused with that reason rather than guessed at. There is no "AdsPilot's
 // record" to compare with, so the LIVE budget is the baseline and the ×1.5 step
 // cap applies to it.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,7 +111,7 @@ export async function controlExternalMetaCampaign(
   try {
     const live = await ports.readStatus(workspaceId, metaCampaignId);
     if (!live.ok) {
-      return refuse(live.classified.code, `${live.message} AdPilot could not read this campaign's live status, so nothing was sent to Meta.`, 502);
+      return refuse(live.classified.code, `${live.message} AdsPilot could not read this campaign's live status, so nothing was sent to Meta.`, 502);
     }
     const liveAccount = normalizeId(live.value.accountId);
     const connected = normalizeId(connection.adAccountId);
@@ -120,7 +120,7 @@ export async function controlExternalMetaCampaign(
     }
 
     const current = localStatusFromMeta(live.value.status);
-    if (current === "unknown") return refuse("status_unknown", "Meta reported a status AdPilot does not recognise, so nothing was changed.");
+    if (current === "unknown") return refuse("status_unknown", "Meta reported a status AdsPilot does not recognise, so nothing was changed.");
     if (current === "removed") return refuse("removed", "Meta reports this campaign as deleted or archived. It cannot be paused or resumed.");
 
     const wanted = action === "pause" ? "paused" : "enabled";
@@ -202,7 +202,7 @@ export async function changeExternalMetaBudget(
     if (!parsed.ok) return refuse("invalid_amount", parsed.reason, 400);
 
     const live = await ports.readBudget(workspaceId, metaCampaignId);
-    if (!live.ok) return refuse(live.classified.code, `${live.message} AdPilot could not read the live budget, so nothing was changed.`, 502);
+    if (!live.ok) return refuse(live.classified.code, `${live.message} AdsPilot could not read the live budget, so nothing was changed.`, 502);
     const liveAccount = normalizeId(live.value.accountId);
     const connected = normalizeId(connection.adAccountId);
     if (liveAccount === null || connected === null || liveAccount !== connected) {
@@ -213,8 +213,8 @@ export async function changeExternalMetaBudget(
       return refuse(
         "not_campaign_budget",
         live.value.lifetimeBudgetMinorUnits !== null
-          ? "This campaign uses a lifetime budget, which AdPilot does not change. Nothing was changed."
-          : "This campaign's budget is set on its ad sets, not on the campaign. AdPilot only changes a campaign-level daily budget for campaigns it did not create. Nothing was changed.",
+          ? "This campaign uses a lifetime budget, which AdsPilot does not change. Nothing was changed."
+          : "This campaign's budget is set on its ad sets, not on the campaign. AdsPilot only changes a campaign-level daily budget for campaigns it did not create. Nothing was changed.",
       );
     }
 

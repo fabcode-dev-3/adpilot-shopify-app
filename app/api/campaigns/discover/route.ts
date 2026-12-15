@@ -23,7 +23,7 @@ import { metricsByMetaCampaign, parseExistingWindow } from "@/lib/campaigns/exis
 // read, and §3.6.5 says a page load never spends. The merchant asks for it.
 //
 // READ-ONLY AND TRANSIENT. Nothing is written — not the rows, not a cache — and
-// nothing on the ad account is changed. A campaign is flagged `managedByAdPilot`
+// nothing on the ad account is changed. A campaign is flagged `managedByAdsPilot`
 // when its platform id matches one this workspace launched, so the list can say
 // which are ours without a second copy of anything.
 //
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       metricsError: metrics && !metrics.ok ? metrics.message : null,
       campaigns: live.campaigns.map((c) => ({
         ...c,
-        managedByAdPilot: ourIds.has(c.id),
+        managedByAdsPilot: ourIds.has(c.id),
         // null = no row in the window, which is NOT a measured zero.
         metrics: metrics?.ok ? (metrics.byCampaign[c.id] ?? null) : null,
       })),
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     metricsError: insights && !insights.ok ? insights.message : null,
     campaigns: live.value.campaigns.map((c) => ({
       ...c,
-      managedByAdPilot: ourIds.has(c.id),
+      managedByAdsPilot: ourIds.has(c.id),
       metrics: metaMetrics ? (metaMetrics[c.id] ?? null) : null,
     })),
     note: "Read live from Meta just now. Nothing was stored or changed.",

@@ -243,7 +243,7 @@ test("EVERY FINDING OFFERS ITS FIX, and following it closes the dialog", () => {
 test("THE LAUNCH BUTTON reads the one readiness answer, and validation needs a clean slate", () => {
   assert.match(MODAL, /Launch campaign/);
   assert.match(MODAL, /disabled=\{!readiness\.canLaunch \|\| launching\}/);
-  // No point asking Meta to validate what AdPilot already knows it would refuse —
+  // No point asking Meta to validate what AdsPilot already knows it would refuse —
   // except a blocker Meta itself raised, which is re-checked by validating again.
   assert.match(MODAL, /review\.blockers\.some\(\(finding\) => finding\.area !== "meta" && !finding\.fromMeta\)/);
   // The modal holds no rule of its own.

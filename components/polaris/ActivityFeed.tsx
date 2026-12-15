@@ -11,9 +11,9 @@ import { formatRelative } from "@/components/ui/format";
 // CHANGED: the SaaS `workspace.*` sentences (create/rename/delete a business) are gone
 // with those actions (S3, S5); the Shopify installation and sync actions are added.
 const ACTION_LABELS: Record<string, string> = {
-  "app.installed": "AdPilot installed",
-  "app.reinstalled": "AdPilot reinstalled",
-  "app.uninstalled": "AdPilot uninstalled",
+  "app.installed": "AdsPilot installed",
+  "app.reinstalled": "AdsPilot reinstalled",
+  "app.uninstalled": "AdsPilot uninstalled",
   "app.scopes_updated": "Shopify permissions updated",
   "shopify.reauth_required": "Shopify access needs renewing",
   "connection.sync_requested": "Product sync requested",

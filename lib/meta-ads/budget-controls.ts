@@ -30,7 +30,7 @@ import type { MetaCampaignAttrs } from "../db/models/MetaCampaign";
 //   2. the per-campaign action lock (shared with pause/resume)
 //   3. the ad account's LIVE currency must be the one the campaign was built in
 //   4. the ad set's LIVE budget, account and campaign — read now, never assumed
-//   5. DRIFT: the live budget must match AdPilot's record (someone may have
+//   5. DRIFT: the live budget must match AdsPilot's record (someone may have
 //      changed it in Ads Manager); refuse rather than overwrite unseen
 //   6. CAP: at most ×1.5 or ÷1.5 of the live budget in one change
 //   7. Meta write → ONLY on success: local budget + confirmed time + change log
@@ -108,7 +108,7 @@ export function parseBudgetAmount(
   try {
     exponent = minorUnitExponent(currencyCode);
   } catch {
-    return { ok: false, reason: `AdPilot cannot convert a budget in ${currencyCode}, so nothing was changed.` };
+    return { ok: false, reason: `AdsPilot cannot convert a budget in ${currencyCode}, so nothing was changed.` };
   }
   if ((micros * 10 ** exponent) % MICROS_PER_UNIT !== 0) {
     return {
@@ -169,7 +169,7 @@ export async function changeMetaCampaignBudget(
     // ── the ad set's LIVE budget ─────────────────────────────────────
     const live = await ports.readBudget(workspaceId, adSet.metaAdSetId);
     if (!live.ok) {
-      return refuse(live.classified.code, `${live.message} AdPilot could not read the live budget, so nothing was changed.`, 502);
+      return refuse(live.classified.code, `${live.message} AdsPilot could not read the live budget, so nothing was changed.`, 502);
     }
     if (normalizeId(live.value.accountId) !== normalizeId(connection.adAccountId)) {
       return refuse("account_mismatch", "This ad set does not belong to the ad account this workspace is connected to now. Nothing was changed.");
@@ -187,7 +187,7 @@ export async function changeMetaCampaignBudget(
     if (Math.abs(liveMinor - saved) / Math.max(saved, 1) > META_BUDGET_DRIFT_TOLERANCE) {
       return refuse(
         "budget_drift",
-        `The budget on Meta is ${describeMinorUnits(liveMinor, campaign.currencyCode)}, but AdPilot's record says ` +
+        `The budget on Meta is ${describeMinorUnits(liveMinor, campaign.currencyCode)}, but AdsPilot's record says ` +
           `${describeMinorUnits(saved, campaign.currencyCode)} — it was probably changed in Meta Ads Manager. ` +
           "Nothing was changed. Check the budget in Ads Manager before changing it here.",
       );

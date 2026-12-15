@@ -437,7 +437,7 @@ export async function assembleMetaLaunchPlan(
             {
               kind: "image_invalid" as const,
               message:
-                "The ad shows the product's own photo, which AdPilot has not stored, so it " +
+                "The ad shows the product's own photo, which AdsPilot has not stored, so it " +
                 "cannot be sent to Meta. On the Ad images step, approve an image for it.",
             },
           ],

@@ -41,7 +41,7 @@ export const contextHintSchema = z
     adGroupId: ID.optional(),
     adSetId: ID.optional(),
     adId: ID.optional(),
-    // An EXISTING campaign — one on the ad account that AdPilot did not create.
+    // An EXISTING campaign — one on the ad account that AdsPilot did not create.
     // Its id is the PLATFORM's (digits), not ours, so it is a separate pair of
     // fields; both are required together and neither may be combined with ours.
     externalPlatform: z.enum(ASSISTANT_PLATFORMS).optional(),
@@ -99,7 +99,7 @@ export interface AssistantContext {
   page: { path: string; kind: PageKind } | null;
   /**
    * True when `campaign` is a campaign that already exists on the ad account and
-   * was NOT created in AdPilot. Its `id` is then the platform's id and its name was
+   * was NOT created in AdsPilot. Its `id` is then the platform's id and its name was
    * read live — neither is ours, and neither is ever stored (see `storableContext`).
    */
   external?: boolean;

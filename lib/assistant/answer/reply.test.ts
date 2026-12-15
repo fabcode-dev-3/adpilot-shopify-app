@@ -19,7 +19,7 @@ const source = (rel: string) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
 
 const CAPTURED_AD_SET_COUNT =
-  '```json\n{\n  "answer": "AdPilot does not have ad set data for your Meta campaigns in this report. The facts show only that your Meta campaign "Test-meta" exists and is paused, but do not include a breakdown of ad sets within it.\\n\\nSource: Meta campaigns data as of 2026-09-25 (last confirmed 2026-09-24)."\n}\n```';
+  '```json\n{\n  "answer": "AdsPilot does not have ad set data for your Meta campaigns in this report. The facts show only that your Meta campaign "Test-meta" exists and is paused, but do not include a breakdown of ad sets within it.\\n\\nSource: Meta campaigns data as of 2026-09-25 (last confirmed 2026-09-24)."\n}\n```';
 const CAPTURED_WHICH_IS_LIVE =
   '```json\n{\n  "answer": "Neither your Google Ads nor Meta campaigns are live right now; both are paused as of their last confirmed status.\\n\\n**Google Ads:**\\n- "Testing-SAAS" — paused (confirmed 2026-09-25)\\n\\n**Meta:**\\n- "Test-meta" — paused (confirmed 2026-09-24)\\n\\nSource: Google Ads and Meta campaigns data as of 2026-09-25."\n}\n```';
 const CAPTURED_COMPARISON_VALID =
@@ -34,7 +34,7 @@ test("THE BUG: the shared strict parser rejects the captured replies — the rea
 
 test("a captured reply with unescaped quotes is read exactly as the model wrote it", () => {
   const answer = answerOf(CAPTURED_AD_SET_COUNT);
-  assert.match(answer, /^AdPilot does not have ad set data/);
+  assert.match(answer, /^AdsPilot does not have ad set data/);
   assert.ok(answer.includes('your Meta campaign "Test-meta" exists'), "the quotes are kept");
   assert.ok(answer.includes("\n\nSource: Meta campaigns data as of 2026-09-25"), "escaped newlines are decoded");
   assert.ok(!answer.includes("```") && !answer.includes('"answer"'), "no envelope leaks into the answer");

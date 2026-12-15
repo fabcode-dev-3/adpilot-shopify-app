@@ -188,7 +188,7 @@ export function describeStored(stored: StoredSyncOutcome): SyncStatusView {
         state: "never_synced",
         label: "Not synced yet",
         detail:
-          "AdPilot has not read this store's products. Sync to pull them in — nothing " +
+          "AdsPilot has not read this store's products. Sync to pull them in — nothing " +
           "about your campaigns or ads changes.",
         polling: false,
         busy: false,
@@ -205,7 +205,7 @@ function countSentence(count: number | null): string {
     return "The last sync finished. The product count was not recorded.";
   }
   if (count === 0) {
-    return "No products came back — this store has none AdPilot can use in an ad yet.";
+    return "No products came back — this store has none AdsPilot can use in an ad yet.";
   }
   return `${count} product${count === 1 ? "" : "s"} available.`;
 }

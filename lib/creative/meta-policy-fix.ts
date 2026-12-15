@@ -178,7 +178,7 @@ function fixFor(
     case "reviewer_note": {
       const replacement = verified(finding.replacement);
       return replacement
-        ? { suggestion: "Use the wording below. AdPilot checked it adds nothing your site does not state and clears every automatic check.", replacement }
+        ? { suggestion: "Use the wording below. AdsPilot checked it adds nothing your site does not state and clears every automatic check.", replacement }
         : { suggestion: rewriteInstruction(label, context), replacement: null };
     }
     default:
@@ -308,12 +308,12 @@ function removalInstruction(
   switch (code) {
     case "unsupported_specific":
       return (
-        `Remove ${quoted}${facts ? `, or replace it with something your site states — AdPilot read: ${facts}` : ""}. ` +
-        "If the figure is true, put it on your site and read the site again so AdPilot can see it."
+        `Remove ${quoted}${facts ? `, or replace it with something your site states — AdsPilot read: ${facts}` : ""}. ` +
+        "If the figure is true, put it on your site and read the site again so AdsPilot can see it."
       );
     case "unsupported_policy_claim":
       return (
-        `Remove ${quoted}. AdPilot has not read a shipping, returns or guarantee policy for this ` +
+        `Remove ${quoted}. AdsPilot has not read a shipping, returns or guarantee policy for this ` +
         "business — publish it on your site and read the site again before the ad promises it."
       );
     case "prohibited_claim":
@@ -321,7 +321,7 @@ function removalInstruction(
     case "before_after":
       return `Remove ${quoted} and describe the result directly, without a before-and-after comparison.`;
     case "claimed_affiliation":
-      return `Remove ${quoted}. AdPilot has no record of that partnership or endorsement, so the ad cannot state it.`;
+      return `Remove ${quoted}. AdsPilot has no record of that partnership or endorsement, so the ad cannot state it.`;
     default:
       return `Remove ${quoted}.`;
   }
@@ -338,8 +338,8 @@ function rewriteInstruction(label: string, context: FixContext): string {
   const where = host ? ` and what someone finds at ${host}` : "";
   const facts = quoteFacts(context.facts.product);
   return facts
-    ? `Rewrite the ${label} so it describes only what ${who} offers${where}. AdPilot read: ${facts}. Then run the review again.`
-    : `Rewrite the ${label} so it describes only what is on the page the ad links to${host ? ` (${host})` : ""}. AdPilot has no product details from your site to suggest wording from.`;
+    ? `Rewrite the ${label} so it describes only what ${who} offers${where}. AdsPilot read: ${facts}. Then run the review again.`
+    : `Rewrite the ${label} so it describes only what is on the page the ad links to${host ? ` (${host})` : ""}. AdsPilot has no product details from your site to suggest wording from.`;
 }
 
 function quoteFacts(facts: readonly string[]): string {

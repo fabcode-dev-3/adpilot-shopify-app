@@ -24,7 +24,7 @@ import { buildGoogleExistingReport, buildMetaExistingReport } from "@/lib/campai
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REPORT — an on-demand analysis of a campaign that already exists on the
-// connected ad account, including ones AdPilot did not create.
+// connected ad account, including ones AdsPilot did not create.
 //
 // A POST: it costs metered platform reads, and on Meta one metered model call.
 // Read-only and TRANSIENT — the report is returned and never stored. It changes

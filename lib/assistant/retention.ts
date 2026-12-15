@@ -32,12 +32,12 @@
 export const ASSISTANT_TRANSIENT_ANSWER_HOURS = 24;
 
 export const TRANSIENT_REDACTED_TEXT =
-  "This answer quoted live Google Ads figures for individual ads or ad groups. AdPilot does not keep those figures, " +
+  "This answer quoted live Google Ads figures for individual ads or ad groups. AdsPilot does not keep those figures, " +
   "so the answer is no longer shown. Ask again to see the current numbers.";
 
 /** What is SAVED in place of an answer that quoted TRANSIENT live figures. */
 export const WITHHELD_LIVE_FIGURES_TEXT =
-  "This answer quoted live Google Ads figures for individual ads or ad groups. AdPilot shows those figures only " +
+  "This answer quoted live Google Ads figures for individual ads or ad groups. AdsPilot shows those figures only " +
   "while you are looking at them and does not store them, so the answer itself was not saved. Ask again to see the current numbers.";
 
 /** Live reads whose figures may never be stored (§3.5.2 row 24, and unlisted ad-group metrics). Keyword reads may. */
@@ -61,17 +61,17 @@ export function redactExpired<M extends { content: string; transientUntil?: Date
   return new Date(message.transientUntil).getTime() <= now.getTime() ? { ...message, content: TRANSIENT_REDACTED_TEXT } : message;
 }
 
-// ── existing campaigns (not created in AdPilot) ─────────────────────────────
+// ── existing campaigns (not created in AdsPilot) ─────────────────────────────
 //
-// Every figure about a campaign AdPilot did not launch is read live and is NOT in
+// Every figure about a campaign AdsPilot did not launch is read live and is NOT in
 // the §3.5.2 table at all (it lists what we PERSIST for campaigns the workspace
 // launched). "A field that is not listed is not permitted", so an ANSWER quoting
 // such figures is never saved: the placeholder is stored, the real answer is
 // returned in the response only. The question, the row and its context are kept.
 
 export const WITHHELD_EXTERNAL_TEXT =
-  "This answer quoted live figures for a campaign that already exists on your ad account. AdPilot shows those figures " +
+  "This answer quoted live figures for a campaign that already exists on your ad account. AdsPilot shows those figures " +
   "only while you are looking at them and does not store them, so the answer itself was not saved. Ask again to see the current numbers.";
 
 export const EXTERNAL_WITHHELD_REASON =
-  "Quoted live figures for a campaign not created in AdPilot (not listed in spec §3.5.2 — not permitted to persist)";
+  "Quoted live figures for a campaign not created in AdsPilot (not listed in spec §3.5.2 — not permitted to persist)";

@@ -315,10 +315,10 @@ export function GoogleConnectionPanel({ connection, view }: Props) {
           }}
         >
           <s-stack gap="base">
-            <s-paragraph>This deletes the stored Google Ads access from AdPilot.</s-paragraph>
+            <s-paragraph>This deletes the stored Google Ads access from AdsPilot.</s-paragraph>
             <s-paragraph>
               Campaigns already running on this Google Ads account keep serving and keep spending. Once access is
-              removed, AdPilot can no longer pause them, change their budget or read their performance. Pause anything
+              removed, AdsPilot can no longer pause them, change their budget or read their performance. Pause anything
               you do not want running in Google Ads first.
             </s-paragraph>
           </s-stack>

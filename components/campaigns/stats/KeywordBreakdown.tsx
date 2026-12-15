@@ -90,14 +90,14 @@ export function KeywordBreakdown({
           <s-badge tone="neutral">{rows.length} keywords</s-badge>
         </s-stack>
         <s-text color="subdued">
-          Your keywords over the last {windowDays} days, ranked by spend. This is the only grain AdPilot stores — see
+          Your keywords over the last {windowDays} days, ranked by spend. This is the only grain AdsPilot stores — see
           the note below for what it deliberately does not keep.
         </s-text>
 
         {rows.length === 0 ? (
           <s-banner tone="info" heading="No per-keyword figures for this period">
             <s-paragraph>
-              AdPilot stores a spend-ranked, capped keyword list each time you refresh. There is none for this window
+              AdsPilot stores a spend-ranked, capped keyword list each time you refresh. There is none for this window
               yet — press Refresh above to read it from Google. An empty list is not a statement that your keywords had
               no spend.
             </s-paragraph>
@@ -152,7 +152,7 @@ export function KeywordBreakdown({
         {/* WHAT THIS TABLE IS NOT — an absent grain that is named beats an empty panel
             that reads as "you have none". */}
         <s-text color="subdued">
-          AdPilot does not store search terms, per-ad metrics, city or region rows, or product-level figures, so there
+          AdsPilot does not store search terms, per-ad metrics, city or region rows, or product-level figures, so there
           is no breakdown of those here. That is a deliberate data-retention choice, not a gap in your account — Google
           Ads reports all of them and remains the place to read them.
         </s-text>

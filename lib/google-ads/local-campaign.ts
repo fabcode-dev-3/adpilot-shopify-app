@@ -9,10 +9,10 @@
 //
 //   · advertising_channel_type = PERFORMANCE_MAX, sub type UNSET.
 //   · Bidding: maximize_conversions (or maximize_conversion_value) set on the
-//     campaign; portfolio strategies are not supported. AdPilot sends
+//     campaign; portfolio strategies are not supported. AdsPilot sends
 //     `maximizeConversions: {}` with no target.
 //   · Budget: daily, explicitly_shared = false.
-//   · brand_guidelines_enabled is ON by default for new campaigns; AdPilot
+//   · brand_guidelines_enabled is ON by default for new campaigns; AdsPilot
 //     sets it FALSE so the business name and logo travel inside the asset
 //     group, where the requirements below put them.
 //   · ONE asset group, created in the SAME atomic mutate as all of its assets
@@ -27,15 +27,15 @@
 //       LOGO                   1:1,    min 128×128, ≤ 5120 KB, 1–5
 //   · Store locations come from the account's LOCATION_SYNC asset set (a
 //     linked Google Business Profile). Campaigns INHERIT customer-level
-//     location assets, so no campaign-level link is sent. AdPilot does not link
+//     location assets, so no campaign-level link is sent. AdsPilot does not link
 //     a profile itself: the merchant links it in Google Ads (decision
 //     2026-12-02), and a launch with no location assets is refused.
 //
 // NOT STATED by the pages read, and therefore assumptions:
-//   · The ratio tolerance. Google names exact ratios; AdPilot accepts ±1%,
+//   · The ratio tolerance. Google names exact ratios; AdsPilot accepts ±1%,
 //     which is how its own UI behaves, and refuses anything further off.
 //   · How store-visit conversions are made biddable. The pages describe a
-//     SEPARATE CampaignConversionGoal update after creation; AdPilot does not
+//     SEPARATE CampaignConversionGoal update after creation; AdsPilot does not
 //     send one, so the campaign optimises for the account's own goals, and the
 //     review screen says so.
 //
@@ -143,7 +143,7 @@ export function localImageProblem(
   if (Math.abs(ratio - spec.ratio) / spec.ratio > LOCAL_RATIO_TOLERANCE) {
     return (
       `${spec.label}: ${image.width}×${image.height} is not ${spec.ratioLabel}. Google needs exactly ` +
-      `that shape; crop it to ${spec.ratioLabel} first. AdPilot does not crop it for you without asking.`
+      `that shape; crop it to ${spec.ratioLabel} first. AdsPilot does not crop it for you without asking.`
     );
   }
   return null;
@@ -329,7 +329,7 @@ export function localAssetGroupOperations(input: {
 // come from an upload, AI generation or a Shopify product photo.
 //
 // Every source goes through the merchant's own CROP FRAME in the browser before
-// anything is stored (Google needs exact shapes; AdPilot never crops without
+// anything is stored (Google needs exact shapes; AdsPilot never crops without
 // asking), and the server re-checks the result with `localImageProblem`.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -352,7 +352,7 @@ export const LOCAL_AI_ASPECT: Readonly<Record<Exclude<LocalImageRole, "logo">, "
 /**
  * The image prompt for a Local store visits image. PURE.
  *
- * Built only from what the merchant gave AdPilot (business name, the crawl's
+ * Built only from what the merchant gave AdsPilot (business name, the crawl's
  * niche). The no-text rule LEADS, for the reason `buildImagePrompt` records: a
  * trailing "no text" is the rule diffusion models drop. Nothing about a
  * specific store, price, offer or claim is invented.

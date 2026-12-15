@@ -49,7 +49,7 @@ const deps: AssistantDeps = {
   sources: repositoryKnowledgeSources,
   model: async (request) => {
     modelCalls.push(request);
-    return { ok: true, value: { answer: "Here is what AdPilot has saved about that." } };
+    return { ok: true, value: { answer: "Here is what AdsPilot has saved about that." } };
   },
 };
 
@@ -231,7 +231,7 @@ test("starting a conversation from a Meta campaign page records that context on 
   assert.equal(stored[0].context?.adSet?.name, "India 25-44");
   assert.equal(stored[0].context?.page?.kind, "meta_campaign_stats");
   assert.equal(stored[0].userId, USER);
-  assert.equal(stored[1].content, "Here is what AdPilot has saved about that.");
+  assert.equal(stored[1].content, "Here is what AdsPilot has saved about that.");
   assert.equal(stored[1].userId, null);
 });
 

@@ -46,7 +46,7 @@ export async function loadShopifySyncView(
   if (!connection) {
     return {
       connected: false,
-      note: "AdPilot has no access to this store's products. Reopen the app from your Shopify admin.",
+      note: "AdsPilot has no access to this store's products. Reopen the app from your Shopify admin.",
     };
   }
 

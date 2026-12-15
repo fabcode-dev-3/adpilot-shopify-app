@@ -63,7 +63,7 @@ const LIST: ExistingListResult = {
       status: "ENABLED",
       typeLabel: "SEARCH",
       dailyBudgetMicros: 20_000_000,
-      managedByAdPilot: false,
+      managedByAdsPilot: false,
       metrics: { spendMicros: 140_000_000, impressions: 3500, clicks: 175, ctr: 0.05, cpcMicros: 800_000, conversions: 12, costPerConversionMicros: 11_666_667, roas: null },
     },
   ],
@@ -249,7 +249,7 @@ test("the existing-campaign page puts the assistant on that campaign by itself",
     externalPlatform: "google",
     externalCampaignId: "9876543210",
   });
-  // "existing" is not an AdPilot campaign id.
+  // "existing" is not an AdsPilot campaign id.
   assert.equal(campaignFromPath(path), null);
   assert.equal(classifyPage(path), "existing_campaign");
 });

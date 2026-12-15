@@ -6,9 +6,9 @@ import { LandingPage } from "@/components/landing/LandingPage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "AdPilot: Google and Meta ads for your Shopify store",
+  title: "AdsPilot: Google and Meta ads for your Shopify store",
   description:
-    "AdPilot reads your products and storefront, helps you build Google Ads and Meta Ads campaigns, checks the copy " +
+    "AdsPilot reads your products and storefront, helps you build Google Ads and Meta Ads campaigns, checks the copy " +
     "before anything goes live, and creates every campaign paused.",
 };
 
@@ -43,7 +43,7 @@ export default async function Entry({ searchParams }: { searchParams: Promise<Pa
   return (
     <LandingPage
       clientId={CLIENT_ID.test(key) ? key : null}
-      // "Open AdPilot in your store" is for an app that is already installed. Shopify's App Store
+      // "Open AdsPilot in your store" is for an app that is already installed. Shopify's App Store
       // rules (2.3.1) do not allow asking for a store address to INSTALL, so this can be turned
       // off with LANDING_STORE_ENTRY=off, with no other change.
       storeEntry={process.env.LANDING_STORE_ENTRY?.trim().toLowerCase() !== "off"}

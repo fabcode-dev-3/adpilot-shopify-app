@@ -55,7 +55,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     if (result.reason === "retry_session") redirect(bounceUrl("/app/setup", sp));
     return (
       <s-page heading="Getting started">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -71,7 +71,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const nextHref = liveHref(setup.nextAction?.href);
 
   return (
-    <s-page heading="Set up AdPilot for this store">
+    <s-page heading="Set up AdsPilot for this store">
       <AssistantPageButton />
       <s-section>
         <s-stack gap="small-300">

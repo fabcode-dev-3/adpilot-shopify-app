@@ -19,7 +19,7 @@ export function missingCopyMessage(missing: number): string {
   const subject = missing === 1 ? "1 ad group still has" : `${missing} ad groups still have`;
   return (
     `${subject} no ad copy. Every ad group needs its own before this campaign can launch — ` +
-    "an ad group with no ad cannot serve, and AdPilot will not send another group's copy in " +
+    "an ad group with no ad cannot serve, and AdsPilot will not send another group's copy in " +
     "its place."
   );
 }

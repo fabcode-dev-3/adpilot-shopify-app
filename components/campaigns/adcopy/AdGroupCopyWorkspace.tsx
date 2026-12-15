@@ -223,7 +223,7 @@ export function AdGroupCopyWorkspace({
       >
         <s-stack gap="small-200">
           <s-paragraph>
-            AdPilot writes each ad group&rsquo;s headlines and descriptions from your website and that
+            AdsPilot writes each ad group&rsquo;s headlines and descriptions from your website and that
             group&rsquo;s keywords. Ad groups that already have copy are not touched.
           </s-paragraph>
           <s-paragraph color="subdued">

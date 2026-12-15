@@ -75,7 +75,7 @@ export const MIN_IMAGE_BYTES = 1024;
  * setting Meta accepts that quietly does something other than what it says.
  */
 export const SINGLE_IMAGE_ONLY =
-  "AdPilot builds single-image and carousel ads. Dynamic Creative needs a variant model " +
+  "AdsPilot builds single-image and carousel ads. Dynamic Creative needs a variant model " +
   "this app does not have yet — this is a limitation here, not something your Meta " +
   "account is missing.";
 
@@ -207,7 +207,7 @@ export function checkAdMedia(
     warnings.push({
       kind: "unsupported_type",
       message:
-        `This image is ${media.contentType}. AdPilot sends JPEG and PNG; anything else may ` +
+        `This image is ${media.contentType}. AdsPilot sends JPEG and PNG; anything else may ` +
         "be refused by Meta, and this app cannot confirm it either way.",
     });
   }
@@ -249,7 +249,7 @@ export function checkAdMedia(
     warnings.push({
       kind: "unknown_ratio",
       message:
-        "AdPilot could not read this image's shape from the file, so it cannot check it " +
+        "AdsPilot could not read this image's shape from the file, so it cannot check it " +
         `against the placements chosen on the ad set — those suit a ${suggestedAspectRatio(placements)} ` +
         "image. Meta will scale or crop anything else to fit.",
     });

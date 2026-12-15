@@ -12,7 +12,7 @@ import { dateInTimeZone, shiftDate } from "../../google-ads/stats/window";
 // which window, and exactly which reads. The server runs them; the model only
 // words the result, and `grounding.ts` still checks every number.
 //
-//   · a count             → no live read (AdPilot's saved structure)
+//   · a count             → no live read (AdsPilot's saved structure)
 //   · entity metrics       → ONE live read of that entity's grain (Google)
 //   · campaign performance → the saved Stats view (the Stats page's own source)
 //   · a trend              → the saved daily series, bounded to the window
@@ -166,7 +166,7 @@ function detectMetric(question: string): MetricKey | null {
 export function detectWindow(question: string): { days: WindowDays; explicit: boolean; note: string | null } {
   const q = question.toLowerCase();
   if (/\b(?:today|right now|this morning|so far today)\b/.test(q)) {
-    return { days: 7, explicit: true, note: "Today's figures are not available here — AdPilot's data ends yesterday. The last 7 days are shown instead." };
+    return { days: 7, explicit: true, note: "Today's figures are not available here — AdsPilot's data ends yesterday. The last 7 days are shown instead." };
   }
   const n = /\b(?:last|past|previous)\s+(\d{1,3})\s+days?\b/.exec(q);
   if (n) {

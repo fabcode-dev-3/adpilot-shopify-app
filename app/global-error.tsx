@@ -18,18 +18,18 @@ export default function GlobalError({
   return (
     <html lang="en">
       <head>
-        <title>AdPilot</title>
+        <title>AdsPilot</title>
         <script async src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
       </head>
       <body>
         <ErrorPanel
-          pageHeading="AdPilot could not start"
-          heading="AdPilot could not load"
+          pageHeading="AdsPilot could not start"
+          heading="AdsPilot could not load"
           steps={CRASH_STEPS}
           reference={error.digest ?? null}
           onRetry={unstable_retry}
         >
-          AdPilot ran into an unexpected problem while starting. Nothing was launched or changed on your
+          AdsPilot ran into an unexpected problem while starting. Nothing was launched or changed on your
           Google or Meta ad accounts.
         </ErrorPanel>
       </body>

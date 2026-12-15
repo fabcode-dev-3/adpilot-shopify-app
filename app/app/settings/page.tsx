@@ -49,7 +49,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     if (result.reason === "retry_session") redirect(bounceUrl("/app/settings", sp));
     return (
       <s-page heading="Settings">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -200,11 +200,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </s-section>
 
       {/* THE UNINSTALL WARNING (S5), permanent: no UI runs at the moment of uninstall. */}
-      <s-section heading="Before you uninstall AdPilot">
+      <s-section heading="Before you uninstall AdsPilot">
         <s-banner tone="warning" heading="Uninstalling does not stop your ads">
           <s-stack gap="small-200">
             <s-paragraph>
-              Uninstalling AdPilot destroys its Google and Meta authorizations immediately. After that, AdPilot can no
+              Uninstalling AdsPilot destroys its Google and Meta authorizations immediately. After that, AdsPilot can no
               longer pause a campaign or change its budget.
             </s-paragraph>
             {hasAdConnection ? (
@@ -216,7 +216,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               </s-paragraph>
             ) : null}
             <s-paragraph>
-              Your AdPilot data for this store is deleted when Shopify asks for it (normally 48 hours after uninstalling),
+              Your AdsPilot data for this store is deleted when Shopify asks for it (normally 48 hours after uninstalling),
               and at the latest 25 days after. If you reinstall before then, your data is still there, but Google and
               Meta must be connected again.
             </s-paragraph>

@@ -71,7 +71,7 @@ export default async function AdSetPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Ad set">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -188,7 +188,7 @@ export default async function AdSetPage({
           <s-banner tone="info" heading="Next: write the ad">
             <s-paragraph>
               This ad set is ready. The words and the image a person actually sees are the next
-              step — and the one after that is AdPilot&rsquo;s review of the wording.
+              step — and the one after that is AdsPilot&rsquo;s review of the wording.
             </s-paragraph>
             <s-button slot="secondary-actions" href={`/app/meta-pipelines/${metaPipelineId}/ad`}>
               Open the ad

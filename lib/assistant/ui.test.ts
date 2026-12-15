@@ -178,12 +178,12 @@ test("a markdown table becomes a table block — figure columns right-aligned, t
 });
 
 test("'Label: value' lines become a metrics grid; a lone one stays a paragraph; a Source line is its own footnote", () => {
-  const blocks = parseAnswer("It is doing steadily.\n\nClicks: 340\nCTR: 2.83%\nCost: 12345.67 INR\n\nNote: tracking is set up.\n\nSource: AdPilot's saved Stats, Last 30 days.");
+  const blocks = parseAnswer("It is doing steadily.\n\nClicks: 340\nCTR: 2.83%\nCost: 12345.67 INR\n\nNote: tracking is set up.\n\nSource: AdsPilot's saved Stats, Last 30 days.");
   assert.deepEqual(blocks.map((b) => b.kind), ["paragraph", "metrics", "paragraph", "source"]);
   const m = blocks[1];
   assert.ok(m.kind === "metrics");
   assert.deepEqual(m.rows.map((r) => r.label), ["Clicks", "CTR", "Cost"]);
   const s = blocks[3];
   assert.ok(s.kind === "source");
-  assert.equal(s.text, "AdPilot's saved Stats, Last 30 days.");
+  assert.equal(s.text, "AdsPilot's saved Stats, Last 30 days.");
 });

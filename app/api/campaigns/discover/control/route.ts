@@ -13,7 +13,7 @@ import { changeExternalMetaBudget, controlExternalMetaCampaign } from "@/lib/met
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONTROL — pause, resume or change the daily budget of a campaign that already
-// exists on the connected ad account, including ones AdPilot did not create.
+// exists on the connected ad account, including ones AdsPilot did not create.
 //
 // A MUTATION ON THE MERCHANT'S REAL ACCOUNT, so:
 //   · `confirm: true` is REQUIRED in the body — an accidental or scripted call

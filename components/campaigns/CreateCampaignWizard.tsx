@@ -245,7 +245,7 @@ export function CreateCampaignWizard({
                   },
           },
           // Shown as Google shows them, and DISABLED: each needs a campaign
-          // type AdPilot has not built (see UPCOMING_GOOGLE_OBJECTIVES).
+          // type AdsPilot has not built (see UPCOMING_GOOGLE_OBJECTIVES).
           ...UPCOMING_GOOGLE_OBJECTIVES.map((upcoming) => ({
             objective: upcoming.key,
             label: upcoming.label,
@@ -456,7 +456,7 @@ export function CreateCampaignWizard({
               <s-text color="subdued">
                 {platform === "google"
                   ? "Unavailable types show what they are waiting for. Search never needs Merchant Center or Meta."
-                  : "Meta ads are a single campaign type in AdPilot today."}
+                  : "Meta ads are a single campaign type in AdsPilot today."}
               </s-text>
               {type && platform === "google" ? (
                 <s-button variant="tertiary" onClick={() => setType(null)}>
@@ -513,7 +513,7 @@ export function CreateCampaignWizard({
               <s-text-field
                 label="Campaign name"
                 required
-                details="Only you see this. It is also the name AdPilot gives the campaign on the platform."
+                details="Only you see this. It is also the name AdsPilot gives the campaign on the platform."
                 error={fieldError.name ?? undefined}
                 value={name}
                 onInput={(e) => setName(e.currentTarget.value)}
@@ -539,7 +539,7 @@ export function CreateCampaignWizard({
                           // evidence it does not have.
                           objectiveHint.recommended && objectiveHint.reason
                           ? `✨ ${objectiveHint.reason} Website traffic always works; Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch.`
-                          : "Website traffic always works. Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch — AdPilot does not read your account just to render this form."
+                          : "Website traffic always works. Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch — AdsPilot does not read your account just to render this form."
                         : "Website traffic launches with no extra setup. Anything a chosen objective still needs is shown below the form."
                     }
                   >
@@ -567,7 +567,7 @@ export function CreateCampaignWizard({
                           !option.availability.available
                             ? platform === "meta"
                               ? " — not supported on Meta yet"
-                              : " — not available in AdPilot yet"
+                              : " — not available in AdsPilot yet"
                             : option.prerequisite
                               ? " — needs setup before launch"
                               : ""
@@ -659,7 +659,7 @@ export function CreateCampaignWizard({
               {isYoutube ? (
                 <>
                   <s-paragraph color="subdued">
-                    Google&rsquo;s API cannot create a YouTube Video campaign, so AdPilot builds a{" "}
+                    Google&rsquo;s API cannot create a YouTube Video campaign, so AdsPilot builds a{" "}
                     <s-text type="strong">Demand Gen campaign shown on YouTube only</s-text> (in-stream, in-feed and
                     Shorts). It <s-text type="strong">bids for clicks</s-text>, not for views or reach. You will write
                     the headlines next and add your logo; the picture is your video.
@@ -692,7 +692,7 @@ export function CreateCampaignWizard({
                     On Google, Local store visits runs as a <s-text type="strong">Performance Max</s-text> campaign
                     aimed at your stores. It uses no keywords. You will write the headlines next and add a landscape
                     image, a square image and your logo. Google takes your store locations from the{" "}
-                    <s-text type="strong">Google Business Profile linked in Google Ads</s-text> — AdPilot checks that
+                    <s-text type="strong">Google Business Profile linked in Google Ads</s-text> — AdsPilot checks that
                     before it launches.
                   </s-paragraph>
                   <s-text-field

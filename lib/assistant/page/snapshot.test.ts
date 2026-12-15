@@ -100,7 +100,7 @@ test("the section says what it is, shows empty fields as empty and carries the p
   const section = renderPageSection(
     sanitizePageSnapshot(
       base({
-        title: "Keywords · AdPilot",
+        title: "Keywords · AdsPilot",
         headings: ["Keyword research"],
         alerts: ["Add at least one keyword"],
         fields: [

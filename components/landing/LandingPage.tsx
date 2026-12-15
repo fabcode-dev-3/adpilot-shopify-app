@@ -67,7 +67,7 @@ const FEATURES: ReadonlyArray<{ icon: IconName; title: string; text: string }> =
     icon: "chart",
     title: "Track and improve",
     text:
-      "Daily results, recommendations you can apply, approve or dismiss, and reports. AdPilot never pauses a " +
+      "Daily results, recommendations you can apply, approve or dismiss, and reports. AdsPilot never pauses a " +
       "campaign for you: you decide.",
   },
   {
@@ -82,7 +82,7 @@ const FEATURES: ReadonlyArray<{ icon: IconName; title: string; text: string }> =
 const STEPS: ReadonlyArray<{ title: string; text: string }> = [
   {
     title: "Install from Shopify",
-    text: "AdPilot asks only to read your products. It does not ask for customer or order data.",
+    text: "AdsPilot asks only to read your products. It does not ask for customer or order data.",
   },
   {
     title: "Connect your ad accounts",
@@ -91,7 +91,7 @@ const STEPS: ReadonlyArray<{ title: string; text: string }> = [
       "Connections are encrypted and belong to your store only.",
   },
   {
-    title: "Let AdPilot read your store",
+    title: "Let AdsPilot read your store",
     text: "Your products and storefront are read to learn what you sell, so keywords and copy match the real thing.",
   },
   {
@@ -115,7 +115,7 @@ const TRUST: ReadonlyArray<{ icon: IconName; title: string; text: string }> = [
     icon: "pause",
     title: "Nothing spends until you say so",
     text:
-      "Every campaign is created paused. AdPilot never pauses or changes a campaign on its own: it recommends, and " +
+      "Every campaign is created paused. AdsPilot never pauses or changes a campaign on its own: it recommends, and " +
       "you apply, approve or dismiss.",
   },
   {
@@ -129,7 +129,7 @@ const TRUST: ReadonlyArray<{ icon: IconName; title: string; text: string }> = [
     icon: "lock",
     title: "Your data stays yours",
     text:
-      "AdPilot reads your products only, with no customer or order data. Each store is kept separate, Google and Meta " +
+      "AdsPilot reads your products only, with no customer or order data. Each store is kept separate, Google and Meta " +
       "connections are encrypted, and uninstalling removes the connections immediately and your data afterwards.",
   },
 ];
@@ -175,7 +175,7 @@ export function LandingPage({
                 Create, check and launch Google and Meta ads <span className={styles.accent}>from your Shopify admin</span>
               </h1>
               <p className={styles.lead}>
-                AdPilot reads your products and storefront, helps you build Google Ads and Meta Ads campaigns, checks the
+                AdsPilot reads your products and storefront, helps you build Google Ads and Meta Ads campaigns, checks the
                 copy before anything goes live, and creates every campaign paused, so nothing spends until you say so.
               </p>
 
@@ -209,10 +209,10 @@ export function LandingPage({
 
               {storeEntry && clientId ? (
                 <div className={styles.openCard}>
-                  <p className={styles.openTitle}>Already installed? Open AdPilot in your store</p>
+                  <p className={styles.openTitle}>Already installed? Open AdsPilot in your store</p>
                   <p className={styles.openText}>
                     Enter your store address and you will go to your own Shopify admin, where you sign in to Shopify and
-                    AdPilot opens. This does not install anything.
+                    AdsPilot opens. This does not install anything.
                   </p>
                   <StoreEntryForm clientId={clientId} />
                 </div>
@@ -231,7 +231,7 @@ export function LandingPage({
                     <span />
                     <span />
                   </span>
-                  AdPilot · Campaign builder
+                  AdsPilot · Campaign builder
                 </div>
                 <div className={styles.mockBody}>
                   <div className={styles.steps}>
@@ -274,7 +274,7 @@ export function LandingPage({
         <section className={styles.section} id="features">
           <div className={styles.container}>
             <div className={styles.sectionHead}>
-              <p className={styles.kicker}>What AdPilot does</p>
+              <p className={styles.kicker}>What AdsPilot does</p>
               <h2 className={styles.h2}>Everything you need to run your ads from one place</h2>
               <p className={styles.sub}>
                 Plan, write, check, launch and follow your campaigns, using what is already in your store.
@@ -344,7 +344,7 @@ export function LandingPage({
                   AI-written copy is a draft: read it before you launch. Google and Meta still apply their own ad
                   policies.
                 </li>
-                <li>AdPilot is an independent app and is not affiliated with Shopify, Google or Meta.</li>
+                <li>AdsPilot is an independent app and is not affiliated with Shopify, Google or Meta.</li>
               </ul>
             </div>
           </div>
@@ -355,7 +355,7 @@ export function LandingPage({
           <section className={styles.ctaBand}>
             <h2 className={styles.ctaTitle}>Ready to run your Google and Meta ads from Shopify?</h2>
             <p className={styles.ctaSub}>
-              Connect your accounts, let AdPilot read your store, and launch a campaign that starts paused.
+              Connect your accounts, let AdsPilot read your store, and launch a campaign that starts paused.
             </p>
             {appStoreUrl ? (
               <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className={`${styles.btn} ${styles.btnLight}`}>

@@ -283,7 +283,7 @@ export async function assembleLaunchPlan(
     pipeline.campaignType === "rsa"
       ? grouped.map(([name]) => name)
       : pipeline.campaignType === "app"
-        ? // ONE ad group: Google allows one app ad per ad group, and AdPilot
+        ? // ONE ad group: Google allows one app ad per ad group, and AdsPilot
           // writes one app ad per campaign.
           [defaultAdGroupName(pipeline._id)]
         : pipeline.campaignType === "local" || pipeline.campaignType === "youtube"
@@ -366,7 +366,7 @@ export async function assembleLaunchPlan(
           `campaign ${withoutOwnCopy.length === 1 ? "has" : "have"} no ad copy of their own: ` +
           `${withoutOwnCopy.map((name) => `"${name}"`).join(", ")}. This campaign's other ad ` +
           "groups each have their own ad, so nothing was launched — an ad group with no ad " +
-          "cannot serve, and AdPilot will not quietly send another group's copy in its place. " +
+          "cannot serve, and AdsPilot will not quietly send another group's copy in its place. " +
           "Write copy for each one, then launch.",
         groups: withoutOwnCopy,
       },

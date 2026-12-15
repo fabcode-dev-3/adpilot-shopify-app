@@ -33,7 +33,7 @@ export type EntityRows =
   | { kind: "google_ad_group_metrics"; rows: AdGroupMetricRow[] }
   | { kind: "google_ad_metrics"; rows: AdMetricRow[] };
 
-/** The campaign's own targets — so AdPilot's rules judge live rows exactly as the Stats page does. */
+/** The campaign's own targets — so AdsPilot's rules judge live rows exactly as the Stats page does. */
 export interface AdviceTargets {
   objective: CampaignObjective;
   targetCostMicros: number | null;
@@ -54,9 +54,9 @@ export type DegradedCategory = "api_disabled" | "reconnect" | "no_access" | "rat
 
 const DEGRADED: Record<DegradedCategory, string> = {
   api_disabled:
-    "Live Google Ads figures are switched off for this AdPilot deployment — the Google Ads API is not enabled on its Google Cloud project. This is a setup issue on AdPilot's side, not a problem with your account.",
-  reconnect: "AdPilot's access to your Google Ads account has expired or lacks a permission. Reconnect Google Ads in Connections to get live figures.",
-  no_access: "Your Google Ads account refused AdPilot's read — the connected login may no longer have access to this account.",
+    "Live Google Ads figures are switched off for this AdsPilot deployment — the Google Ads API is not enabled on its Google Cloud project. This is a setup issue on AdsPilot's side, not a problem with your account.",
+  reconnect: "AdsPilot's access to your Google Ads account has expired or lacks a permission. Reconnect Google Ads in Connections to get live figures.",
+  no_access: "Your Google Ads account refused AdsPilot's read — the connected login may no longer have access to this account.",
   rate_limited: "Live Google Ads reads are briefly paused for this business (too many in a short time). Try again in a minute.",
   not_connected: "Google Ads is not connected for this business, so live figures could not be read.",
   unavailable: "Google Ads could not be read just now.",
@@ -126,7 +126,7 @@ export interface IntelSources {
    * no Graph call. A named day, or the last `days` of the stored range.
    */
   metaDaily(input: { workspaceId: string; campaignId: string; level: "campaign" | "adset" | "ad"; days: 7 | 14 | 30; date: DateSpec | null; now: Date }): Promise<MetaDailyOutcome>;
-  /** Counts from AdPilot's saved structure — no platform call. */
+  /** Counts from AdsPilot's saved structure — no platform call. */
   counts(input: { workspaceId: string; platform: "google" | "meta"; campaignId: string; pipelineId: string | null }): Promise<CountFacts>;
 }
 
@@ -177,7 +177,7 @@ export const productionIntelSources: IntelSources = {
       day = resolveDateSpec(date, now, sync.timeZone ?? null);
       if (!day) return { ok: false, reason: "That day has not finished yet, or is not a real date, so there are no figures for it." };
       if (day < storedSince || day > sync.until) {
-        return { ok: false, reason: `AdPilot keeps Meta daily figures for ${storedSince} to ${sync.until} (the last Stats refresh); ${day} is outside that range.` };
+        return { ok: false, reason: `AdsPilot keeps Meta daily figures for ${storedSince} to ${sync.until} (the last Stats refresh); ${day} is outside that range.` };
       }
       since = day;
       until = day;

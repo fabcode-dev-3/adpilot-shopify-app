@@ -44,7 +44,7 @@ export default async function ReportsPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Reports">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -85,7 +85,7 @@ export default async function ReportsPage({
       <s-stack gap="large">
         <s-stack gap="small-200">
           <s-text color="subdued">
-            Performance for campaigns AdPilot launched, from confirmed platform reads only.
+            Performance for campaigns AdsPilot launched, from confirmed platform reads only.
           </s-text>
           <s-stack direction="inline" gap="small-200">
             <s-badge tone="neutral">{campaigns.length} Google campaigns</s-badge>
@@ -100,7 +100,7 @@ export default async function ReportsPage({
 
         <s-banner tone="info" heading="How to read these figures">
           <s-paragraph>
-            Each row is a day AdPilot successfully read from the platform. A missing day means the read did not happen
+            Each row is a day AdsPilot successfully read from the platform. A missing day means the read did not happen
             — never that the campaign had no activity. Nothing here is estimated, interpolated or filled in, and a
             range is never totalled as though absent days were zeros. The platform remains the authority on live
             performance.
@@ -111,7 +111,7 @@ export default async function ReportsPage({
           <s-section heading="Nothing has been launched from this store yet">
             <s-stack gap="base">
               <s-paragraph>
-                Reports appear once a campaign exists on the platform and a read has been confirmed. AdPilot will not
+                Reports appear once a campaign exists on the platform and a read has been confirmed. AdsPilot will not
                 show sample or estimated figures in the meantime.
               </s-paragraph>
               <s-box>
@@ -145,7 +145,7 @@ export default async function ReportsPage({
                         <s-box padding="base" border="base" borderRadius="base">
                           <s-text color="subdued">
                             No day has been read for this campaign yet, so there is nothing to report. This is not a
-                            claim that the campaign had no impressions — it means AdPilot has no confirmed read to show
+                            claim that the campaign had no impressions — it means AdsPilot has no confirmed read to show
                             you.
                           </s-text>
                         </s-box>
@@ -173,7 +173,7 @@ export default async function ReportsPage({
               <s-section heading="Meta campaigns">
                 <s-stack gap="base">
                   <s-text color="subdued">
-                    Launched by AdPilot. Daily insight storage for Meta is not part of this build.
+                    Launched by AdsPilot. Daily insight storage for Meta is not part of this build.
                   </s-text>
                   <s-stack gap="small-100">
                     <s-text type="strong">
@@ -193,7 +193,7 @@ export default async function ReportsPage({
                   </s-stack>
                   <s-text color="subdued">
                     Meta figures are not part of this report. Each campaign&apos;s own stats page (View stats on the
-                    Campaigns list) shows the figures AdPilot has read from Meta for it; Meta Ads Manager has the full
+                    Campaigns list) shows the figures AdsPilot has read from Meta for it; Meta Ads Manager has the full
                     picture.
                   </s-text>
                 </s-stack>
@@ -205,7 +205,7 @@ export default async function ReportsPage({
                 <s-stack gap="small-200">
                   <s-text type="strong">No confirmed reads yet</s-text>
                   <s-text color="subdued">
-                    Campaigns exist on the platform, but no day has been read into AdPilot. Figures appear here once a
+                    Campaigns exist on the platform, but no day has been read into AdsPilot. Figures appear here once a
                     read is confirmed — until then there is genuinely nothing to show.
                   </s-text>
                 </s-stack>

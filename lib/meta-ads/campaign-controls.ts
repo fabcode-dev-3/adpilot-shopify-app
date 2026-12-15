@@ -132,7 +132,7 @@ export async function controlMetaCampaign(
       await ports.markUnconfirmed(workspaceId, campaign._id);
       return refuse(
         live.classified.code,
-        `${live.message} AdPilot could not read this campaign's live status, so nothing was sent to Meta.`,
+        `${live.message} AdsPilot could not read this campaign's live status, so nothing was sent to Meta.`,
         502,
       );
     }
@@ -152,7 +152,7 @@ export async function controlMetaCampaign(
     const confirmedAt = ports.now();
     if (current === "unknown") {
       await ports.markUnconfirmed(workspaceId, campaign._id);
-      return refuse("status_unknown", "Meta reported a status AdPilot does not recognise, so nothing was changed.", 409);
+      return refuse("status_unknown", "Meta reported a status AdsPilot does not recognise, so nothing was changed.", 409);
     }
     if (current === "removed") {
       await ports.setCampaignStatus(workspaceId, campaign._id, "removed", confirmedAt);

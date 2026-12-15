@@ -410,7 +410,7 @@ export function MetaConnectionPanel({ connection, view }: Props) {
           onConfirm={() => void disconnect()}
         >
           <s-stack gap="base">
-            <s-paragraph>This deletes the stored Meta access from AdPilot.</s-paragraph>
+            <s-paragraph>This deletes the stored Meta access from AdsPilot.</s-paragraph>
             <s-paragraph>
               Any campaign that is already running <s-text type="strong">keeps running and keeps spending</s-text> — this does not
               pause anything, and afterwards this app can no longer pause it, change its budget or read its

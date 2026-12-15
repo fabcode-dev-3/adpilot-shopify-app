@@ -160,7 +160,7 @@ export async function prepareMetaRelaunch(
       const local = localStatusFromMeta(live.value.status);
       if (local === "unknown") {
         await ports.markUnconfirmed(workspaceId, campaign._id);
-        return refuse("status_unknown", "Meta reported a status AdPilot does not recognise, so nothing was changed.");
+        return refuse("status_unknown", "Meta reported a status AdsPilot does not recognise, so nothing was changed.");
       }
       await ports.setCampaignStatus(workspaceId, campaign._id, local, confirmedAt);
       if (rawStatus === "ARCHIVED") {

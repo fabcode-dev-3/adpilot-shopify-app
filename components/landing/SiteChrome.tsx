@@ -20,11 +20,11 @@ export function SiteHeader({ onLanding }: { onLanding: boolean }) {
   return (
     <header className={styles.nav}>
       <div className={`${styles.container} ${styles.navInner}`}>
-        <Link href="/" className={styles.brand} aria-label="AdPilot home">
+        <Link href="/" className={styles.brand} aria-label="AdsPilot home">
           <span className={styles.brandMark}>
             <Icon name="mark" strokeWidth={2.4} />
           </span>
-          AdPilot
+          AdsPilot
         </Link>
         <nav className={styles.navLinks} aria-label="Sections">
           <a href={`${prefix}#features`}>Features</a>
@@ -44,7 +44,7 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={`${styles.container} ${styles.footerInner}`}>
-        <span>© {new Date().getFullYear()} AdPilot</span>
+        <span>© {new Date().getFullYear()} AdsPilot</span>
         <Link href="/privacy">Privacy Policy</Link>
         <span>An independent app for Shopify merchants. Not affiliated with Shopify, Google or Meta.</span>
       </div>

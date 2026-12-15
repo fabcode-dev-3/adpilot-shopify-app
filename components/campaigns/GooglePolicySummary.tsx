@@ -17,7 +17,7 @@ import type { ReviewFreshness } from "@/lib/copy/copy-fingerprint";
 //
 // ── ADPILOT'S REVIEW, NOT GOOGLE'S, AND IT SAYS SO ──
 //
-// Every verdict here is the stored result of AdPilot's own pre-launch review of
+// Every verdict here is the stored result of AdsPilot's own pre-launch review of
 // the copy against the business's site. Google's ad review (approved,
 // disapproved, limited) is never read back by this app, so none is shown —
 // rendering our verdict under Google's name would be inventing provenance.
@@ -41,8 +41,8 @@ export function GooglePolicySummary({
     <s-section heading="Policy review">
       <s-stack gap="small-300">
         <s-paragraph color="subdued">
-          AdPilot&apos;s own review of this campaign&apos;s ad copy against your website. Google reviews every ad
-          itself after launch — check Google Ads for its approval status, which AdPilot does not read back.
+          AdsPilot&apos;s own review of this campaign&apos;s ad copy against your website. Google reviews every ad
+          itself after launch — check Google Ads for its approval status, which AdsPilot does not read back.
         </s-paragraph>
         {entries.length === 0 ? (
           <s-text color="subdued">No ad copy is stored for this campaign, so there is nothing to review.</s-text>

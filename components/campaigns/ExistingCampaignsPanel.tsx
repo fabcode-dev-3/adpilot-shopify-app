@@ -38,7 +38,7 @@ interface Row {
   id: string;
   name: string;
   status: string;
-  managedByAdPilot: boolean;
+  managedByAdsPilot: boolean;
   channelType?: string | null;
   objective?: string | null;
   effectiveStatus?: string | null;
@@ -146,7 +146,7 @@ export function ExistingCampaignsPanel({
       setResults((r) => ({ ...r, [platform]: body as Result }));
       setReadAt((t) => ({ ...t, [platform]: at }));
     } catch {
-      setErrors((e) => ({ ...e, [platform]: "Could not reach AdPilot. Nothing was changed." }));
+      setErrors((e) => ({ ...e, [platform]: "Could not reach AdsPilot. Nothing was changed." }));
     } finally {
       setLoading(null);
     }
@@ -258,7 +258,7 @@ export function ExistingCampaignsPanel({
                                 {[
                                   words(platform === "google" ? row.channelType : row.objective),
                                   budget(platform, row, result.currencyCode),
-                                  ...(row.managedByAdPilot ? ["Launched by AdPilot"] : []),
+                                  ...(row.managedByAdsPilot ? ["Launched by AdsPilot"] : []),
                                 ].join(" · ")}
                               </s-text>
                             </s-stack>

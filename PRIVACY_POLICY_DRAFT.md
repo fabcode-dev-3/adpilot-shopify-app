@@ -4,10 +4,10 @@
 
 > **Before publishing:** replace every `[PLACEHOLDER]`, have it reviewed by someone qualified, and make sure each statement is still true on the day you publish. The data and retention statements below describe how the app is built (see `CLAUDE.md`). Items marked **(confirm)** describe production settings that do not exist yet, and items marked **Commitment** are promises you must be willing to keep.
 
-**AdPilot** ("the app") is provided by **[COMPANY NAME]** ("we"). Contact: **[PRIVACY CONTACT EMAIL]**. Effective: **[DATE]**.
+**AdsPilot** ("the app") is provided by **[COMPANY NAME]** ("we"). Contact: **[PRIVACY CONTACT EMAIL]**. Effective: **[DATE]**.
 
 ## 1. What the app does
-AdPilot helps a Shopify merchant plan, create and manage Google Ads and Meta (Facebook/Instagram) ad campaigns for their own store. It runs inside the Shopify admin. Each store that installs the app is kept completely separate from every other store.
+AdsPilot helps a Shopify merchant plan, create and manage Google Ads and Meta (Facebook/Instagram) ad campaigns for their own store. It runs inside the Shopify admin. Each store that installs the app is kept completely separate from every other store.
 
 ## 2. What we collect and why
 

@@ -95,7 +95,7 @@ export function ExistingCampaignReport({
       setReport(body.report);
       setNote(body.note ?? null);
     } catch {
-      setError("Could not reach AdPilot. Nothing was changed.");
+      setError("Could not reach AdsPilot. Nothing was changed.");
     } finally {
       setLoading(false);
     }

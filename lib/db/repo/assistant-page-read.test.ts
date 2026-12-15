@@ -68,7 +68,7 @@ function fakes(answer = "Here is what I can see.") {
 const factsOf = (prompt: string) => prompt.slice(prompt.indexOf("<facts>"), prompt.indexOf("</facts>"));
 
 const PAGE: PageSnapshot = {
-  title: "Keywords · AdPilot",
+  title: "Keywords · AdsPilot",
   headings: ["Keyword research"],
   alerts: [],
   fields: [
@@ -166,7 +166,7 @@ test("an answer built on a screen that shows live platform figures is returned b
   assert.equal(answer.content, WITHHELD_EXTERNAL_TEXT);
 });
 
-test("a build page's answer, which shows only AdPilot's own data, is stored normally", async () => {
+test("a build page's answer, which shows only AdsPilot's own data, is stored normally", async () => {
   const { deps } = fakes("Add the product names you sell.");
   const r = await startConversation(A, USER, { content: "What should I add?", context: { pagePath: KEYWORDS_PATH }, page: PAGE }, deps, NOW);
   assert.ok(r.ok);

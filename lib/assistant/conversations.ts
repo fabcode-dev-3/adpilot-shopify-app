@@ -203,12 +203,12 @@ async function answerTurn(
     !isExternal && context.platform === "meta" && Boolean(context.campaign) && (plan.date !== null || (plan.intent === "trend" && metaLevel !== "campaign"));
   // A per-object trend defaults to the last 7 days (bounded) unless the user named a window.
   const metaDays: 7 | 14 | 30 = plan.windowExplicit ? (plan.windowDays >= 30 ? 30 : plan.windowDays === 14 ? 14 : 7) : 7;
-  // A campaign that already exists on the ad account (not created in AdPilot) is read LIVE
-  // and answered from its own fact sheet; none of AdPilot's saved-campaign retrieval applies.
+  // A campaign that already exists on the ad account (not created in AdsPilot) is read LIVE
+  // and answered from its own fact sheet; none of AdsPilot's saved-campaign retrieval applies.
   const externalActionAsk = isExternal && intent.requested;
   // What the browser read off the page. Untrusted: scrubbed again here, never stored, and
   // never offered to an action request (a change is proposed from the user's words and
-  // AdPilot's own data only, not from text on a page).
+  // AdsPilot's own data only, not from text on a page).
   const pageClean = page && !intent.requested ? sanitizePageSnapshot(page) : null;
   const pageSection = pageClean && !isEmptySnapshot(pageClean) ? renderPageSection(pageClean) : null;
   const externalRead: ExternalReadResult | null =
@@ -255,7 +255,7 @@ async function answerTurn(
           .metaDaily({ workspaceId: ws, campaignId: context.campaign.id, level: metaLevel, days: metaDays, date: plan.date, now })
           .catch(() => ({ ok: false as const, reason: "The saved Meta daily figures could not be read just now." }))
       : null;
-  // Counts come from AdPilot's saved structure — no platform call.
+  // Counts come from AdsPilot's saved structure — no platform call.
   let counts: CountFacts | null = null;
   if (!isExternal && plan.intent === "count" && context.campaign && context.platform) {
     const pipelineId =

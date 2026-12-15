@@ -65,7 +65,7 @@ export default async function MetaCampaignStatsPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Meta campaign stats">
-        <s-banner tone="critical" heading="AdPilot could not connect to your store">
+        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -165,7 +165,7 @@ export default async function MetaCampaignStatsPage({
         >
           <s-paragraph>
             {campaign.localStatus === "unknown"
-              ? "AdPilot could not confirm this campaign's status with Meta. Nothing is assumed from that — refresh to read it again."
+              ? "AdsPilot could not confirm this campaign's status with Meta. Nothing is assumed from that — refresh to read it again."
               : `Confirmed with Meta ${formatUtc(campaign.statusConfirmedAt ? new Date(campaign.statusConfirmedAt).toISOString() : null)}.`}
             {view.effectiveStatus ? ` Meta reports delivery as ${view.effectiveStatus}.` : ""}
           </s-paragraph>

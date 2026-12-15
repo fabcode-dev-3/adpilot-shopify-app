@@ -196,11 +196,11 @@ test("THE BASIS NAMES WHAT IT CAME FROM, and denies what it did not", () => {
   // reading "based on your site" must not be able to read "based on what works".
   const basis = buildStoreGrounding(SHOP).basis;
   assert.match(basis, /hand-thrown stoneware tableware/);
-  assert.match(basis, /2 products AdPilot read from your pages/);
+  assert.match(basis, /2 products AdsPilot read from your pages/);
   assert.match(basis, /Nothing was measured from ad delivery/);
 
   // A service business is described in its own words.
-  assert.match(buildStoreGrounding(AGENCY).basis, /2 offerings AdPilot read/);
+  assert.match(buildStoreGrounding(AGENCY).basis, /2 offerings AdsPilot read/);
 });
 
 // ── the generator actually uses it ──────────────────────────────────────────

@@ -41,7 +41,7 @@ const GOOGLE: Record<string, ConnectOutcome> = {
   misconfigured: {
     tone: "critical",
     heading: "Google connections are not set up for this app yet",
-    body: "AdPilot's Google sign-in is not fully configured. Nothing was changed.",
+    body: "AdsPilot's Google sign-in is not fully configured. Nothing was changed.",
   },
 };
 
@@ -50,7 +50,7 @@ const META: Record<string, ConnectOutcome> = {
   insufficient_scope: {
     tone: "warning",
     heading: "Meta connected without every permission",
-    body: "Some permissions AdPilot needs were switched off on Meta's screen. Reconnect and leave them on.",
+    body: "Some permissions AdsPilot needs were switched off on Meta's screen. Reconnect and leave them on.",
   },
   cancelled: { tone: "info", heading: "Meta connection cancelled", body: "Nothing was changed." },
   failed: {
@@ -61,7 +61,7 @@ const META: Record<string, ConnectOutcome> = {
   not_configured: {
     tone: "critical",
     heading: "Meta connections are not set up for this app yet",
-    body: "AdPilot's Meta sign-in is not fully configured. Nothing was changed.",
+    body: "AdsPilot's Meta sign-in is not fully configured. Nothing was changed.",
   },
 };
 
