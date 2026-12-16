@@ -234,7 +234,15 @@ export function PolicyVerdict({
   targetKind = "copy",
   issueSlots = null,
   fix,
+  gatesLaunch = false,
 }: {
+  /**
+   * True for an ad group's own copy in a group-based campaign: the launch review
+   * BLOCKS on `needs_revision` there (`launch-readiness.ts`, gating). The shared
+   * blurb says "it will still launch", which is only true for the legacy
+   * campaign-level copy, so this swaps in the sentence that matches the gate.
+   */
+  gatesLaunch?: boolean;
   status: PolicyStatus;
   summary: string | null;
   issues: PolicyIssueView[];
@@ -274,7 +282,12 @@ export function PolicyVerdict({
   // ad that cannot launch until someone acts; an extension never holds a
   // launch, so saying so would be false. Anything without an extension
   // sentence falls back to the shared one.
-  const blurb = (extension ? EXTENSION_STATUS_BLURB[status] : undefined) ?? view.blurb;
+  const blurb =
+    gatesLaunch && status === "needs_revision"
+      ? "Nothing here breaks Google's rules, but the copy did not clear the required checks below " +
+        "(the ones marked Fix). Every ad group has to clear them before this campaign can launch, so " +
+        "edit the copy below, save, and run the review again."
+      : ((extension ? EXTENSION_STATUS_BLURB[status] : undefined) ?? view.blurb);
   // The reviewer saw the extensions in its headline/description slots and
   // said so. The finding is right; the noun is not.
   const shownSummary = summary && extension ? retargetSummaryForExtensions(summary) : summary;

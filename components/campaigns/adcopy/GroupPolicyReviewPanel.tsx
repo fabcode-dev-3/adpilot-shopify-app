@@ -303,6 +303,7 @@ export function GroupPolicyReviewPanel({
                             // through `LocalTime`; passing it here too would
                             // duplicate it. The attempt COUNT is still shown.
                             checkedAt={null}
+                            gatesLaunch
                             fix={{
                               suggestUrl: `/api/pipelines/${pipelineId}/ad-groups/${group.adGroupId}/copy/policy-fix`,
                               applyUrl: `/api/pipelines/${pipelineId}/ad-groups/${group.adGroupId}/copy`,
