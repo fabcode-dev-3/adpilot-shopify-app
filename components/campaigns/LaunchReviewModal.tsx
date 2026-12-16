@@ -191,9 +191,9 @@ export function LaunchReviewModal({
   // POLICY IS ITS OWN SECTION, not another line in the blockers list.
   //
   // `reviewLaunch` now GATES a group-based campaign's ad-group verdicts:
-  // unreviewed, stale, still-running, needs_revision and manual_review all
-  // arrive as `blocker`, and only a current `passed` verdict produces no
-  // finding at all. So the gate is the server's, exactly as it is for every
+  // unreviewed, stale, still-running and manual_review arrive as `blocker`
+  // (needs_revision is a `warning` since 2026-12-16), and only a current `passed`
+  // verdict produces no finding at all. So the gate is the server's, exactly as it is for every
   // other blocker — this modal renders it rather than deciding it.
   //
   // Split out because "your copy makes a claim your site does not support" is

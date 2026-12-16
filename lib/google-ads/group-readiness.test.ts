@@ -11,7 +11,8 @@ import { validateRsaAssets } from "../copy/rsa";
 // ── AN AD GROUP'S OWN VERDICT GATES THE LAUNCH ──
 //
 // Only a CURRENT `passed` verdict lets a group through. Unreviewed, stale,
-// still-running, `needs_revision` and `manual_review` are all BLOCKERS: the ad
+// still-running and `manual_review` are BLOCKERS (`needs_revision` is only a WARNING
+// since 2026-12-16: craft checks, no policy or truth problem): the ad
 // that is about to serve is the ad group's, and none of those states means
 // anything has cleared the text going out. A review that could not run leaves
 // the stored status where it was, so a provider failure blocks through the
@@ -115,7 +116,9 @@ test("MULTIPLE GROUPS CARRY INDEPENDENT VERDICTS, each reported by name", () => 
   ).filter((f) => f.area === "policy");
 
   assert.equal(findings.length, 2);
-  assert.ok(findings.every((f) => f.severity === "blocker"));
+  // `manual_review` blocks; `needs_revision` (craft checks only) is a warning.
+  assert.equal(findings.find((f) => f.message.includes("Shopify Development"))?.severity, "blocker");
+  assert.equal(findings.find((f) => f.message.includes("Support"))?.severity, "warning");
   assert.ok(findings.some((f) => f.message.startsWith('Ad group "Shopify Development":')));
   assert.ok(findings.some((f) => f.message.startsWith('Ad group "Support":')));
   // The passing group says nothing, exactly as a passing campaign does.
@@ -210,16 +213,21 @@ test("a STALE group does not report its old verdict alongside the staleness", ()
   assert.ok(!/flagged a claim/.test(findings[0].message));
 });
 
-test("needs_revision AND manual_review BOTH BLOCK — a flagged verdict is not a cleared one", () => {
-  for (const status of ["needs_revision", "manual_review"] as const) {
-    const findings = reviewLaunch(
-      ready({ adGroups: [group("Migrations", { policyStatus: status })] }),
-    ).filter((f) => f.area === "policy");
-    assert.equal(findings.length, 1, status);
-    assert.equal(findings[0].severity, "blocker", status);
-    // Each one says what to do, because each one now stops a launch.
-    assert.ok(findings[0].fix, status);
-  }
+test("manual_review BLOCKS; needs_revision (craft checks only) WARNS and does not hold the launch", () => {
+  const blocked = reviewLaunch(
+    ready({ adGroups: [group("Migrations", { policyStatus: "manual_review" })] }),
+  ).filter((f) => f.area === "policy");
+  assert.equal(blocked.length, 1);
+  assert.equal(blocked[0].severity, "blocker");
+  // It says what to do, because it stops a launch.
+  assert.ok(blocked[0].fix);
+
+  const warned = reviewLaunch(
+    ready({ adGroups: [group("Migrations", { policyStatus: "needs_revision" })] }),
+  ).filter((f) => f.area === "policy");
+  assert.equal(warned.length, 1);
+  assert.equal(warned[0].severity, "warning");
+  assert.ok(/will launch as it is/.test(warned[0].message));
 });
 
 test("a still-RUNNING review blocks, rather than letting a launch race it", () => {
@@ -231,13 +239,14 @@ test("a still-RUNNING review blocks, rather than letting a launch race it", () =
   assert.equal(findings[0].severity, "blocker");
 });
 
-test("ONLY A CURRENT `passed` VERDICT LETS A GROUP THROUGH — the whole allow-list", () => {
+test("ONLY A CURRENT `passed` OR `needs_revision` VERDICT LETS A GROUP THROUGH — the whole allow-list", () => {
   // The positive case, stated once: every group current and passed produces no
   // policy finding at all, so nothing gates and the launch is reachable.
   assert.deepEqual(reviewLaunch(ready()).filter((f) => f.area === "policy"), []);
 
-  // And every other combination of the two fields does gate.
-  for (const status of ["unknown", "pending", "needs_revision", "manual_review"] as const) {
+  // And every other combination of the two fields does gate. (`needs_revision` is a
+  // warning, not a blocker — see the test above.)
+  for (const status of ["unknown", "pending", "manual_review"] as const) {
     const gated = reviewLaunch(
       ready({ adGroups: [group("Migrations", { policyStatus: status })] }),
     ).filter((f) => f.area === "policy" && f.severity === "blocker");

@@ -494,17 +494,22 @@ export function reviewLaunch(input: ReadinessInput): ReadinessFinding[] {
         });
         break;
       case "needs_revision":
+        // A WARNING, EVEN FOR A GATED GROUP (user decision 2026-12-16; the SaaS made it a
+        // blocker). `needs_revision` means the policy review found NOTHING that breaks
+        // Google's rules or states an unsupported claim — only that a craft check (how
+        // distinct the lines are, how clear the call to action is) is not met. That is a
+        // judgement about persuasiveness, made by a model that grades the same copy
+        // differently from one run to the next, so it must not hold a launch. Anything that
+        // is a policy or truth problem is `manual_review`, which still blocks (below).
         add({
-          severity: gating ? "blocker" : "warning",
+          severity: "warning",
           area: "policy",
-          message: gating
-            ? `${who}The policy review did not clear this copy — it is not distinct enough from ` +
-              "the landing page, or it does not tell people what to do next. Edit the flagged " +
-              "lines and run the review again."
-            : `${who}The policy review found nothing that breaks Google's rules, but the copy did ` +
-              "not pass the performance checks — it is not distinct enough from the landing page, " +
-              "or the call to action is unclear. It will launch as it is.",
-          fix: gating ? "Edit the flagged lines in the review, then re-check." : undefined,
+          message:
+            `${who}The policy review found nothing that breaks Google's rules, but the copy did ` +
+            "not pass the performance checks — it is not distinct enough from the landing page, " +
+            "or the call to action is unclear. It will launch as it is; editing the lines the " +
+            "review marked Fix would make it stronger.",
+          fix: gating ? "Optional: edit the lines marked Fix in the review, then re-check." : undefined,
         });
         break;
       case "manual_review":
@@ -635,9 +640,10 @@ export function reviewLaunch(input: ReadinessInput): ReadinessFinding[] {
       if (!group.copy) continue;
       // GATING. An ad group's own ad is the thing that will serve, so an
       // unresolved verdict on it BLOCKS the launch rather than noting it:
-      // unreviewed, stale, still running, needs_revision and manual_review all
-      // mean nothing has cleared the text that is about to go out. Only a
-      // CURRENT `passed` verdict adds no finding at all.
+      // unreviewed, stale, still running and manual_review all mean nothing has
+      // cleared the text that is about to go out. `needs_revision` (craft checks
+      // only, no policy or truth problem) is a WARNING since 2026-12-16 and does
+      // not block. Only a CURRENT `passed` verdict adds no finding at all.
       //
       // A review that could not run leaves the group's stored status where it
       // was — `unknown` for a group nobody has reviewed — so a provider

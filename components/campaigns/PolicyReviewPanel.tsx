@@ -238,9 +238,9 @@ export function PolicyVerdict({
 }: {
   /**
    * True for an ad group's own copy in a group-based campaign: the launch review
-   * BLOCKS on `needs_revision` there (`launch-readiness.ts`, gating). The shared
-   * blurb says "it will still launch", which is only true for the legacy
-   * campaign-level copy, so this swaps in the sentence that matches the gate.
+   * the launch gate (`launch-readiness.ts`) treats `needs_revision` as a warning
+   * (it blocks only unreviewed, stale, running and `manual_review`). This swaps in
+   * a sentence about the Fix checks that matches that gate.
    */
   gatesLaunch?: boolean;
   status: PolicyStatus;
@@ -284,9 +284,9 @@ export function PolicyVerdict({
   // sentence falls back to the shared one.
   const blurb =
     gatesLaunch && status === "needs_revision"
-      ? "Nothing here breaks Google's rules, but the copy did not clear the required checks below " +
-        "(the ones marked Fix). Every ad group has to clear them before this campaign can launch, so " +
-        "edit the copy below, save, and run the review again."
+      ? "Nothing here breaks Google's rules. The copy did not clear the quality checks marked Fix " +
+        "below. This does not stop the campaign launching, but editing those lines would make the " +
+        "ad stronger."
       : ((extension ? EXTENSION_STATUS_BLURB[status] : undefined) ?? view.blurb);
   // The reviewer saw the extensions in its headline/description slots and
   // said so. The finding is right; the noun is not.

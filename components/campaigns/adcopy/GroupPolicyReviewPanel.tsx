@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { charLength, MAX_DESCRIPTION_CHARS, MAX_HEADLINE_CHARS } from "@/lib/copy/rsa";
+import {
+  charLength,
+  MAX_DESCRIPTION_CHARS,
+  MAX_HEADLINE_CHARS,
+  MIN_DESCRIPTIONS,
+  MIN_HEADLINES,
+} from "@/lib/copy/rsa";
 import { describeIssueAction } from "@/lib/copy/policy-language";
 import { useUnsavedChangesWarning } from "@/components/polaris/useUnsavedChangesWarning";
 import { useToast } from "@/components/polaris/useToast";
@@ -323,6 +329,7 @@ export function GroupPolicyReviewPanel({
                           headlines={group.headlines}
                           descriptions={group.descriptions}
                           issues={group.issues}
+                          reviewedAt={group.checkedAt}
                           onSaved={() => router.refresh()}
                         />
 
@@ -481,6 +488,7 @@ function GroupCopyFixer({
   headlines,
   descriptions,
   issues,
+  reviewedAt,
   onSaved,
 }: {
   pipelineId: string;
@@ -488,11 +496,28 @@ function GroupCopyFixer({
   headlines: string[];
   descriptions: string[];
   issues: PolicyIssueView[];
+  /** Identifies the review `issues` came from; a new review numbers the lines afresh. */
+  reviewedAt: string | null;
   /** Re-reads the page, so the badges above reflect the new copy. */
   onSaved: () => void;
 }) {
   const [draftHeadlines, setDraftHeadlines] = useState<string[]>(headlines);
   const [draftDescriptions, setDraftDescriptions] = useState<string[]>(descriptions);
+  // WHICH STORED LINE EACH DRAFT LINE CAME FROM. The review's findings are addressed by
+  // the index they had when it ran, so removing a line must not slide a finding onto its
+  // neighbour: findings are looked up by this original index instead.
+  const [headlineOrigins, setHeadlineOrigins] = useState<number[]>(() => headlines.map((_, i) => i));
+  const [descriptionOrigins, setDescriptionOrigins] = useState<number[]>(() =>
+    descriptions.map((_, i) => i),
+  );
+  // A NEW REVIEW NUMBERS THE LINES AFRESH, so the origins restart from the current draft
+  // (the text is kept). Done during render, React's reset-on-prop-change pattern.
+  const [seenReviewedAt, setSeenReviewedAt] = useState(reviewedAt);
+  if (reviewedAt !== seenReviewedAt) {
+    setSeenReviewedAt(reviewedAt);
+    setHeadlineOrigins(draftHeadlines.map((_, i) => i));
+    setDescriptionOrigins(draftDescriptions.map((_, i) => i));
+  }
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
@@ -509,6 +534,8 @@ function GroupCopyFixer({
   }
 
   const dirty =
+    draftHeadlines.length !== headlines.length ||
+    draftDescriptions.length !== descriptions.length ||
     draftHeadlines.some((line, i) => line !== headlines[i]) ||
     draftDescriptions.some((line, i) => line !== descriptions[i]);
   useUnsavedChangesWarning(dirty);
@@ -581,21 +608,33 @@ function GroupCopyFixer({
           label="Headlines"
           field="headline"
           lines={draftHeadlines}
+          origins={headlineOrigins}
+          minLines={MIN_HEADLINES}
           maxChars={MAX_HEADLINE_CHARS}
           flagged={flagged}
           onChange={(index, value) =>
             setDraftHeadlines((lines) => lines.map((line, i) => (i === index ? value : line)))
           }
+          onRemove={(index) => {
+            setDraftHeadlines((lines) => lines.filter((_, i) => i !== index));
+            setHeadlineOrigins((origins) => origins.filter((_, i) => i !== index));
+          }}
         />
         <FixerLines
           label="Descriptions"
           field="description"
           lines={draftDescriptions}
+          origins={descriptionOrigins}
+          minLines={MIN_DESCRIPTIONS}
           maxChars={MAX_DESCRIPTION_CHARS}
           flagged={flagged}
           onChange={(index, value) =>
             setDraftDescriptions((lines) => lines.map((line, i) => (i === index ? value : line)))
           }
+          onRemove={(index) => {
+            setDraftDescriptions((lines) => lines.filter((_, i) => i !== index));
+            setDescriptionOrigins((origins) => origins.filter((_, i) => i !== index));
+          }}
         />
 
         <s-stack direction="inline" gap="small-200" alignItems="center">
@@ -618,28 +657,37 @@ function FixerLines({
   label,
   field,
   lines,
+  origins,
+  minLines,
   maxChars,
   flagged,
   onChange,
+  onRemove,
 }: {
   label: string;
   field: string;
   lines: string[];
+  /** The stored index each line had when the review ran. */
+  origins: number[];
+  /** Google's minimum for this field; Remove is disabled at it. */
+  minLines: number;
   maxChars: number;
   flagged: Map<string, PolicyIssueView[]>;
   onChange: (index: number, value: string) => void;
+  onRemove: (index: number) => void;
 }) {
   if (lines.length === 0) return null;
+  const canRemove = lines.length > minLines;
 
   return (
     <s-stack gap="small-200">
       <s-text color="subdued">{label}</s-text>
       {lines.map((line, index) => {
-        const found = flagged.get(`${field}:${index}`) ?? [];
+        const found = flagged.get(`${field}:${origins[index] ?? index}`) ?? [];
         const over = charLength(line) > maxChars;
         return (
-          <s-stack key={index} gap="small-100">
-            <s-grid gridTemplateColumns="auto 1fr auto" gap="small-200" alignItems="center">
+          <s-stack key={origins[index] ?? index} gap="small-100">
+            <s-grid gridTemplateColumns="auto 1fr auto auto" gap="small-200" alignItems="center">
               <s-text color="subdued">{index + 1}</s-text>
               <s-text-field
                 label={`${label} ${index + 1}`}
@@ -651,6 +699,15 @@ function FixerLines({
               <s-text tone={over ? "critical" : undefined} color={over ? undefined : "subdued"}>
                 {`${charLength(line)}/${maxChars}`}
               </s-text>
+              <s-button
+                variant="tertiary"
+                tone="critical"
+                disabled={!canRemove}
+                accessibilityLabel={`Remove ${label} ${index + 1}`}
+                onClick={() => onRemove(index)}
+              >
+                Remove
+              </s-button>
             </s-grid>
             {found.map((issue, i) => (
               <s-text key={i} color="subdued">
@@ -660,6 +717,11 @@ function FixerLines({
           </s-stack>
         );
       })}
+      {!canRemove ? (
+        <s-text color="subdued">
+          {`Google needs at least ${minLines} ${label.toLowerCase()}, so no more can be removed. Edit them instead.`}
+        </s-text>
+      ) : null}
     </s-stack>
   );
 }
