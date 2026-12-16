@@ -40,3 +40,7 @@ keys/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Video build outputs (large; rebuild with: node video/build.mjs)
+/video/out/
+/video/work/
