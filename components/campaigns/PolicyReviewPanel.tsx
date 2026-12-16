@@ -371,6 +371,20 @@ export function PolicyVerdict({
         </s-stack>
       ) : null}
 
+      {/* WHY "NEEDS YOUR JUDGEMENT" WITH NOTHING FLAGGED. The status is
+          `manual_review` when the groundedness check fails, even though no single
+          line is listed (that check is about the set as a whole). Without this,
+          the badge blocks the launch while the list below only says "Fix". */}
+      {status === "manual_review" && issues.length === 0 && failedRequired.some((c) => c.check === "groundedness") ? (
+        <s-banner tone="warning" heading="This is what is holding the launch">
+          <s-paragraph>
+            No single line is flagged, but the check &ldquo;{describeCheck("groundedness").label}&rdquo; below
+            failed: the copy makes a claim your website does not state. Remove that claim or change it
+            to something your site really says, save, then run the review again.
+          </s-paragraph>
+        </s-banner>
+      ) : null}
+
       {checks.length > 0 ? (
         <s-stack gap="small-200">
           <s-stack direction="inline" gap="small-200" alignItems="center">
