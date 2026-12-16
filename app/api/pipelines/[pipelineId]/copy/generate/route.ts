@@ -128,12 +128,14 @@ export async function POST(
   const headlines = mergeEditedLines(
     result.headlines,
     previous?.headlines ?? [],
-    previous?.editedHeadlineIndexes ?? [],
+    // An explicit per-field regenerate replaces that half, edits included; see the
+    // ad-group route for why. A whole-set regeneration still keeps every edit.
+    field === "headlines" ? [] : (previous?.editedHeadlineIndexes ?? []),
   );
   const descriptions = mergeEditedLines(
     result.descriptions,
     previous?.descriptions ?? [],
-    previous?.editedDescriptionIndexes ?? [],
+    field === "descriptions" ? [] : (previous?.editedDescriptionIndexes ?? []),
   );
 
   const kept = headlines.editedIndexes.length + descriptions.editedIndexes.length;

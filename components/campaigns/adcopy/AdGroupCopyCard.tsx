@@ -390,6 +390,13 @@ export function AdGroupCopyCard({
 
               {notes.length > 0 ? (
                 <s-banner tone="info" heading="Worth knowing about this copy">
+                  {notes.some((note) => note.includes("you had edited were kept")) ? (
+                    <s-paragraph>
+                      Lines you wrote yourself are kept when the whole set is regenerated. To replace
+                      them with new AI lines, use the Regenerate button beside Headlines or
+                      Descriptions.
+                    </s-paragraph>
+                  ) : null}
                   <s-unordered-list>
                     {notes.map((note, i) => (
                       <s-list-item key={i}>{note}</s-list-item>

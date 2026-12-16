@@ -159,15 +159,21 @@ export async function POST(
     );
   }
 
+  // AN EXPLICIT "REGENERATE DESCRIPTIONS / HEADLINES" REPLACES THAT HALF, edits and
+  // all. Pressing the per-field button is the merchant asking for new lines in that
+  // field; putting their old lines straight back made the button look dead (found
+  // live: four hand-typed descriptions came back unchanged). The OTHER half is
+  // carried through untouched by the generator, and a whole-set regeneration (no
+  // `field`) still keeps every human-written line, exactly as before.
   const headlines = mergeEditedLines(
     result.headlines,
     previous?.headlines ?? [],
-    previous?.editedHeadlineIndexes ?? [],
+    field === "headlines" ? [] : (previous?.editedHeadlineIndexes ?? []),
   );
   const descriptions = mergeEditedLines(
     result.descriptions,
     previous?.descriptions ?? [],
-    previous?.editedDescriptionIndexes ?? [],
+    field === "descriptions" ? [] : (previous?.editedDescriptionIndexes ?? []),
   );
 
   const kept = headlines.editedIndexes.length + descriptions.editedIndexes.length;
