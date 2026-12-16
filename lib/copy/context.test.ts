@@ -7,6 +7,7 @@ import {
   headlineBatchAngles,
   splitAngles,
   MAX_PROMPT_KEYWORDS,
+  hasThinEvidence,
 } from "./context";
 import type { CopyContext, CopyContextInput } from "./context";
 import { RSA_TARGET_DESCRIPTIONS } from "./draft";
@@ -96,12 +97,21 @@ test("an e-commerce campaign is named as one and may quote a catalogue price", (
   assert.ok(context.facts.product.some((f) => f.includes("INR 1879")));
 });
 
+/** Enough evidence that the writer is NOT in thin-evidence mode (three or more fact lines). */
+const SOME_FACTS = [
+  { name: "Canvas Print A", description: "A printed canvas wall hanging." },
+  { name: "Canvas Print B", description: "A printed canvas in a wooden frame." },
+];
+
 test("the headline angles differ for a lead campaign and a sales campaign", () => {
   const leads = headlineBatchAngles(
-    buildCopyContext(input({ businessKind: "services", objective: "leads" })),
+    buildCopyContext(input({ businessKind: "services", objective: "leads", products: SOME_FACTS })),
     1,
   )[0].join(" ");
-  const sales = headlineBatchAngles(buildCopyContext(input({ objective: "sales" })), 1)[0].join(" ");
+  const sales = headlineBatchAngles(
+    buildCopyContext(input({ objective: "sales", products: SOME_FACTS })),
+    1,
+  )[0].join(" ");
   assert.ok(/enquiry call to action/.test(leads));
   assert.ok(/small, clear step rather than a purchase/.test(leads));
   assert.ok(/buying call to action/.test(sales));
@@ -248,4 +258,42 @@ test("with no evidence at all the prompt says so rather than inviting invention"
   const prompt = headlinePrompt(buildCopyContext(input()));
   assert.ok(/nothing has been read from this site yet/.test(prompt));
   assert.ok(/Make NO factual claim/.test(prompt));
+});
+
+// ── thin evidence: the writer is only asked for what it can truthfully write ─────────
+
+test("THIN EVIDENCE: no facts means enquiry-only angles and rules, with no range or benefit angle", () => {
+  const context = buildCopyContext(input({ niche: "unknown products" }));
+  assert.equal(hasThinEvidence(context), true);
+
+  const angles = headlineBatchAngles(context, 1)[0].join(" ");
+  // The angles that asked the writer to invent material are gone...
+  assert.ok(!/range, choice or availability/.test(angles));
+  assert.ok(!/concrete benefit or outcome/.test(angles));
+  assert.ok(!/differentiate: what this business does/.test(angles));
+  // ...and what is left can be written without a single fact.
+  assert.ok(/invite a question/.test(angles));
+
+  const headlines = headlinePrompt(context);
+  const descriptions = descriptionPrompt(context);
+  for (const prompt of [headlines, descriptions]) {
+    assert.ok(/THIN EVIDENCE/.test(prompt));
+    assert.ok(/NEVER imply a range or choice/.test(prompt));
+  }
+  assert.ok(!/comparison, capability or a verified trust signal/.test(descriptions));
+  assert.ok(!/the problem this solves/.test(descriptions));
+});
+
+test("ENOUGH EVIDENCE: the normal angles and description roles are unchanged", () => {
+  const context = buildCopyContext(input({ products: SOME_FACTS }));
+  assert.equal(hasThinEvidence(context), false);
+  assert.ok(!/THIN EVIDENCE/.test(headlinePrompt(context)));
+  assert.ok(/comparison, capability or a verified trust signal/.test(descriptionPrompt(context)));
+});
+
+test("a trust signal or a landing page is evidence, so the writer is not in thin mode", () => {
+  const withPage = buildCopyContext(
+    input({ landingPage: { url: "https://example.com/", title: "T", text: "We print canvases." } }),
+  );
+  assert.equal(hasThinEvidence(withPage), false);
 });

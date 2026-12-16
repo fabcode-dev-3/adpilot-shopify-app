@@ -277,7 +277,44 @@ Figures this business states about ITSELF — projects completed, years in busin
  * One shared "cover these angles" block would have every batch reaching for the
  * same two.
  */
-function headlineAngles(objective: CampaignObjective, kind: BusinessKind): string[] {
+/**
+ * THE EVIDENCE IS TOO SMALL TO SUPPORT ANY CLAIM ABOUT WHAT THIS BUSINESS SELLS.
+ *
+ * Found live (2026-12-16): a store whose crawl held only a niche ("canvas prints") got
+ * descriptions like "browse styles and sizes … suited to different rooms and tastes". The
+ * writer was not careless: its angles ("range, choice or availability", "a concrete
+ * benefit", "compare options", "the problem this solves") ASKED for material the evidence
+ * does not contain, so it invented it, the groundedness check rightly failed, and the
+ * copy could not clear the policy review however often it was regenerated.
+ *
+ * So when the facts are this thin the writer is given only angles it can satisfy
+ * truthfully. Nothing is invented to pass: the copy is plainer, and the review's
+ * differentiation check may still call it generic — which is a warning, not a blocker.
+ * Real, specific copy needs real storefront content and a re-crawl.
+ *
+ * "Thin" = fewer than three fact lines (the niche counts as one), no trust signal, no
+ * published policy and no readable landing page. A store with a real catalogue has dozens.
+ */
+export function hasThinEvidence(context: Pick<CopyContext, "facts" | "landingPage">): boolean {
+  return (
+    context.facts.product.length < 3 &&
+    context.facts.trustSignals.length === 0 &&
+    context.facts.policy.length === 0 &&
+    !context.landingPage
+  );
+}
+
+/** Angles a writer can satisfy with NO facts: they vary the action, never assert anything. */
+const THIN_EVIDENCE_ANGLES = [
+  "name the subject plainly, in the searcher's own words, as something they can ask about",
+  "invite a question — one specific way to ask (ask, enquire, check, find out)",
+  "invite the reader to describe what they have in mind and send it over",
+  "point to the first step: send a message, get in touch, talk to the team",
+  "say what happens after they reach out, in plain terms and promising nothing about speed or outcome",
+];
+
+function headlineAngles(objective: CampaignObjective, kind: BusinessKind, thin = false): string[] {
+  if (thin) return [...THIN_EVIDENCE_ANGLES];
   const commercial =
     kind === "ecommerce"
       ? [
@@ -327,6 +364,16 @@ export type DraftPart =
   | { kind: "headlines"; count: number; angles: readonly string[]; batch: number; batches: number }
   | { kind: "descriptions"; count: number };
 
+/** Added to every prompt when `hasThinEvidence`. Ends with a blank line, so it can be spliced in. */
+const THIN_EVIDENCE_RULES = `THIN EVIDENCE — READ THIS BEFORE WRITING (the evidence above is too small to support any claim about what this business sells, so the only copy that can clear the policy review is copy that asserts nothing checkable):
+- Write plain ENQUIRY copy about the subject: ask, enquire, get in touch, send a message, tell us what you have in mind, talk to the team.
+- NEVER imply a range or choice: no "styles", "sizes", "options", "designs", "collection", "range", "variety", "selection", "browse", "compare", "explore", "find the right fit", "suited to", "for every room or taste".
+- NEVER claim quality, speed, price, materials, customisation ("custom", "your way", "tailored", "made to order"), experience or expertise ("expert", "experienced", "professional", "trusted"), or that the reader has a need.
+- Do not describe what the product IS beyond the plain subject name. A description that sounds specific but is not in the evidence is exactly what fails.
+- Be DIFFERENT through the action and the first step, never through invented facts: each line uses a different verb and a different way to get in touch, and no two lines open with the same word.
+
+`;
+
 /**
  * The evidence every batch shares, rendered once.
  *
@@ -357,7 +404,7 @@ THREE CLAIMS THAT LOOK SAFE AND ARE NOT. Each of these has reached a live ad fro
 - A GUARANTEE IS STILL A GUARANTEE WHEN PHRASED AS AN ABSENCE. "Without downtime", "zero data loss", "no disruption", "no hidden fees" are commitments about what will not go wrong. Write one only if the evidence states that exact promise. If the evidence says "without losing rankings", you may say THAT and nothing wider.
 - HOW THE CUSTOMER IS SERVED IS A CLAIM. "Talk directly to senior devs", "direct access to", "a dedicated manager" describe the engagement, and a business that routes enquiries differently has just been mis-sold. Say it only if the evidence says it.
 
-WHAT THE POLICY REVIEW REFUSES (these are the exact categories a reviewer checks this copy against before it can launch — a line that trips one is sent back, so writing one costs you the line):
+${hasThinEvidence(context) ? THIN_EVIDENCE_RULES : ""}WHAT THE POLICY REVIEW REFUSES (these are the exact categories a reviewer checks this copy against before it can launch — a line that trips one is sent back, so writing one costs you the line):
 - A PROMISED OUTCOME IS A GUARANTEE. "Rank higher", "double your sales", "cut costs by half", "results in 30 days" all promise a result you cannot control. Describe what you DO, not what the customer will get, unless the evidence states that outcome as a commitment.
 - NO RESTRICTED-CATEGORY PROMISES: nothing that reads as a health, medical, financial or income claim, and no before/after framing ("from struggling to selling out").
 - DO NOT ADDRESS THE READER'S SITUATION, even indirectly. "Struggling with abandoned carts?", "Tired of slow themes?" and "Still on an outdated store?" all call out the reader's circumstances, which Google refuses however rhetorically it is phrased. Write about the service, not about the reader's problem as though you knew they had it.
@@ -403,11 +450,19 @@ DESCRIPTION RULES (strict):
 - Write ${part.count} unique descriptions. AIM FOR 70-85 CHARACTERS EACH; ${MAX_DESCRIPTION_CHARS} including spaces is a hard ceiling. Only the best ${RSA_TARGET_DESCRIPTIONS} are kept, so the extra are margin.
 - COUNT THE CHARACTERS BEFORE YOU RETURN EACH ONE. One over ${MAX_DESCRIPTION_CHARS} is pulled back to its last COMPLETE SENTENCE and everything after it is LOST. Never end mid-thought, and never leave a phone number or a figure in the part that would be cut.
 - That is ONE sentence, or two very short ones — roughly twelve words, not twenty-five.
-- Description 1: the strongest commercial angle — what the reader gets and what to do next.
+${
+  hasThinEvidence(context)
+    ? `- Description 1: invite a question about the plain subject and say how to ask.
+- Description 2: invite the reader to describe what they have in mind and send it.
+- Description 3: point to the first step — get in touch or talk to the team.
+- Description 4: say a reply follows, promising nothing about speed, price or outcome.
+- The rest: spares in any of those angles. Each uses a different verb and a different opening word, and none implies a range, a style, a size, a choice or a comparison.`
+    : `- Description 1: the strongest commercial angle — what the reader gets and what to do next.
 - Description 2: comparison, capability or a verified trust signal.
 - Description 3: the problem this solves, for the reader who is still deciding.
 - Description 4: proof or reassurance, only where the evidence supports it — otherwise another benefit.
-- The rest: spares in any of those angles, so a discarded line does not leave the set short.
+- The rest: spares in any of those angles, so a discarded line does not leave the set short.`
+}
 - DIVERSITY (strict): a DIFFERENT call to action in each, and a different opening structure in each.
 - NO MANUFACTURED URGENCY: no "act now", "don't miss out", "limited time" or deadline unless the evidence states a real one. The headline rules carry this too — it applies to the whole ad.
 - Weave keywords in only where they read naturally. Never force an exact match, and never stuff more than one keyword phrase into one description. The line should still read as a continuation of what the searcher typed, not as a sentence about a different subject.${feedback}
@@ -440,5 +495,8 @@ Return ONLY valid JSON — no markdown, no commentary:
 
 /** The angle slices each headline batch owns, for a given batch count. */
 export function headlineBatchAngles(context: CopyContext, batches: number): string[][] {
-  return splitAngles(headlineAngles(context.objective, context.businessKind), batches);
+  return splitAngles(
+    headlineAngles(context.objective, context.businessKind, hasThinEvidence(context)),
+    batches,
+  );
 }
