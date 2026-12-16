@@ -3,7 +3,7 @@
 
 client_id = "610a74ca458fbe44d0f061616fbaf379"
 name = "AdsPilot App"
-application_url = "https://adpilot-shopify-app.vercel.app"
+application_url = "https://adpilot-app1.vercel.app"
 embedded = true
 
 [access_scopes]
@@ -11,7 +11,7 @@ embedded = true
 scopes = "read_products"
 
 [auth]
-redirect_urls = [ "https://adpilot-shopify-app.vercel.app/api/auth" ]
+redirect_urls = [ "https://adpilot-app1.vercel.app/api/auth" ]
 
 [webhooks]
 # F4: latest stable Admin API as of 2026-12-04 (2027-01 is only a release candidate).
