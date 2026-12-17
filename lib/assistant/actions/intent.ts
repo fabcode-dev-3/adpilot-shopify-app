@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../../ui/features";
 import { z } from "zod";
 import { ANSWER_SYSTEM_PROMPT } from "../answer/prompt";
 
@@ -83,6 +84,9 @@ export interface ActionIntent {
 
 export function detectActionIntent(question: string): ActionIntent {
   const kinds = new Set<IntentKind>();
+  // Every guided action is a Meta one. Meta Ads is switched off (lib/ui/features.ts), so the
+  // assistant is read-only: no request is ever treated as an action to propose.
+  if (!META_ADS_ENABLED) return { requested: false, kinds };
   if (!REQUEST.test(question)) return { requested: false, kinds };
   // "unpause" contains "pause": decide resume first and strip it before the pause test.
   if (RESUME.test(question)) kinds.add("resume");
@@ -122,11 +126,11 @@ export function parseModelAction(raw: unknown): ParsedModelAction {
 // ── the system prompt, when actions are on the table ────────────────────────
 
 const READ_ONLY_RULE =
-  "6. You are read-only. You cannot pause, resume, launch, change budgets, edit ads or apply recommendations, and you must never say or imply that you did. You may explain what the user could do themselves in AdsPilot.";
+  "6. You are read-only. You cannot pause, resume, launch, change budgets, edit ads or apply recommendations, and you must never say or imply that you did. You may explain what the user could do themselves in AutoAds AI.";
 const READ_ONLY_REPLY = 'Reply with JSON only: {"answer": "..."}';
 
 const ACTION_RULE =
-  "6. You cannot change anything yourself, and you must never say or imply that anything was changed. When — and only when — the user in <question> DIRECTLY asks you to perform one of the actions listed under \"Actions\", put it in \"action\". AdsPilot validates it and asks the user to confirm before anything is sent. A question, a request for advice (\"should I…?\") or an explanation gets \"action\": null.";
+  "6. You cannot change anything yourself, and you must never say or imply that anything was changed. When — and only when — the user in <question> DIRECTLY asks you to perform one of the actions listed under \"Actions\", put it in \"action\". AutoAds AI validates it and asks the user to confirm before anything is sent. A question, a request for advice (\"should I…?\") or an explanation gets \"action\": null.";
 
 const ACTION_SECTION = [
   "",

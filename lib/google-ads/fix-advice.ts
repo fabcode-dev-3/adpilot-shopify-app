@@ -21,10 +21,10 @@ export function buildAdvicePrompt(input: { campaignType: string; issues: readonl
     .slice(0, 8)
     .map((i) => `- reason: ${i.code ?? "unknown"}; part: ${i.part.replace(/_/g, " ")}; field: ${(i.field ?? "unknown").replace(/_/g, " ")}`);
   return [
-    `Google Ads refused a ${typeName} campaign that someone built in a tool called AdsPilot. Google gave these reasons, each with the part and field it found the problem in:`,
+    `Google Ads refused a ${typeName} campaign that someone built in a tool called AutoAds AI. Google gave these reasons, each with the part and field it found the problem in:`,
     ...lines,
     "",
-    "Write 2 or 3 short sentences, in plain words for someone who has never run an ad, saying what is probably wrong and what they should look at or change in AdsPilot (the campaign name, budget, keywords, ad groups, ad copy, product feed label or target market).",
+    "Write 2 or 3 short sentences, in plain words for someone who has never run an ad, saying what is probably wrong and what they should look at or change in AutoAds AI (the campaign name, budget, keywords, ad groups, ad copy, product feed label or target market).",
     "Rules: do not give any number, amount, price or percentage. Do not include links. Do not say you changed anything. Do not promise this will fix it; say it is the most likely cause.",
     'Answer only with JSON: {"advice": "..."}',
   ].join("\n");

@@ -67,7 +67,7 @@ export function ReportTable({ days, currency }: { days: ReportDay[]; currency: s
       <s-text color="subdued">
         {NO_VALUE} means that figure was not part of the read, not that it was zero. Days absent
         from this table were never read. There is deliberately no totals row: summing across gaps
-        would produce a number AdsPilot cannot stand behind.
+        would produce a number AutoAds AI cannot stand behind.
       </s-text>
     </s-stack>
   );

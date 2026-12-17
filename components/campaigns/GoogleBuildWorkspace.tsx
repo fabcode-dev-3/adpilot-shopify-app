@@ -463,12 +463,12 @@ export function CopyPanel({
 
   const title = isYoutube ? "YouTube ad text" : isLocal ? "Performance Max text" : isApp ? "App ad" : "Responsive search ad";
   const description = isYoutube
-    ? `Shown with your video on YouTube: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters, ${longLimits.min}–${longLimits.max} long headlines of ${longLimits.chars}, and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AdsPilot refuses a line over the limit rather than trimming your words.`
+    ? `Shown with your video on YouTube: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters, ${longLimits.min}–${longLimits.max} long headlines of ${longLimits.chars}, and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AutoAds AI refuses a line over the limit rather than trimming your words.`
     : isLocal
-    ? `Google builds ads for Search, Maps, YouTube and more from these lines and your images: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters, ${LOCAL_MIN_LONG_HEADLINES}–${LOCAL_MAX_LONG_HEADLINES} long headlines of ${LOCAL_LONG_HEADLINE_MAX_CHARS}, and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AdsPilot refuses a line over the limit rather than trimming your words.`
+    ? `Google builds ads for Search, Maps, YouTube and more from these lines and your images: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters, ${LOCAL_MIN_LONG_HEADLINES}–${LOCAL_MAX_LONG_HEADLINES} long headlines of ${LOCAL_LONG_HEADLINE_MAX_CHARS}, and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AutoAds AI refuses a line over the limit rather than trimming your words.`
     : isApp
-    ? `Google builds your app ads from these lines and your app's store listing: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AdsPilot refuses a line over the limit rather than trimming your words.`
-    : `Google assembles every search from these assets: up to ${MAX_HEADLINES} headlines of ${MAX_HEADLINE_CHARS} characters and ${MAX_DESCRIPTIONS} descriptions of ${MAX_DESCRIPTION_CHARS}. It refuses the whole ad for one asset over the limit, so AdsPilot refuses it here rather than trimming your words.`;
+    ? `Google builds your app ads from these lines and your app's store listing: ${limits.minHeadlines}–${limits.maxHeadlines} headlines of ${limits.headlineChars} characters and ${limits.minDescriptions}–${limits.maxDescriptions} descriptions of ${limits.descriptionChars}. AutoAds AI refuses a line over the limit rather than trimming your words.`
+    : `Google assembles every search from these assets: up to ${MAX_HEADLINES} headlines of ${MAX_HEADLINE_CHARS} characters and ${MAX_DESCRIPTIONS} descriptions of ${MAX_DESCRIPTION_CHARS}. It refuses the whole ad for one asset over the limit, so AutoAds AI refuses it here rather than trimming your words.`;
 
   const editors = (
     <s-stack gap="large">
@@ -649,7 +649,7 @@ export function CopyPanel({
           <s-banner tone="success" heading="Ad copy saved and validated">
             <s-paragraph>
               Validated against Google&rsquo;s asset rules — counts, character limits, duplicates and banned characters
-              — by AdsPilot. That is a LOCAL check: Google itself has not seen this copy yet. Final Google Ads
+              — by AutoAds AI. That is a LOCAL check: Google itself has not seen this copy yet. Final Google Ads
               validation happens when you launch.
             </s-paragraph>
           </s-banner>
@@ -902,7 +902,7 @@ function LaunchPanel({
       <s-stack gap="base">
         <s-stack direction="inline" gap="small-200" alignItems="center">
           <s-text color="subdued">
-            AdsPilot shows you the whole campaign before it creates anything, and creates it paused.
+            AutoAds AI shows you the whole campaign before it creates anything, and creates it paused.
           </s-text>
           {notReadyYet ? <s-badge tone="warning">Not ready yet</s-badge> : null}
           <StageBadge platform="google" stage={stage} />
@@ -912,7 +912,7 @@ function LaunchPanel({
           <s-banner tone="success" heading="This build has been launched">
             <s-paragraph>
               The campaign exists on the Google Ads account and was created paused. Resume it in Google Ads when you
-              are ready for it to spend — AdsPilot will not do that for you.
+              are ready for it to spend — AutoAds AI will not do that for you.
             </s-paragraph>
           </s-banner>
         ) : (

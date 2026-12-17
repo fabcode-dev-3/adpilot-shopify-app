@@ -409,7 +409,7 @@ export function AdMediaPanel({
 
             {productImages.length === 0 ? (
               <s-paragraph>
-                This product has no usable photo in your synced catalogue — AdsPilot keeps only
+                This product has no usable photo in your synced catalogue — AutoAds AI keeps only
                 images your store serves over https. Add one in Shopify and sync again, or make
                 an image with AI below.
               </s-paragraph>

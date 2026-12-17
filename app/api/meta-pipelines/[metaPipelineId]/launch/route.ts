@@ -102,7 +102,7 @@ export async function GET(request: Request, ctx: Ctx) {
   // ── THE AUTHORITATIVE READINESS, BEFORE META'S METERED CHECK ────────────
   //
   // Free — database reads and a dry-run plan — and it goes first for that
-  // reason: an ad AdsPilot already knows cannot launch must not cost a
+  // reason: an ad AutoAds AI already knows cannot launch must not cost a
   // validate-only Graph call to be told so. The SAME result the preview renders
   // and the POST enforces, returned structured so the screen can route each
   // blocker to its step.
@@ -242,11 +242,11 @@ export async function POST(request: Request, ctx: Ctx) {
   // rendered, and the data can change between a render and a press. So the
   // SAME readiness the preview showed is re-run now, BEFORE the enqueue: nothing
   // is claimed, no stage is advanced, and nothing reaches the merchant's Meta
-  // account for an ad AdsPilot knows it cannot send. The worker runs it again
+  // account for an ad AutoAds AI knows it cannot send. The worker runs it again
   // immediately before its first Meta mutation.
   //
   // It is deliberately NOT a Meta claim. Meta reviews an ad after submission;
-  // this is AdsPilot declining to submit.
+  // this is AutoAds AI declining to submit.
   const readiness = await checkMetaLaunchReadiness({
     workspaceId: workspace._id,
     metaPipelineId,
@@ -279,7 +279,7 @@ export async function POST(request: Request, ctx: Ctx) {
   // ── META'S OWN VALIDATE-ONLY CHECK, BEFORE THE ENQUEUE ──────────────────
   //
   // The same check "Validate with Meta" runs (campaign + ad creative, validate
-  // only — nothing is created). AdsPilot's readiness cannot see a refusal only
+  // only — nothing is created). AutoAds AI's readiness cannot see a refusal only
   // Meta can make — the 2026-09-24 launch passed readiness, created the
   // campaign and the ad set, and was then refused the ad creative (#200/1487194,
   // a Page permission). Run here, that refusal is a 409 with the blocker before
@@ -373,7 +373,7 @@ export async function POST(request: Request, ctx: Ctx) {
       message: already
         ? "Launch request accepted. Part of this campaign was created by an earlier attempt; " +
           "the run reuses it and creates only what is missing. Everything stays PAUSED."
-        : "Launch request accepted. AdsPilot is now creating the campaign, ad set and ad on " +
+        : "Launch request accepted. AutoAds AI is now creating the campaign, ad set and ad on " +
           "Meta, all PAUSED — this is not a result yet.",
     },
     { status: 202 },

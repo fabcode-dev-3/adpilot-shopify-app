@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -68,7 +69,7 @@ function fakes(answer = "Here is what I can see.") {
 const factsOf = (prompt: string) => prompt.slice(prompt.indexOf("<facts>"), prompt.indexOf("</facts>"));
 
 const PAGE: PageSnapshot = {
-  title: "Keywords · AdsPilot",
+  title: "Keywords · AutoAds AI",
   headings: ["Keyword research"],
   alerts: [],
   fields: [
@@ -125,7 +126,7 @@ test("a follow-up message carries its own page snapshot, and with none the promp
   assert.match(factsOf(calls[1]!.prompt), /Brand new visible text/);
 });
 
-test("an action request never sees the page, so a change is never proposed from screen text", async () => {
+metaTest("an action request never sees the page, so a change is never proposed from screen text", async () => {
   const { calls, deps } = fakes();
   const r = await startConversation(
     A,
@@ -166,7 +167,7 @@ test("an answer built on a screen that shows live platform figures is returned b
   assert.equal(answer.content, WITHHELD_EXTERNAL_TEXT);
 });
 
-test("a build page's answer, which shows only AdsPilot's own data, is stored normally", async () => {
+test("a build page's answer, which shows only AutoAds AI's own data, is stored normally", async () => {
   const { deps } = fakes("Add the product names you sell.");
   const r = await startConversation(A, USER, { content: "What should I add?", context: { pagePath: KEYWORDS_PATH }, page: PAGE }, deps, NOW);
   assert.ok(r.ok);

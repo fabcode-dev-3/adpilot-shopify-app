@@ -188,7 +188,7 @@ export function GroupPolicyReviewPanel({
           <s-grid gridTemplateColumns="@container (inline-size > 560px) 1fr auto, 1fr" gap="small-200" alignItems="start">
             <s-text color="subdued">
               Every checkable claim in each ad group&rsquo;s copy and in the campaign&rsquo;s extensions
-              is traced back to your own website. Anything AdsPilot cannot trace is flagged rather than
+              is traced back to your own website. Anything AutoAds AI cannot trace is flagged rather than
               sent. Google runs its own review after launch.
             </s-text>
             <s-stack direction="inline" gap="small-200" alignItems="center">

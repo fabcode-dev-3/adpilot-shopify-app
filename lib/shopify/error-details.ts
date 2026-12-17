@@ -69,7 +69,7 @@ export class ShopifyGraphqlError extends Error {
 const RECONNECT: ClassifiedShopifyError = {
   code: "invalid_grant",
   message:
-    "This store's connection is no longer valid — it usually means AdsPilot was " +
+    "This store's connection is no longer valid — it usually means AutoAds AI was " +
     "uninstalled from Shopify, or the store's access was revoked. Reconnect it to sync " +
     "products again. Nothing about your campaigns changed.",
   requiresReconnect: true,
@@ -85,7 +85,7 @@ export function classifyShopifyError(err: unknown): ClassifiedShopifyError {
       return {
         code: "insufficient_scope",
         message:
-          "AdsPilot does not have permission to read this store's products. Reconnect the " +
+          "AutoAds AI does not have permission to read this store's products. Reconnect the " +
           "store to grant it.",
         requiresReconnect: true,
         retryable: false,
@@ -116,7 +116,7 @@ export function classifyShopifyError(err: unknown): ClassifiedShopifyError {
       return {
         code: "permission_denied",
         message:
-          "This store refused the request. AdsPilot may no longer be installed, or may not " +
+          "This store refused the request. AutoAds AI may no longer be installed, or may not " +
           "have permission to read products.",
         requiresReconnect: true,
         retryable: false,

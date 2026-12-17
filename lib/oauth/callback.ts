@@ -87,7 +87,7 @@ function plainRefusal(cookies: string[]): Response {
   const headers = new Headers({ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
   return new Response(
-    "This connection link is not valid. Open AdsPilot from your Shopify admin and start the connection again from Settings.",
+    "This connection link is not valid. Open AutoAds AI from your Shopify admin and start the connection again from Settings.",
     { status: 400, headers },
   );
 }

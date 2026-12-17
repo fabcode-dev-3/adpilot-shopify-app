@@ -15,6 +15,7 @@ import { StoreKnowledgePanel } from "@/components/store/StoreKnowledgePanel";
 import { ShopifyProductsPanel } from "@/components/settings/ShopifyProductsPanel";
 import { GoogleConnectionPanel } from "@/components/settings/GoogleConnectionPanel";
 import { MetaConnectionPanel } from "@/components/settings/MetaConnectionPanel";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 
@@ -49,7 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     if (result.reason === "retry_session") redirect(bounceUrl("/app/settings", sp));
     return (
       <s-page heading="Settings">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -73,7 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   const googleChosen = google !== null && google.customerId.length > 0;
   const metaComplete = Boolean(meta?.adAccountId && meta?.pageId);
-  const hasAdConnection = google !== null || meta !== null;
+  const hasAdConnection = google !== null || (META_ADS_ENABLED && meta !== null);
 
   const overview = [
     {
@@ -94,7 +95,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       tone: merchantTone(googleView.merchant.state),
       detail: google?.merchantCenterId ? google.merchantCenterId : "Optional · Shopping and Performance Max",
     },
-    {
+    ...(!META_ADS_ENABLED ? [] : [{
       href: "#meta-ads",
       label: "Meta Ads",
       status: metaView.headline,
@@ -104,7 +105,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         connected: metaComplete && !metaView.needsAttention,
       }),
       detail: meta?.accountName ?? meta?.adAccountId ?? "Optional · independent of Google",
-    },
+    }]),
     sync.connected
       ? {
           href: "#products",
@@ -186,9 +187,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <s-box id="google-ads">
           <GoogleConnectionPanel connection={google} view={googleView} />
         </s-box>
-        <s-box id="meta-ads">
-          <MetaConnectionPanel connection={meta} view={metaView} />
-        </s-box>
+        {META_ADS_ENABLED ? (
+          <s-box id="meta-ads">
+            <MetaConnectionPanel connection={meta} view={metaView} />
+          </s-box>
+        ) : null}
       </s-stack>
       <s-section>
         <s-paragraph>
@@ -200,25 +203,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </s-section>
 
       {/* THE UNINSTALL WARNING (S5), permanent: no UI runs at the moment of uninstall. */}
-      <s-section heading="Before you uninstall AdsPilot">
+      <s-section heading="Before you uninstall AutoAds AI">
         <s-banner tone="warning" heading="Uninstalling does not stop your ads">
           <s-stack gap="small-200">
             <s-paragraph>
-              Uninstalling AdsPilot destroys its Google and Meta authorizations immediately. After that, AdsPilot can no
+              Uninstalling AutoAds AI destroys its {META_ADS_ENABLED ? "Google and Meta authorizations" : "Google authorization"} immediately. After that, AutoAds AI can no
               longer pause a campaign or change its budget.
             </s-paragraph>
             {hasAdConnection ? (
               <s-paragraph>
                 <s-text type="strong">
-                  Any campaign that is running keeps running and keeps spending money on Google or Meta. Pause anything
-                  you want stopped before uninstalling — or do it later in Google Ads or Meta directly.
+                  Any campaign that is running keeps running and keeps spending money on {META_ADS_ENABLED ? "Google or Meta" : "Google"}. Pause anything
+                  you want stopped before uninstalling — or do it later in {META_ADS_ENABLED ? "Google Ads or Meta" : "Google Ads"} directly.
                 </s-text>
               </s-paragraph>
             ) : null}
             <s-paragraph>
-              Your AdsPilot data for this store is deleted when Shopify asks for it (normally 48 hours after uninstalling),
-              and at the latest 25 days after. If you reinstall before then, your data is still there, but Google and
-              Meta must be connected again.
+              Your AutoAds AI data for this store is deleted when Shopify asks for it (normally 48 hours after uninstalling),
+              and at the latest 25 days after. If you reinstall before then, your data is still there, but {META_ADS_ENABLED ? "Google and Meta" : "Google Ads"} must be connected again.
             </s-paragraph>
           </s-stack>
         </s-banner>

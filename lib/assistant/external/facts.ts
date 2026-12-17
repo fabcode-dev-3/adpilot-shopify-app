@@ -65,7 +65,7 @@ export function buildExternalFactSheet(input: {
   const platformName = platform === "google" ? "Google Ads" : "Meta";
   const included: string[] = [];
   const out: string[] = [
-    `Data as of ${now.toISOString().slice(0, 10)}. Everything below was read LIVE from ${platformName} just now, for this question, for a campaign that already exists on the connected ad account and was NOT created in AdsPilot. AdsPilot did not save any of it, and its status is as ${platformName} reports it right now.`,
+    `Data as of ${now.toISOString().slice(0, 10)}. Everything below was read LIVE from ${platformName} just now, for this question, for a campaign that already exists on the connected ad account and was NOT created in AutoAds AI. AutoAds AI did not save any of it, and its status is as ${platformName} reports it right now.`,
   ];
 
   // ── the campaign ──
@@ -131,10 +131,10 @@ export function buildExternalFactSheet(input: {
     for (const e of f.errors) out.push("", `NOT INCLUDED — ${e}`);
 
     // ── recommendations ──
-    out.push("", "## RECOMMENDATIONS (advice only — AdsPilot has applied nothing)");
+    out.push("", "## RECOMMENDATIONS (advice only — AutoAds AI has applied nothing)");
     if (!f.report) {
       out.push(
-        "No rule-based recommendations were run for this campaign: which figure to judge depends on the campaign's objective, which AdsPilot does not know for a campaign it did not create.",
+        "No rule-based recommendations were run for this campaign: which figure to judge depends on the campaign's objective, which AutoAds AI does not know for a campaign it did not create.",
       );
     } else {
       included.push("Recommendations");
@@ -161,10 +161,10 @@ export function buildExternalFactSheet(input: {
 
 /** How this answer should be shaped. One short rule set — the question decides the rest. */
 export const EXTERNAL_ANSWER_FORMAT = [
-  "This is a campaign that already exists on the ad account and was not created in AdsPilot; its figures were read live for this question.",
+  "This is a campaign that already exists on the ad account and was not created in AutoAds AI; its figures were read live for this question.",
   "Lead with the direct answer. Copy numbers exactly as written; do not compute new ones.",
-  "Recommendations come ONLY from the RECOMMENDATIONS section, and are advice — say that, and that AdsPilot has applied nothing. If that section says none were run, say so plainly rather than inventing any.",
-  "If a figure is 'not reported', or a part is UNAVAILABLE, say AdsPilot does not have it and why.",
+  "Recommendations come ONLY from the RECOMMENDATIONS section, and are advice — say that, and that AutoAds AI has applied nothing. If that section says none were run, say so plainly rather than inventing any.",
+  "If a figure is 'not reported', or a part is UNAVAILABLE, say AutoAds AI does not have it and why.",
   "End with one source line: which platform, that it was read live just now, and the window it covers.",
 ].join("\n");
 
@@ -196,7 +196,7 @@ export function buildExistingListSection(input: {
   const out: string[] = [
     "",
     "## EXISTING CAMPAIGNS ON THE CONNECTED AD ACCOUNT(S)",
-    `Read LIVE just now for this question (${input.now.toISOString().slice(0, 10)}). AdsPilot did not save any of it, and the statuses and figures below are as the platform reports them right now — unlike the saved AdsPilot sections elsewhere in these facts. A campaign marked 'created in AdsPilot: yes' is also described in the saved sections; do not count it twice.`,
+    `Read LIVE just now for this question (${input.now.toISOString().slice(0, 10)}). AutoAds AI did not save any of it, and the statuses and figures below are as the platform reports them right now — unlike the saved AutoAds AI sections elsewhere in these facts. A campaign marked 'created in AutoAds AI: yes' is also described in the saved sections; do not count it twice.`,
   ];
   const included: string[] = [];
   let hasLiveRows = false;
@@ -218,7 +218,7 @@ export function buildExistingListSection(input: {
     }
     hasLiveRows = true;
     out.push(
-      `Window for the figures: the last ${result.windowDays} days. (name | created in AdsPilot | status | type or objective | daily budget | spend | impressions | clicks | conversions or purchases)`,
+      `Window for the figures: the last ${result.windowDays} days. (name | created in AutoAds AI | status | type or objective | daily budget | spend | impressions | clicks | conversions or purchases)`,
     );
     for (const row of result.rows.slice(0, MAX_LIST_ROWS)) {
       const m = row.metrics;
@@ -246,7 +246,7 @@ export function buildExistingListSection(input: {
 
 /** How to shape an answer that lists existing campaigns. */
 export const EXISTING_LIST_ANSWER_FORMAT = [
-  "The facts include the campaigns that already exist on the connected ad account(s), read live. Include them when the question is about the user's campaigns, not only the ones built in AdsPilot.",
+  "The facts include the campaigns that already exist on the connected ad account(s), read live. Include them when the question is about the user's campaigns, not only the ones built in AutoAds AI.",
   "When listing campaigns across both, use a table: name, platform, status, daily budget, spend. Copy the values exactly; do not add or compute totals.",
-  "Say which campaigns were created in AdsPilot and which were not, and that the existing ones were read live and are not saved by AdsPilot.",
+  "Say which campaigns were created in AutoAds AI and which were not, and that the existing ones were read live and are not saved by AutoAds AI.",
 ].join("\n");

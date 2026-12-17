@@ -418,7 +418,7 @@ export function AssistantWorkspace({ workspaceName, from }: { workspaceName: str
       // A dropped connection says nothing about what the server did: re-read the
       // conversation so the card shows the ACTUAL outcome rather than a guess.
       if (err instanceof TypeError || !message) {
-        setError({ message: "The connection dropped before AdsPilot answered, so this shows the latest saved state. Nothing is retried.", retry: null });
+        setError({ message: "The connection dropped before AutoAds AI answered, so this shows the latest saved state. Nothing is retried.", retry: null });
         await selectConversation(conversationId, { keepError: true });
       } else {
         setError({ message, retry: null });

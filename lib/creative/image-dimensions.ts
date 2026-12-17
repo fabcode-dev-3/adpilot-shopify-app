@@ -4,7 +4,7 @@
 // ── WHY THIS EXISTS, AND WHY IT IS NOT `sharp` ──
 //
 // Phase 4A could store a merchant's own product photograph but could say nothing
-// about its shape, so `checkAdMedia` emitted a standing "AdsPilot does not know
+// about its shape, so `checkAdMedia` emitted a standing "AutoAds AI does not know
 // this image's shape" and the placement rules simply did not apply to it. The
 // shape is knowable: it is in the first few dozen bytes of the file.
 //

@@ -14,6 +14,7 @@ import { SearchableSelect } from "@/components/polaris/SearchableSelect";
 import { FeedLabelHelp } from "./FeedLabelHelp";
 import type { GlossaryId } from "@/lib/ui/glossary";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ported from the SaaS `components/campaigns/CreateCampaignWizard.tsx` (Phase 7). Same exports
@@ -148,7 +149,9 @@ export function CreateCampaignWizard({
   const appCapability = appPromotion;
   const metaCaps = capabilities.filter((capability) => capability.platform === "meta");
 
-  const [platform, setPlatform] = useState<Platform | null>(initialPlatform);
+  // Meta Ads is switched off (lib/ui/features.ts): Google is the only platform, so it is chosen
+  // from the start and there is nothing to change it to.
+  const [platform, setPlatform] = useState<Platform | null>(META_ADS_ENABLED ? initialPlatform : "google");
   const [type, setType] = useState<string | null>(null);
 
   const [name, setName] = useState("");
@@ -245,7 +248,7 @@ export function CreateCampaignWizard({
                   },
           },
           // Shown as Google shows them, and DISABLED: each needs a campaign
-          // type AdsPilot has not built (see UPCOMING_GOOGLE_OBJECTIVES).
+          // type AutoAds AI has not built (see UPCOMING_GOOGLE_OBJECTIVES).
           ...UPCOMING_GOOGLE_OBJECTIVES.map((upcoming) => ({
             objective: upcoming.key,
             label: upcoming.label,
@@ -407,8 +410,12 @@ export function CreateCampaignWizard({
       <s-section heading="1. Choose a platform">
         <s-stack gap="base">
           <s-stack direction="inline" justifyContent="space-between" alignItems="center" gap="small-300">
-            <s-text color="subdued">Google and Meta are connected separately and neither depends on the other.</s-text>
-            {platform ? (
+            <s-text color="subdued">
+              {META_ADS_ENABLED
+                ? "Google and Meta are connected separately and neither depends on the other."
+                : "Campaigns are built on your connected Google Ads account."}
+            </s-text>
+            {platform && META_ADS_ENABLED ? (
               <s-button
                 variant="tertiary"
                 onClick={() => {
@@ -430,14 +437,16 @@ export function CreateCampaignWizard({
                 totalCount={googleCaps.length}
                 onSelect={() => choosePlatform("google")}
               />
-              <PlatformOption
-                icon="social-ad"
-                title="Meta Ads"
-                body="Facebook and Instagram ads. You set the campaign, then the ad set, then write the ad — with AI to help on the ad itself."
-                availableCount={metaCaps.filter((capability) => capability.available).length}
-                totalCount={metaCaps.length}
-                onSelect={() => choosePlatform("meta")}
-              />
+              {META_ADS_ENABLED ? (
+                <PlatformOption
+                  icon="social-ad"
+                  title="Meta Ads"
+                  body="Facebook and Instagram ads. You set the campaign, then the ad set, then write the ad — with AI to help on the ad itself."
+                  availableCount={metaCaps.filter((capability) => capability.available).length}
+                  totalCount={metaCaps.length}
+                  onSelect={() => choosePlatform("meta")}
+                />
+              ) : null}
             </s-grid>
           ) : (
             <s-stack direction="inline" gap="small-200" alignItems="center">
@@ -455,8 +464,10 @@ export function CreateCampaignWizard({
             <s-stack direction="inline" justifyContent="space-between" alignItems="center" gap="small-300">
               <s-text color="subdued">
                 {platform === "google"
-                  ? "Unavailable types show what they are waiting for. Search never needs Merchant Center or Meta."
-                  : "Meta ads are a single campaign type in AdsPilot today."}
+                  ? META_ADS_ENABLED
+                    ? "Unavailable types show what they are waiting for. Search never needs Merchant Center or Meta."
+                    : "Unavailable types show what they are waiting for. Search never needs Merchant Center."
+                  : "Meta ads are a single campaign type in AutoAds AI today."}
               </s-text>
               {type && platform === "google" ? (
                 <s-button variant="tertiary" onClick={() => setType(null)}>
@@ -513,7 +524,7 @@ export function CreateCampaignWizard({
               <s-text-field
                 label="Campaign name"
                 required
-                details="Only you see this. It is also the name AdsPilot gives the campaign on the platform."
+                details="Only you see this. It is also the name AutoAds AI gives the campaign on the platform."
                 error={fieldError.name ?? undefined}
                 value={name}
                 onInput={(e) => setName(e.currentTarget.value)}
@@ -539,7 +550,7 @@ export function CreateCampaignWizard({
                           // evidence it does not have.
                           objectiveHint.recommended && objectiveHint.reason
                           ? `✨ ${objectiveHint.reason} Website traffic always works; Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch.`
-                          : "Website traffic always works. Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch — AdsPilot does not read your account just to render this form."
+                          : "Website traffic always works. Sales and Leads bid for conversions, so they are checked against this account's conversion tracking when you launch — AutoAds AI does not read your account just to render this form."
                         : "Website traffic launches with no extra setup. Anything a chosen objective still needs is shown below the form."
                     }
                   >
@@ -567,7 +578,7 @@ export function CreateCampaignWizard({
                           !option.availability.available
                             ? platform === "meta"
                               ? " — not supported on Meta yet"
-                              : " — not available in AdsPilot yet"
+                              : " — not available in AutoAds AI yet"
                             : option.prerequisite
                               ? " — needs setup before launch"
                               : ""
@@ -659,7 +670,7 @@ export function CreateCampaignWizard({
               {isYoutube ? (
                 <>
                   <s-paragraph color="subdued">
-                    Google&rsquo;s API cannot create a YouTube Video campaign, so AdsPilot builds a{" "}
+                    Google&rsquo;s API cannot create a YouTube Video campaign, so AutoAds AI builds a{" "}
                     <s-text type="strong">Demand Gen campaign shown on YouTube only</s-text> (in-stream, in-feed and
                     Shorts). It <s-text type="strong">bids for clicks</s-text>, not for views or reach. You will write
                     the headlines next and add your logo; the picture is your video.
@@ -692,7 +703,7 @@ export function CreateCampaignWizard({
                     On Google, Local store visits runs as a <s-text type="strong">Performance Max</s-text> campaign
                     aimed at your stores. It uses no keywords. You will write the headlines next and add a landscape
                     image, a square image and your logo. Google takes your store locations from the{" "}
-                    <s-text type="strong">Google Business Profile linked in Google Ads</s-text> — AdsPilot checks that
+                    <s-text type="strong">Google Business Profile linked in Google Ads</s-text> — AutoAds AI checks that
                     before it launches.
                   </s-paragraph>
                   <s-text-field

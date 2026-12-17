@@ -135,7 +135,7 @@ test("AN AD SET NOBODY SAVED SAYS THE DEFAULTS ARE OURS", () => {
   const audience = built.sections.find((section) => section.id === "audience");
   assert.match(
     audience?.rows.find((row) => row.label === "Ages")?.note ?? "",
-    /AdsPilot defaults/,
+    /AutoAds AI defaults/,
   );
 });
 

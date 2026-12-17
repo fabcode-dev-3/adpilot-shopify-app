@@ -140,7 +140,7 @@ export function buildLaunchReview(input: {
     warnings.push({
       area: "ad_set",
       title: "Default audience",
-      detail: "No ad set was saved, so AdsPilot's defaults are used — ages 18–65, all genders, automatic placements.",
+      detail: "No ad set was saved, so AutoAds AI's defaults are used — ages 18–65, all genders, automatic placements.",
     });
   }
   for (const warning of input.adSetWarnings) {
@@ -216,7 +216,7 @@ const STEP_FIELD: Readonly<Record<string, string>> = {
 export function metaRefusalFindings(refusal: MetaLaunchRefusal): ReadinessFinding[] {
   const why =
     "Meta refused this in a validation pass. Launching now would create part of the " +
-    "campaign and then stop — so AdsPilot does not launch it. Nothing has been created.";
+    "campaign and then stop — so AutoAds AI does not launch it. Nothing has been created.";
   if (refusal.code === "plan_invalid") {
     return refusal.problems.map((problem) => ({
       area: "meta" as const,
@@ -236,7 +236,7 @@ export function metaRefusalFindings(refusal: MetaLaunchRefusal): ReadinessFindin
       field: finding.field,
       problem: finding.problem,
       why:
-        "Meta reports this about the ad account or the Page this campaign uses. AdsPilot " +
+        "Meta reports this about the ad account or the Page this campaign uses. AutoAds AI " +
         "checked it before creating anything, so nothing has been created.",
       step: "connection" as const,
       source: "meta" as const,
@@ -328,7 +328,7 @@ export function launchReadiness(input: {
       // step has finished, or when one fails.
       tone: "neutral",
       explanation:
-        "Request accepted. AdsPilot is creating the campaign, ad set and ad on Meta, all paused — this is not a result yet. It updates here when every step has finished, or names the step that failed.",
+        "Request accepted. AutoAds AI is creating the campaign, ad set and ad on Meta, all paused — this is not a result yet. It updates here when every step has finished, or names the step that failed.",
       canLaunch: false,
       disabledReason: "A launch is already running.",
     };

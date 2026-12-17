@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -203,7 +204,7 @@ const decide = (w: ReturnType<typeof world>, proposalId: string, decision: "conf
 
 // ── confirmation is required ────────────────────────────────────────────────
 
-test("a proposal EXECUTES NOTHING: it is persisted as `proposed`, with a deterministic summary", async () => {
+metaTest("a proposal EXECUTES NOTHING: it is persisted as `proposed`, with a deterministic summary", async () => {
   const w = world();
   const out = await propose(w, "Pause this campaign", { type: "meta_pause_campaign" });
   assert.equal(out.kind, "proposed");
@@ -220,7 +221,7 @@ test("a proposal EXECUTES NOTHING: it is persisted as `proposed`, with a determi
 
 // ── successful delegation ───────────────────────────────────────────────────
 
-test("CONFIRM delegates to the existing action ONCE, with this workspace, target and user; verified; audited", async () => {
+metaTest("CONFIRM delegates to the existing action ONCE, with this workspace, target and user; verified; audited", async () => {
   const w = world();
   const out = await propose(w, "please pause it", { type: "meta_pause_campaign" });
   assert.equal(out.kind, "proposed");
@@ -239,7 +240,7 @@ test("CONFIRM delegates to the existing action ONCE, with this workspace, target
   assert.doesNotMatch(JSON.stringify(result.proposal), /m-camp-a|targetFingerprint|user-1/);
 });
 
-test("a BUDGET proposal needs the amount the user typed, and confirms through the budget action with it", async () => {
+metaTest("a BUDGET proposal needs the amount the user typed, and confirms through the budget action with it", async () => {
   const w = world();
   const out = await propose(w, "Set the daily budget to 600", { type: "meta_set_daily_budget", dailyBudget: "600" });
   assert.equal(out.kind, "proposed");
@@ -250,7 +251,7 @@ test("a BUDGET proposal needs the amount the user typed, and confirms through th
   assert.equal(result.proposal.status, "executed");
 });
 
-test("APPLY RECOMMENDATION targets the ONE pending budget recommendation; two is ambiguous and refused", async () => {
+metaTest("APPLY RECOMMENDATION targets the ONE pending budget recommendation; two is ambiguous and refused", async () => {
   const w = world();
   const rec = (id: string) =>
     ({ _id: id, workspaceId: WS, campaignId: "m-camp-a", type: "budget_change", status: "pending", title: "Scale up", proposedChange: { kind: "daily_budget", fromMicros: 500_000_000, toMicros: 600_000_000, factor: 1.2 } }) as MetaRecommendationAttrs;
@@ -271,7 +272,7 @@ test("APPLY RECOMMENDATION targets the ONE pending budget recommendation; two is
 
 // ── failed delegation ───────────────────────────────────────────────────────
 
-test("a REFUSED or FAILED action is reported in its own words as `failed`, never as done", async () => {
+metaTest("a REFUSED or FAILED action is reported in its own words as `failed`, never as done", async () => {
   const w = world();
   w.ports.pause = async () => ({ ok: false, code: "account_mismatch", message: "This campaign does not belong to the ad account this workspace is connected to now, so nothing was sent to Meta.", httpStatus: 409 });
   await propose(w, "pause it", { type: "meta_pause_campaign" });
@@ -283,7 +284,7 @@ test("a REFUSED or FAILED action is reported in its own words as `failed`, never
   assert.equal(w.audits[0].outcome, "refused");
 });
 
-test("an action that THROWS is `failed` with an honest 'can't say' message, and is not retried", async () => {
+metaTest("an action that THROWS is `failed` with an honest 'can't say' message, and is not retried", async () => {
   const w = world();
   let n = 0;
   w.ports.resume = async () => {
@@ -303,7 +304,7 @@ test("an action that THROWS is `failed` with an honest 'can't say' message, and 
 
 // ── replay and duplicate confirmation ───────────────────────────────────────
 
-test("a REPLAYED confirmation is a 409 and runs nothing; two CONCURRENT confirmations run the action once", async () => {
+metaTest("a REPLAYED confirmation is a 409 and runs nothing; two CONCURRENT confirmations run the action once", async () => {
   const w = world();
   await propose(w, "pause this campaign", { type: "meta_pause_campaign" });
   const id = w.proposals[0]._id;
@@ -321,7 +322,7 @@ test("a REPLAYED confirmation is a 409 and runs nothing; two CONCURRENT confirma
   assert.equal(w.executes().length, 1);
 });
 
-test("CANCEL closes it; a later confirm is refused. A NEWER proposal supersedes the older one", async () => {
+metaTest("CANCEL closes it; a later confirm is refused. A NEWER proposal supersedes the older one", async () => {
   const w = world();
   await propose(w, "pause it", { type: "meta_pause_campaign" });
   const first = w.proposals[0]._id;
@@ -340,7 +341,7 @@ test("CANCEL closes it; a later confirm is refused. A NEWER proposal supersedes 
 
 // ── stale and invalid targets ───────────────────────────────────────────────
 
-test("a STALE proposal — the target moved since it was proposed — is refused at confirmation; nothing runs", async () => {
+metaTest("a STALE proposal — the target moved since it was proposed — is refused at confirmation; nothing runs", async () => {
   const w = world();
   await propose(w, "pause it", { type: "meta_pause_campaign" });
   w.campaigns[0].localStatus = "paused"; // e.g. paused from the stats page in between
@@ -362,7 +363,7 @@ test("a STALE proposal — the target moved since it was proposed — is refused
   assert.equal(w2.executes().length + w3.executes().length, 0);
 });
 
-test("an EXPIRED proposal is refused and closed; nothing runs", async () => {
+metaTest("an EXPIRED proposal is refused and closed; nothing runs", async () => {
   const w = world();
   await propose(w, "pause it", { type: "meta_pause_campaign" });
   const later = new Date(NOW.getTime() + PROPOSAL_TTL_MS + 1);
@@ -372,7 +373,7 @@ test("an EXPIRED proposal is refused and closed; nothing runs", async () => {
   assert.equal(w.executes().length, 0);
 });
 
-test("invalid requests are REFUSED before any proposal: removed, missing or narrower target, amount not typed, no change", async () => {
+metaTest("invalid requests are REFUSED before any proposal: removed, missing or narrower target, amount not typed, no change", async () => {
   const cases: { question: string; action: ModelAction; context?: AssistantContext; code: string; setup?: (w: ReturnType<typeof world>) => void }[] = [
     { question: "pause it", action: { type: "meta_pause_campaign" }, context: EMPTY_CONTEXT, code: "missing_target" },
     { question: "pause it", action: { type: "meta_pause_campaign" }, context: { ...META_CONTEXT, adSet: { id: "m-set-a", name: "Set" } }, code: "narrower_target" },
@@ -423,7 +424,7 @@ test("an UNSUPPORTED action is refused with what IS possible; nothing is persist
 
 // ── platform separation ─────────────────────────────────────────────────────
 
-test("PLATFORM SEPARATION: on a Google campaign every action is refused — no Meta read, no proposal, no call", async () => {
+metaTest("PLATFORM SEPARATION: on a Google campaign every action is refused — no Meta read, no proposal, no call", async () => {
   for (const action of [{ type: "meta_pause_campaign" }, { type: "unsupported" }] as ModelAction[]) {
     const w = world();
     const out = await propose(w, "pause this campaign", action, GOOGLE_CONTEXT);
@@ -439,7 +440,7 @@ test("PLATFORM SEPARATION: on a Google campaign every action is refused — no M
 
 // ── workspace isolation ─────────────────────────────────────────────────────
 
-test("WORKSPACE ISOLATION: another workspace's campaign is not a target, and another user or workspace cannot confirm", async () => {
+metaTest("WORKSPACE ISOLATION: another workspace's campaign is not a target, and another user or workspace cannot confirm", async () => {
   const w = world();
   // A context naming B's campaign (the resolver would already refuse it; the validator does too).
   const cross = await validateAction(w.ports, WS, { platform: "meta", campaignId: "m-camp-b", narrower: false }, { type: "meta_pause_campaign", dailyBudget: null }, "pause it");
@@ -471,7 +472,7 @@ async function crashMidAction(w: ReturnType<typeof world>, question = "pause it"
   return claimed._id;
 }
 
-test("CRASH RECOVERY: a stuck `executing` proposal is closed as interrupted after the threshold — NEVER re-run", async () => {
+metaTest("CRASH RECOVERY: a stuck `executing` proposal is closed as interrupted after the threshold — NEVER re-run", async () => {
   const w = world();
   const id = await crashMidAction(w);
 
@@ -500,7 +501,7 @@ test("CRASH RECOVERY: a stuck `executing` proposal is closed as interrupted afte
   assert.equal(w.audits.length, 1);
 });
 
-test("CRASH RECOVERY is scoped to THIS workspace's conversation, and never touches an open or settled proposal", async () => {
+metaTest("CRASH RECOVERY is scoped to THIS workspace's conversation, and never touches an open or settled proposal", async () => {
   const w = world();
   const id = await crashMidAction(w);
   const later = new Date(NOW.getTime() + STUCK_EXECUTION_MS + 1);
@@ -514,7 +515,7 @@ test("CRASH RECOVERY is scoped to THIS workspace's conversation, and never touch
   assert.equal(w2.proposals[0].status, "proposed");
 });
 
-test("a REAL result arriving after recovery still wins over 'interrupted' (the truth replaces the stand-in)", async () => {
+metaTest("a REAL result arriving after recovery still wins over 'interrupted' (the truth replaces the stand-in)", async () => {
   const w = world();
   await propose(w, "pause it", { type: "meta_pause_campaign" });
   const id = w.proposals[0]._id;

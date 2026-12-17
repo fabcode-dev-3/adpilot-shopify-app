@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../../ui/features";
 import {
   readExistingFacts,
   readExistingHeader,
@@ -59,7 +60,8 @@ export const productionExternalSources: ExternalSources = {
       );
     const [google, meta] = await Promise.all([
       args.platforms.google ? read("google") : Promise.resolve(null),
-      args.platforms.meta ? read("meta") : Promise.resolve(null),
+      // Meta Ads is switched off (lib/ui/features.ts): Meta is never read, not even live.
+      META_ADS_ENABLED && args.platforms.meta ? read("meta") : Promise.resolve(null),
     ]);
     return { google, meta };
   },

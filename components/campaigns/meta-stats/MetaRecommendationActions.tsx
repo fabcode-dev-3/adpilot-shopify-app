@@ -48,7 +48,7 @@ export function MetaRecommendationActions({
       setMessage(payload?.message ?? payload?.error ?? (res.ok ? "Recorded." : "That did not work."));
       startTransition(() => router.refresh());
     } catch {
-      setMessage("AdsPilot could not be reached. Nothing was recorded.");
+      setMessage("AutoAds AI could not be reached. Nothing was recorded.");
     } finally {
       setBusy(null);
     }

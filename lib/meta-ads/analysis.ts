@@ -346,7 +346,7 @@ export function analyzeMetaCampaign(input: AnalysisInput): MetaAnalysis {
   }
 
   // ── placement waste: needs a placement breakdown this project does not read ──
-  skip("placement_waste", "needs per-placement figures, which AdsPilot does not read yet", "NOT_AVAILABLE");
+  skip("placement_waste", "needs per-placement figures, which AutoAds AI does not read yet", "NOT_AVAILABLE");
 
   // ── indicators ─────────────────────────────────────────────────────────
   if (impressions >= META_MIN_IMPRESSIONS) {

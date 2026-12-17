@@ -2,7 +2,7 @@
 # No secrets in this file (CLAUDE.md §6).
 
 client_id = "610a74ca458fbe44d0f061616fbaf379"
-name = "AdsPilot App"
+name = "AutoAds AI"
 application_url = "https://adpilot-app1.vercel.app"
 embedded = true
 

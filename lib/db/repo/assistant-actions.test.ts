@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -92,7 +93,7 @@ function harness(reply: (request: AssistantModelRequest) => unknown) {
     },
     changeBudget: async (ws, id, amount, user) => {
       executed.push({ port: "changeBudget", args: [ws, id, amount, user] });
-      return { ok: false, code: "budget_drift", message: "The budget on Meta differs from AdsPilot's record. Nothing was changed.", httpStatus: 409 };
+      return { ok: false, code: "budget_drift", message: "The budget on Meta differs from AutoAds AI's record. Nothing was changed.", httpStatus: 409 };
     },
     applyRecommendation: async (ws, id, recId, user) => {
       executed.push({ port: "applyRecommendation", args: [ws, id, recId, user] });
@@ -110,7 +111,7 @@ const pauseReply = () => ({ answer: "I'll pause it.", action: { type: "meta_paus
 
 // ── the whole path ──────────────────────────────────────────────────────────
 
-test("PROPOSE → CONFIRM → DELEGATE → VERIFY: persisted, confirmed once, the actual result reported", async () => {
+metaTest("PROPOSE → CONFIRM → DELEGATE → VERIFY: persisted, confirmed once, the actual result reported", async () => {
   const h = harness(pauseReply);
   const started = await startConversation(A, USER, { content: "Pause this campaign", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
@@ -145,7 +146,7 @@ test("PROPOSE → CONFIRM → DELEGATE → VERIFY: persisted, confirmed once, th
   assert.doesNotMatch(JSON.stringify(loaded?.proposals), /m-camp-a|ALPHA-MC|targetFingerprint|user-1/);
 });
 
-test("DUPLICATE CONFIRMATION against the real conditional claim: two concurrent presses run the action ONCE", async () => {
+metaTest("DUPLICATE CONFIRMATION against the real conditional claim: two concurrent presses run the action ONCE", async () => {
   const h = harness(pauseReply);
   const started = await startConversation(A, USER, { content: "Pause this campaign", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok && started.proposal);
@@ -159,7 +160,7 @@ test("DUPLICATE CONFIRMATION against the real conditional claim: two concurrent 
   assert.equal(h.executed.length, 1);
 });
 
-test("FAILED DELEGATION is stored and shown as not done, in the service's own words", async () => {
+metaTest("FAILED DELEGATION is stored and shown as not done, in the service's own words", async () => {
   const h = harness(() => ({ answer: "", action: { type: "meta_resume_campaign" } }));
   const started = await startConversation(A, USER, { content: "Resume this campaign", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok && started.proposal);
@@ -171,7 +172,7 @@ test("FAILED DELEGATION is stored and shown as not done, in the service's own wo
   assert.equal(row?.result?.code, "incomplete_launch");
 });
 
-test("STALE against real rows: the ad set budget moved after the proposal → refused, nothing sent", async () => {
+metaTest("STALE against real rows: the ad set budget moved after the proposal → refused, nothing sent", async () => {
   const h = harness(() => ({ answer: "", action: { type: "meta_set_daily_budget", dailyBudget: "600" } }));
   const started = await startConversation(A, USER, { content: "set the daily budget to 600", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok && started.proposal);
@@ -185,7 +186,7 @@ test("STALE against real rows: the ad set budget moved after the proposal → re
 
 // ── isolation ───────────────────────────────────────────────────────────────
 
-test("WORKSPACE ISOLATION: B's proposal cannot be confirmed through A — by conversation or by proposal id", async () => {
+metaTest("WORKSPACE ISOLATION: B's proposal cannot be confirmed through A — by conversation or by proposal id", async () => {
   const h = harness(pauseReply);
   const inB = await startConversation(B, USER, { content: "Pause this campaign", context: { platform: "meta", campaignId: "m-camp-b", pagePath: "/app/meta-campaigns/m-camp-b/stats" } }, h.deps, NOW);
   assert.ok(inB.ok && inB.proposal);
@@ -207,7 +208,7 @@ test("WORKSPACE ISOLATION: B's proposal cannot be confirmed through A — by con
   assert.equal(await AssistantActionProposal.countDocuments({ workspaceId: A.id }), 0);
 });
 
-test("PLATFORM SEPARATION: a Google campaign page refuses every action — no proposal, no Meta call", async () => {
+metaTest("PLATFORM SEPARATION: a Google campaign page refuses every action — no proposal, no Meta call", async () => {
   const h = harness(pauseReply);
   const started = await startConversation(A, USER, { content: "Pause this campaign", context: GOOGLE_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
@@ -222,7 +223,7 @@ test("PLATFORM SEPARATION: a Google campaign page refuses every action — no pr
 
 // ── read-only regression ────────────────────────────────────────────────────
 
-test("READ-ONLY REGRESSION: a question gets Phase 3's exact prompt and answer, and a smuggled `action` is ignored", async () => {
+metaTest("READ-ONLY REGRESSION: a question gets Phase 3's exact prompt and answer, and a smuggled `action` is ignored", async () => {
   // The model (or an injected fact) tries to add an action to a plain question.
   const h = harness(() => ({ answer: "“ALPHA-meta-campaign” is active, as last confirmed.", action: { type: "meta_pause_campaign" } }));
   const started = await startConversation(A, USER, { content: "Should I pause this campaign?", context: META_PAGE }, h.deps, NOW);
@@ -239,7 +240,7 @@ test("READ-ONLY REGRESSION: a question gets Phase 3's exact prompt and answer, a
 
 // ── lifecycle of the rows ───────────────────────────────────────────────────
 
-test("proposals go with their conversation, with the workspace cascade (this workspace only), and by age", async () => {
+metaTest("proposals go with their conversation, with the workspace cascade (this workspace only), and by age", async () => {
   const h = harness(pauseReply);
   const a1 = await startConversation(A, USER, { content: "Pause this campaign", context: META_PAGE }, h.deps, NOW);
   const b1 = await startConversation(B, USER, { content: "Pause this campaign", context: { platform: "meta", campaignId: "m-camp-b" } }, h.deps, NOW);
@@ -274,7 +275,7 @@ async function crashedProposal() {
   return { h, conversationId: started.conversation._id, proposalId: started.proposal.id };
 }
 
-test("CRASH RECOVERY on open: a stuck `executing` row becomes failed/interrupted, is NEVER re-run, and a confirm is refused", async () => {
+metaTest("CRASH RECOVERY on open: a stuck `executing` row becomes failed/interrupted, is NEVER re-run, and a confirm is refused", async () => {
   const { h, conversationId, proposalId } = await crashedProposal();
 
   // Within the threshold: untouched.
@@ -299,7 +300,7 @@ test("CRASH RECOVERY on open: a stuck `executing` row becomes failed/interrupted
   assert.equal((await listAssistantMessages(A.id, conversationId)).length, count);
 });
 
-test("CRASH RECOVERY is workspace-scoped and races safely: concurrent passes recover once; a late real settle still wins", async () => {
+metaTest("CRASH RECOVERY is workspace-scoped and races safely: concurrent passes recover once; a late real settle still wins", async () => {
   const { conversationId, proposalId } = await crashedProposal();
   assert.equal(FLOW_INTERRUPTED_CODE, INTERRUPTED_CODE, "the pure flow and the repository agree on the code");
   const later = new Date(NOW.getTime() + STUCK_EXECUTION_MS + 1);

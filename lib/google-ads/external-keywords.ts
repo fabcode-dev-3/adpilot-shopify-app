@@ -151,7 +151,7 @@ async function prepare(
     return refuse("no_connection", "Connect a Google Ads account first, so nothing was sent to Google.");
   }
   const live = await ports.readCampaign(workspaceId, connection.customerId, campaignId);
-  if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read this campaign, so nothing was sent to Google.`, 502);
+  if (!live.ok) return refuse(live.code, `${live.message} AutoAds AI could not read this campaign, so nothing was sent to Google.`, 502);
   if (!live.campaign) return refuse("not_found", "That campaign was not found on the connected account.", 404);
   if (live.campaign.status === "REMOVED") return refuse("removed", "Google reports this campaign as removed, so nothing was changed.");
   return { ok: true, customerId: connection.customerId };
@@ -201,7 +201,7 @@ export async function changeExternalKeywords(
     if (!prep.ok) return prep;
 
     const live = await ports.readKeywords(workspaceId, prep.customerId, campaignId);
-    if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read the current keywords, so nothing was changed.`, 502);
+    if (!live.ok) return refuse(live.code, `${live.message} AutoAds AI could not read the current keywords, so nothing was changed.`, 502);
 
     // Only an id the live read of THIS campaign returned; its ad group comes from that read.
     const known = new Map(live.keywords.map((k) => [k.criterionId, k]));
@@ -284,12 +284,12 @@ export async function addExternalKeywords(
       ports.readKeywords(workspaceId, prep.customerId, campaignId),
       ports.readNegatives(workspaceId, prep.customerId, campaignId),
     ]);
-    if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read the current keywords, so nothing was added.`, 502);
+    if (!live.ok) return refuse(live.code, `${live.message} AutoAds AI could not read the current keywords, so nothing was added.`, 502);
     if (!negatives.ok) {
-      return refuse(negatives.code, `${negatives.message} AdsPilot could not read this campaign's negatives to check against, so nothing was added.`, 502);
+      return refuse(negatives.code, `${negatives.message} AutoAds AI could not read this campaign's negatives to check against, so nothing was added.`, 502);
     }
     if (live.truncated || negatives.truncated) {
-      return refuse("too_large", "This campaign has more keywords or negatives than AdsPilot can read in full, so nothing was added.");
+      return refuse("too_large", "This campaign has more keywords or negatives than AutoAds AI can read in full, so nothing was added.");
     }
 
     const adGroups = new Set(live.keywords.map((k) => k.adGroupId));
@@ -304,7 +304,7 @@ export async function addExternalKeywords(
       if (!text || text.length > 80 || /[!@%,*=<>[\]{}()\\|;:"]/.test(text)) {
         rejected.push({ ...base, reason: "invalid", message: "Keywords can't be empty, longer than 80 characters or contain symbols such as ! @ % , * ( ) [ ]." });
       } else if (!adGroups.has(item.adGroupId)) {
-        rejected.push({ ...base, reason: "unknown_ad_group", message: "That ad group has no keywords on this campaign that AdsPilot could read, so it can't be targeted here." });
+        rejected.push({ ...base, reason: "unknown_ad_group", message: "That ad group has no keywords on this campaign that AutoAds AI could read, so it can't be targeted here." });
       } else if (have.has(key) || seen.has(key)) {
         rejected.push({ ...base, reason: "duplicate", message: "This ad group already has that keyword with that match type." });
       } else if (blocked.has(normalize(text))) {

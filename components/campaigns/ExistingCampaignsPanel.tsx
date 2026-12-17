@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatMicros, formatMinorUnits } from "@/components/ui/format";
 import { isFiltering, matchesName, platformAllowed, type CampaignFilter } from "./campaign-filter";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 // Existing campaigns on the connected ad accounts. READ-ONLY and TRANSIENT:
 // each connected platform's list is fetched once when this panel opens (the
@@ -146,7 +147,7 @@ export function ExistingCampaignsPanel({
       setResults((r) => ({ ...r, [platform]: body as Result }));
       setReadAt((t) => ({ ...t, [platform]: at }));
     } catch {
-      setErrors((e) => ({ ...e, [platform]: "Could not reach AdsPilot. Nothing was changed." }));
+      setErrors((e) => ({ ...e, [platform]: "Could not reach AutoAds AI. Nothing was changed." }));
     } finally {
       setLoading(null);
     }
@@ -203,7 +204,9 @@ export function ExistingCampaignsPanel({
       </s-stack>
       {!googleReady && !metaReady ? (
         <s-text color="subdued">
-          Connect Google Ads or Meta and choose an ad account to see the campaigns already running on it.
+          {META_ADS_ENABLED
+            ? "Connect Google Ads or Meta and choose an ad account to see the campaigns already running on it."
+            : "Connect Google Ads and choose an ad account to see the campaigns already running on it."}
         </s-text>
       ) : null}
 
@@ -258,7 +261,7 @@ export function ExistingCampaignsPanel({
                                 {[
                                   words(platform === "google" ? row.channelType : row.objective),
                                   budget(platform, row, result.currencyCode),
-                                  ...(row.managedByAdsPilot ? ["Launched by AdsPilot"] : []),
+                                  ...(row.managedByAdsPilot ? ["Launched by AutoAds AI"] : []),
                                 ].join(" · ")}
                               </s-text>
                             </s-stack>

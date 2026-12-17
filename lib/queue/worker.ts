@@ -1,7 +1,7 @@
 import { Worker, UnrecoverableError, DelayedError, type Job } from "bullmq";
 import { createWorkerConnection, isQueueConfigured, RedisNotConfiguredError } from "./redis";
 import { queueName, QUEUE_PREFIX } from "./keys";
-import { JOB_TYPE_VALUES, type JobType } from "./job-types";
+import { WORKER_JOB_TYPES, type JobType } from "./job-types";
 import { executeJob, defaultExecuteJobPorts, type ExecuteJobPorts } from "./execute";
 import { JOB_TIMEOUT_MS } from "./claims";
 
@@ -252,7 +252,7 @@ function describe(failure: { kind: string }): string {
 
 /** Start a worker for every job type. What `npm run worker` calls. */
 export function createAllWorkers(options: WorkerOptions = {}): Worker[] {
-  return JOB_TYPE_VALUES.map((jobType) => createJobWorker(jobType, options));
+  return WORKER_JOB_TYPES.map((jobType) => createJobWorker(jobType, options));
 }
 
 export async function closeWorkers(workers: readonly Worker[]): Promise<void> {

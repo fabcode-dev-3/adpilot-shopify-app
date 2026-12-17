@@ -41,7 +41,7 @@ export default async function RecommendationsPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Optimization">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -122,7 +122,7 @@ export default async function RecommendationsPage({
       <s-stack gap="large">
         <s-stack gap="small-200">
           <s-text color="subdued">
-            Everything AdsPilot can say about this store with certainty, and the one next action for each.
+            Everything AutoAds AI can say about this store with certainty, and the one next action for each.
           </s-text>
           <s-box>
             <s-badge tone={recommendations.length === 0 ? "success" : "neutral"}>
@@ -136,7 +136,7 @@ export default async function RecommendationsPage({
         <s-banner tone="info" heading="How this list is produced">
           <s-paragraph>
             Every item is derived from this store&apos;s own stored state and from the same availability rules the API
-            enforces. AdsPilot has no account-level bid or budget optimizer, so it will not suggest a spend change,
+            enforces. AutoAds AI has no account-level bid or budget optimizer, so it will not suggest a spend change,
             quote a benchmark, or estimate a result. When there is nothing true to say, this page says exactly that.
           </s-paragraph>
         </s-banner>

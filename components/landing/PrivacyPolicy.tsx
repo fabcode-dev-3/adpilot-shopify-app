@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteFonts, SiteFooter, SiteHeader } from "./SiteChrome";
 import styles from "./landing.module.css";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE PRIVACY POLICY PAGE (`/privacy`), in the landing page's design (custom CSS is allowed in
@@ -31,7 +32,7 @@ export interface PrivacyFacts {
   effectiveDate: string | null;
 }
 
-const SECTIONS = [
+const ALL_SECTIONS = [
   ["who", "Who we are"],
   ["collect", "What we collect and why"],
   ["not-collected", "What we do not collect"],
@@ -49,7 +50,10 @@ const SECTIONS = [
   ["contact", "Contact"],
 ] as const;
 
-function Section({ id, children }: { id: (typeof SECTIONS)[number][0]; children: ReactNode }) {
+// Meta Ads is switched off (lib/ui/features.ts): its section is left out of the policy and the numbering.
+const SECTIONS = ALL_SECTIONS.filter(([id]) => META_ADS_ENABLED || id !== "meta");
+
+function Section({ id, children }: { id: (typeof ALL_SECTIONS)[number][0]; children: ReactNode }) {
   const index = SECTIONS.findIndex(([key]) => key === id);
   return (
     <section id={id} className={styles.policySection}>
@@ -85,7 +89,7 @@ function missing(email: string | null, date: string | null): string {
 
 export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
   const email = facts.contactEmail && EMAIL.test(facts.contactEmail) ? facts.contactEmail : null;
-  const who = facts.companyName ?? "the AdsPilot team";
+  const who = facts.companyName ?? "the AutoAds AI team";
   const draft = !email || !facts.effectiveDate;
   const contact = email ? <a href={`mailto:${email}`}>{email}</a> : <strong>the contact address, to be added before this policy takes effect</strong>;
 
@@ -101,9 +105,9 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
               <span className={styles.dot} />
               Privacy Policy
             </span>
-            <h1 className={styles.policyTitle}>How AdsPilot handles your information</h1>
+            <h1 className={styles.policyTitle}>How AutoAds AI handles your information</h1>
             <p className={styles.policyMeta}>
-              What the app collects from your store and your Google and Meta accounts, why, who it is shared with, how
+              What the app collects from your store and your {META_ADS_ENABLED ? "Google and Meta accounts" : "Google account"}, why, who it is shared with, how
               long it is kept, and how to have it deleted.
               {facts.effectiveDate ? ` Effective ${facts.effectiveDate}.` : ""}
             </p>
@@ -117,11 +121,14 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
             <div className={styles.glance}>
               <div className={styles.glanceCard}>
                 <p className={styles.glanceTitle}>Products only</p>
-                <p className={styles.glanceText}>AdsPilot reads your products. It never asks for customer or order data.</p>
+                <p className={styles.glanceText}>AutoAds AI reads your products. It never asks for customer or order data.</p>
               </div>
               <div className={styles.glanceCard}>
                 <p className={styles.glanceTitle}>Your accounts, encrypted</p>
-                <p className={styles.glanceText}>Google and Meta connections are encrypted and belong to your store alone.</p>
+                <p className={styles.glanceText}>
+                  {META_ADS_ENABLED ? "Google and Meta connections are" : "Your Google connection is"} encrypted and belong
+                  {META_ADS_ENABLED ? "" : "s"} to your store alone.
+                </p>
               </div>
               <div className={styles.glanceCard}>
                 <p className={styles.glanceTitle}>Nothing sold, no trackers</p>
@@ -154,8 +161,8 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
           <div className={styles.policyBody}>
             <Section id="who">
               <p>
-                AdsPilot (&ldquo;the app&rdquo;, &ldquo;we&rdquo;) is an app for Shopify merchants that helps them plan, check,
-                launch and follow Google Ads and Meta Ads campaigns. It is provided by {who}.
+                AutoAds AI (&ldquo;the app&rdquo;, &ldquo;we&rdquo;) is an app for Shopify merchants that helps them plan, check,
+                launch and follow {META_ADS_ENABLED ? "Google Ads and Meta Ads" : "Google Ads"} campaigns. It is provided by {who}.
               </p>
               <p>
                 This policy covers the app when it is used inside the Shopify admin and this website. Each store that
@@ -181,11 +188,15 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
                   ],
                   [
                     "Connection credentials",
-                    "A Shopify access token, a Google refresh token and a Meta access token, stored encrypted, plus the ad account, Page and Pixel you choose (names, ids, currency, time zone). Used to act on your behalf, only for your store.",
+                    META_ADS_ENABLED
+                      ? "A Shopify access token, a Google refresh token and a Meta access token, stored encrypted, plus the ad account, Page and Pixel you choose (names, ids, currency, time zone). Used to act on your behalf, only for your store."
+                      : "A Shopify access token and a Google refresh token, stored encrypted, plus the Google Ads account and Merchant Center account you choose (names, ids, currency, time zone). Used to act on your behalf, only for your store.",
                   ],
                   [
                     "What you build",
-                    "Campaigns, keywords, ad copy, images, settings and launch records, and the results of your campaigns that we read from Google and Meta for your connected accounts.",
+                    META_ADS_ENABLED
+                      ? "Campaigns, keywords, ad copy, images, settings and launch records, and the results of your campaigns that we read from Google and Meta for your connected accounts."
+                      : "Campaigns, keywords, ad copy, images, settings and launch records, and the results of your campaigns that we read from Google for your connected account.",
                   ],
                   [
                     "Assistant conversations",
@@ -206,7 +217,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
                   mandatory customer-data requests are answered without storing anything.
                 </li>
                 <li>
-                  <strong>Profile details from Google or Meta</strong> (name, email address, profile picture). Connecting an
+                  <strong>Profile details from {META_ADS_ENABLED ? "Google or Meta" : "Google"}</strong> (name, email address, profile picture). Connecting an
                   ad account does not ask for them.
                 </li>
                 <li>
@@ -235,7 +246,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
 
             <Section id="google">
               <p>
-                AdsPilot&apos;s use and transfer to any other app of information received from Google APIs adheres to the{" "}
+                AutoAds AI&apos;s use and transfer to any other app of information received from Google APIs adheres to the{" "}
                 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
                   Google API Services User Data Policy
                 </a>
@@ -258,14 +269,16 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
               </ul>
             </Section>
 
-            <Section id="meta">
-              <p>
-                Information received from Meta is used only to provide the Meta Ads features you request and is handled in
-                line with Meta&apos;s Platform Terms. The permissions requested are used to create and manage your ads, to list
-                the ad accounts and Pages you can use, and to attach an ad to your Page. It is not sold or used for
-                advertising or profiling.
-              </p>
-            </Section>
+            {META_ADS_ENABLED ? (
+              <Section id="meta">
+                <p>
+                  Information received from Meta is used only to provide the Meta Ads features you request and is handled in
+                  line with Meta&apos;s Platform Terms. The permissions requested are used to create and manage your ads, to list
+                  the ad accounts and Pages you can use, and to attach an ad to your Page. It is not sold or used for
+                  advertising or profiling.
+                </p>
+              </Section>
+            ) : null}
 
             <Section id="share">
               <p>These providers process information only to run the service for us:</p>
@@ -281,7 +294,9 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
                   ],
                   [
                     "Platforms you connect",
-                    "Google and Meta, to create and manage your campaigns, and Shopify, to read your products.",
+                    META_ADS_ENABLED
+                      ? "Google and Meta, to create and manage your campaigns, and Shopify, to read your products."
+                      : "Google, to create and manage your campaigns, and Shopify, to read your products.",
                   ],
                 ]}
               />
@@ -293,7 +308,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
 
             <Section id="cookies">
               <p>
-                This website and the app set no advertising or analytics cookies. When you connect Google or Meta, one
+                This website and the app set no advertising or analytics cookies. When you connect {META_ADS_ENABLED ? "Google or Meta" : "Google"}, one
                 short-lived security cookie (about 10 minutes) is set on our domain to make sure the connection is completed
                 in the browser that started it. It holds only a one-way hash and is removed when the connection finishes.
               </p>
@@ -310,7 +325,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
               <Rows
                 items={[
                   ["Connection credentials", "Until you disconnect or uninstall. Then destroyed immediately."],
-                  ["Your store's data and builds", "While AdsPilot is installed on your store."],
+                  ["Your store's data and builds", "While AutoAds AI is installed on your store."],
                   ["Assistant conversations and campaign result snapshots", "13 months."],
                   ["Change history (what the app changed on your accounts)", "24 months, while installed."],
                   ["Settled recommendations", "90 days."],
@@ -324,8 +339,8 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
             <Section id="deletion">
               <ul>
                 <li>
-                  <strong>On uninstall,</strong> your Shopify, Google and Meta credentials are destroyed immediately (Google
-                  and Meta tokens are also revoked where possible) and background work for your store stops.
+                  <strong>On uninstall,</strong> your {META_ADS_ENABLED ? "Shopify, Google and Meta" : "Shopify and Google"} credentials are destroyed immediately ({META_ADS_ENABLED ? "Google and Meta tokens are" : "the Google token is"}{" "}
+                  also revoked where possible) and background work for your store stops.
                 </li>
                 <li>
                   <strong>When Shopify sends its data-erasure request</strong> (about 48 hours after uninstall), all of your
@@ -337,12 +352,12 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
                   than 25 days ago.
                 </li>
                 <li>
-                  <strong>If you reinstall first,</strong> your data is kept, but you must connect Google and Meta again.
+                  <strong>If you reinstall first,</strong> your data is kept, but you must connect {META_ADS_ENABLED ? "Google and Meta" : "Google"} again.
                 </li>
               </ul>
               <p className={styles.callout}>
-                Ads that are already running keep running on your Google and Meta accounts. Without credentials AdsPilot can
-                no longer pause or change them, so manage them in Google Ads or Meta Ads Manager.
+                Ads that are already running keep running on your {META_ADS_ENABLED ? "Google and Meta accounts" : "Google account"}. Without credentials AutoAds AI can
+                no longer pause or change them, so manage them in {META_ADS_ENABLED ? "Google Ads or Meta Ads Manager" : "Google Ads"}.
               </p>
               <p>You can also ask us to delete your data at any time by contacting {contact}.</p>
             </Section>
@@ -366,7 +381,7 @@ export function PrivacyPolicy({ facts }: { facts: PrivacyFacts }) {
             </Section>
 
             <Section id="children">
-              <p>AdsPilot is a business tool for merchants. It is not directed at children.</p>
+              <p>AutoAds AI is a business tool for merchants. It is not directed at children.</p>
             </Section>
 
             <Section id="changes">

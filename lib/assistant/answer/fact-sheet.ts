@@ -1,5 +1,6 @@
 import { describeContext, type AssistantContext } from "../context";
 import { minorUnitExponent } from "../../meta-ads/budget";
+import { META_ADS_ENABLED } from "../../ui/features";
 import type { Derived } from "../../google-ads/stats/derived";
 import { asksFor, wants, type QuestionAnalysis } from "./question";
 import type {
@@ -259,7 +260,7 @@ function googleCampaignLines(k: GoogleCampaignKnowledge, analysis: QuestionAnaly
     }
   }
 
-  lines.push("", "Recommendations (from AdsPilot's rules — advisory):");
+  lines.push("", "Recommendations (from AutoAds AI's rules — advisory):");
   if (k.recommendations.status !== "ok") {
     lines.push(absent(k.recommendations));
   } else {
@@ -381,7 +382,7 @@ function metaCampaignLines(k: MetaCampaignKnowledge, analysis: QuestionAnalysis,
     }
   }
 
-  lines.push("", "Recommendations (from AdsPilot's rules — advisory):");
+  lines.push("", "Recommendations (from AutoAds AI's rules — advisory):");
   if (k.recommendations.status !== "ok") {
     lines.push(absent(k.recommendations));
   } else {
@@ -456,8 +457,8 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
   const included: string[] = [];
   const out: string[] = [
     focus?.live
-      ? `Data as of ${input.now.toISOString().slice(0, 10)}. The FOCUS block below includes a live Google Ads read made for this question (it says so); everything else was saved in AdsPilot earlier.`
-      : `Data as of ${input.now.toISOString().slice(0, 10)}. Everything below was saved in AdsPilot earlier; nothing was fetched live from Google Ads or Meta.`,
+      ? `Data as of ${input.now.toISOString().slice(0, 10)}. The FOCUS block below includes a live Google Ads read made for this question (it says so); everything else was saved in AutoAds AI earlier.`
+      : `Data as of ${input.now.toISOString().slice(0, 10)}. Everything below was saved in AutoAds AI earlier; nothing was fetched live from Google Ads${META_ADS_ENABLED ? " or Meta" : ""}.`,
   ];
   if (focus) {
     out.push("", "The FOCUS block answers this question directly. Its rankings and counts are final — copy them; do not re-sort or recount.", "", focus.text);
@@ -473,7 +474,7 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
     const w = primary.workspace.data;
     section("BUSINESS", [
       `Business: ${w.name} (${w.websiteUrl})`,
-      `Connections: Google Ads ${words(w.connections.google)}; Meta ${words(w.connections.meta)}; Shopify ${words(w.connections.shopify)}`,
+      `Connections: Google Ads ${words(w.connections.google)}; ${META_ADS_ENABLED ? `Meta ${words(w.connections.meta)}; ` : ""}Shopify ${words(w.connections.shopify)}`,
       `The user is looking at: ${describeContext(context)}`,
     ], true);
   } else {
@@ -491,7 +492,10 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
     } else {
       section("GOOGLE ADS", "NOT INCLUDED — the question is about Meta only.", false);
     }
-    if (analysis.platforms.meta) {
+    // Meta Ads is switched off (lib/ui/features.ts): no META section is written at all.
+    if (!META_ADS_ENABLED) {
+      // nothing
+    } else if (analysis.platforms.meta) {
       section("META", meta.status === "ok" && !isMetaCampaign(meta.data) ? metaOverviewLines(meta.data) : meta.status === "ok" ? [] : absent(meta), meta.status === "ok");
     } else {
       section("META", "NOT INCLUDED — the question is about Google Ads only.", false);
@@ -502,7 +506,7 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
       google.status === "ok" && isGoogleCampaign(google.data) ? googleCampaignLines(google.data, analysis, suppress) : google.status === "ok" ? [] : absent(google),
       google.status === "ok",
     );
-    if (!analysis.crossPlatform) section("META", meta.status === "ok" ? [] : absent(meta), false);
+    if (META_ADS_ENABLED && !analysis.crossPlatform) section("META", meta.status === "ok" ? [] : absent(meta), false);
   } else {
     section(
       "META — THE CAMPAIGN THE USER IS LOOKING AT",
@@ -517,7 +521,7 @@ export function buildFactSheet(input: FactSheetInput): FactSheet {
     const og = overview.google;
     const om = overview.meta;
     section("ACROSS THE BUSINESS — GOOGLE ADS", og.status === "ok" && !isGoogleCampaign(og.data) ? googleOverviewLines(og.data) : og.status === "ok" ? [] : absent(og), og.status === "ok");
-    section("ACROSS THE BUSINESS — META", om.status === "ok" && !isMetaCampaign(om.data) ? metaOverviewLines(om.data) : om.status === "ok" ? [] : absent(om), om.status === "ok");
+    if (META_ADS_ENABLED) section("ACROSS THE BUSINESS — META", om.status === "ok" && !isMetaCampaign(om.data) ? metaOverviewLines(om.data) : om.status === "ok" ? [] : absent(om), om.status === "ok");
   }
 
   // ── Shopify: counts always; product rows only when relevant ──

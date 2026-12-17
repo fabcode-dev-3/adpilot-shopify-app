@@ -240,6 +240,6 @@ export function describeStateFailure(code: OAuthStateFailureCode): string {
     case "flow_mismatch":
     case "workspace_mismatch":
     case "shop_mismatch":
-      return "That connection link is not valid. Start again from AdsPilot's Settings.";
+      return "That connection link is not valid. Start again from AutoAds AI's Settings.";
   }
 }

@@ -47,7 +47,7 @@ export async function GET(request: Request) {
           key: resolved.context.platform,
           label: "Existing campaign",
           status: "ok",
-          detail: "Read live from the ad platform when you ask — not saved by AdsPilot",
+          detail: "Read live from the ad platform when you ask — not saved by AutoAds AI",
         },
       ],
     });

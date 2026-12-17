@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 
 import {
@@ -17,7 +18,7 @@ import { ANSWER_SYSTEM_PROMPT } from "../answer/prompt";
 
 // ── the detector: the user's own words ─────────────────────────────────────
 
-test("a DIRECT request is detected, and its kind read from the user's words", () => {
+metaTest("a DIRECT request is detected, and its kind read from the user's words", () => {
   const cases: [string, string[]][] = [
     ["Pause this campaign", ["pause"]],
     ["please pause it", ["pause"]],
@@ -51,7 +52,7 @@ test("READ-ONLY questions — including ones that mention actions — are NOT re
   }
 });
 
-test("'pause or resume' is BOTH kinds, so neither can be proposed unambiguously", () => {
+metaTest("'pause or resume' is BOTH kinds, so neither can be proposed unambiguously", () => {
   const intent = detectActionIntent("pause it or resume it, whichever");
   assert.ok(intent.kinds.has("pause") && intent.kinds.has("resume"));
 });

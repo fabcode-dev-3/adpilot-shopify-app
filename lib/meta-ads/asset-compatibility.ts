@@ -113,7 +113,7 @@ export function accountStatusVerdict(status: number | null): AccountStatusVerdic
     status,
     label: `Status ${status}`,
     blocking: false,
-    message: `Meta reports account status ${status} for this ad account, which AdsPilot does not recognise. Check the account in Meta Ads Manager before launching.`,
+    message: `Meta reports account status ${status} for this ad account, which AutoAds AI does not recognise. Check the account in Meta Ads Manager before launching.`,
   };
 }
 
@@ -209,7 +209,7 @@ export function pageCompatibility(account: AccountFacts, page: PageFacts, facts:
       ...base,
       verdict: "unconfirmed",
       relationship: "unknown",
-      message: `AdsPilot could not read which Pages ${businessLabel(accountBusiness)} can use, so this pairing is not confirmed. Meta will still check it before anything is created.`,
+      message: `AutoAds AI could not read which Pages ${businessLabel(accountBusiness)} can use, so this pairing is not confirmed. Meta will still check it before anything is created.`,
     };
   }
 
@@ -221,7 +221,7 @@ export function pageCompatibility(account: AccountFacts, page: PageFacts, facts:
     ...base,
     verdict: "unconfirmed",
     relationship: "unknown",
-    message: "AdsPilot could not confirm this ad account can promote this Page. Meta will still check it before anything is created.",
+    message: "AutoAds AI could not confirm this ad account can promote this Page. Meta will still check it before anything is created.",
   };
 }
 

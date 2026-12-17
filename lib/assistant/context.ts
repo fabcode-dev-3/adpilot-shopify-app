@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { META_ADS_ENABLED } from "../ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE ASSISTANT'S CONTEXT — the pure half. No I/O, no mongoose, relative imports
@@ -41,7 +42,7 @@ export const contextHintSchema = z
     adGroupId: ID.optional(),
     adSetId: ID.optional(),
     adId: ID.optional(),
-    // An EXISTING campaign — one on the ad account that AdsPilot did not create.
+    // An EXISTING campaign — one on the ad account that AutoAds AI did not create.
     // Its id is the PLATFORM's (digits), not ours, so it is a separate pair of
     // fields; both are required together and neither may be combined with ours.
     externalPlatform: z.enum(ASSISTANT_PLATFORMS).optional(),
@@ -99,7 +100,7 @@ export interface AssistantContext {
   page: { path: string; kind: PageKind } | null;
   /**
    * True when `campaign` is a campaign that already exists on the ad account and
-   * was NOT created in AdsPilot. Its `id` is then the platform's id and its name was
+   * was NOT created in AutoAds AI. Its `id` is then the platform's id and its name was
    * read live — neither is ours, and neither is ever stored (see `storableContext`).
    */
   external?: boolean;
@@ -150,10 +151,11 @@ export function classifyPage(path: string): PageKind {
   if (rest === "") return "dashboard";
   if (rest === "/campaigns" || rest === "/campaigns/new") return "campaigns";
   if (/^\/campaigns\/[^/]+\/stats$/.test(rest)) return "campaign_stats";
-  if (/^\/meta-campaigns\/[^/]+\/stats$/.test(rest)) return "meta_campaign_stats";
+  // Meta Ads is switched off (lib/ui/features.ts): its pages are not recognised.
+  if (META_ADS_ENABLED && /^\/meta-campaigns\/[^/]+\/stats$/.test(rest)) return "meta_campaign_stats";
   if (rest.startsWith("/campaigns/existing/")) return "existing_campaign";
   if (rest.startsWith("/pipelines/")) return "campaign_build";
-  if (rest.startsWith("/meta-pipelines/")) return "meta_campaign_build";
+  if (META_ADS_ENABLED && rest.startsWith("/meta-pipelines/")) return "meta_campaign_build";
   if (rest.startsWith("/recommendations")) return "optimization";
   if (rest.startsWith("/reports")) return "reports";
   if (rest.startsWith("/setup")) return "setup";
@@ -168,6 +170,7 @@ export function campaignFromPath(
 ): { platform: AssistantPlatform; campaignId: string } | null {
   const match = /^\/app\/(campaigns|meta-campaigns)\/([^/]+)(?:\/|$)/.exec(path);
   if (!match || match[2] === "new" || match[2] === "existing") return null;
+  if (!META_ADS_ENABLED && match[1] !== "campaigns") return null;
   return { platform: match[1] === "campaigns" ? "google" : "meta", campaignId: match[2] };
 }
 
@@ -182,7 +185,10 @@ export function contextHintFromLocation(pathname: string, search: string): Assis
   const hint: AssistantContextHint = { pagePath: pathname.slice(0, MAX_PAGE_PATH_CHARS) };
   // A campaign that already exists on the ad account: its page names the platform and the
   // platform's own campaign id, so the assistant is on it without the user picking it.
-  const existing = /^\/app\/campaigns\/existing\/(google|meta)\/(\d{1,32})(?:\/|$)/.exec(pathname);
+  const existing = (META_ADS_ENABLED
+    ? /^\/app\/campaigns\/existing\/(google|meta)\/(\d{1,32})(?:\/|$)/
+    : /^\/app\/campaigns\/existing\/(google)\/(\d{1,32})(?:\/|$)/
+  ).exec(pathname);
   if (existing) {
     hint.externalPlatform = existing[1] as AssistantPlatform;
     hint.externalCampaignId = existing[2];

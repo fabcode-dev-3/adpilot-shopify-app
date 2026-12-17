@@ -382,7 +382,7 @@ export function BuildRowActions({
               ? "Its ad text, generated copy variants and generated images are deleted with it. "
               : "Its keywords, ad copy, planned ad groups, negative keywords and assets are deleted with it. "}
             {removed
-              ? `The campaign it launched was already removed in ${platformName} Ads, so nothing is spending and nothing on the platform changes. AdsPilot's record of having created it is deleted too — the 24-month change log keeps the history.`
+              ? `The campaign it launched was already removed in ${platformName} Ads, so nothing is spending and nothing on the platform changes. AutoAds AI's record of having created it is deleted too — the 24-month change log keeps the history.`
               : `Nothing was created on ${platformName} for this campaign, so nothing on the platform changes.`}
           </s-paragraph>
         </s-stack>

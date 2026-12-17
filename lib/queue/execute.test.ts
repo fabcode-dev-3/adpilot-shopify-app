@@ -233,7 +233,7 @@ test("a refused run is not retried on the next execution", async () => {
   assert.equal(again.outcome === "duplicate" && again.code, "already_settled");
 });
 
-// Phase 4 (AdsPilot for Shopify): the SaaS "a job queued by a user who lost the workspace
+// Phase 4 (AutoAds AI for Shopify): the SaaS "a job queued by a user who lost the workspace
 // is refused" (`owner_changed`) has no equivalent — the installation is the authority
 // (guard.ts). Its place is taken by the S5 refusal of an UNINSTALLED store's queued work.
 test("S5: a job queued for a store that has since UNINSTALLED is refused, handler never runs", async () => {

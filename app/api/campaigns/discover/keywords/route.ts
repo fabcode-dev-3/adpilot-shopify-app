@@ -13,7 +13,7 @@ import { KEYWORD_MATCH_TYPE_VALUES } from "@/lib/domain/vocabulary";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // KEYWORDS — list, pause / enable, remove and add on a Google campaign that
-// already exists on the connected account, including ones AdsPilot did not create.
+// already exists on the connected account, including ones AutoAds AI did not create.
 //
 // A POST for every action (a metered platform read is never a page load).
 //   · `list` reads live and changes nothing.

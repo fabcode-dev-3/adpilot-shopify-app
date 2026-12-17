@@ -227,7 +227,7 @@ export async function POST(request: Request, { params }: Ctx) {
         creative,
         businessSummary: grounding
           ? `${store?.storeName ?? storeDisplayName(workspace)}: ${store?.niche ?? ""}`.trim()
-          : `${storeDisplayName(workspace)}. AdsPilot has not read this business's website, so nothing is known about it beyond its name.`,
+          : `${storeDisplayName(workspace)}. AutoAds AI has not read this business's website, so nothing is known about it beyond its name.`,
         productFacts: grounding?.productFacts ?? [],
         policyFacts: grounding?.policyFacts ?? [],
         objective: pipeline.objective,

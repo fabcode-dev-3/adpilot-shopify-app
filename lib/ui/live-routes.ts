@@ -15,6 +15,8 @@
 // Phase 9 (2026-12-09): the assistant page (`/app/assistant`).
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { META_ADS_ENABLED } from "./features";
+
 const LIVE_EXACT = new Set([
   "/app",
   "/app/settings",
@@ -25,18 +27,18 @@ const LIVE_EXACT = new Set([
   "/app/reports",
   "/app/assistant",
 ]);
-const LIVE_PREFIXES = [
+const META_PREFIXES = ["/app/connections/meta", "/app/meta-pipelines/", "/app/meta-campaigns/"];
+const ALL_PREFIXES = [
   "/app/settings#",
   "/app/settings?",
   "/app/connections/google",
-  "/app/connections/meta",
   "/app/campaigns/",
   "/app/campaigns?",
   "/app/pipelines/",
-  "/app/meta-pipelines/",
-  "/app/meta-campaigns/",
   "/app/assistant?",
 ];
+// Meta paths are live only while the switch is on (lib/ui/features.ts).
+const LIVE_PREFIXES = META_ADS_ENABLED ? [...ALL_PREFIXES, ...META_PREFIXES] : ALL_PREFIXES;
 
 export function liveHref(href: string | null | undefined): string | null {
   if (!href) return null;

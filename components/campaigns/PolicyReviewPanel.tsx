@@ -85,8 +85,8 @@ export const POLICY_STATUS_VIEW: Record<PolicyStatus, { tone: PolicyBadgeTone; l
     tone: "success",
     label: "Reviewed — no problems found",
     blurb:
-      "AdsPilot found no policy problems and the copy cleared every check that gates a launch. This is " +
-      "AdsPilot's review of your claims against your own website — it is not Google's. Google reviews " +
+      "AutoAds AI found no policy problems and the copy cleared every check that gates a launch. This is " +
+      "AutoAds AI's review of your claims against your own website — it is not Google's. Google reviews " +
       "the ad after you launch, and can still disapprove it.",
   },
   needs_revision: {
@@ -160,7 +160,7 @@ export function PolicyReviewPanel({
         <s-grid gridTemplateColumns="@container (inline-size > 560px) 1fr auto, 1fr" gap="small-200" alignItems="start">
           <s-text color="subdued">
             Every checkable claim in the copy and extensions above is traced back to your own website.
-            Anything AdsPilot cannot trace is flagged rather than sent. Google runs its own review after launch.
+            Anything AutoAds AI cannot trace is flagged rather than sent. Google runs its own review after launch.
           </s-text>
           <s-stack direction="inline" gap="small-200" alignItems="center">
             {afterFixes?.tone ? (
@@ -314,7 +314,7 @@ export function PolicyVerdict({
             const source = sourceOf(issue.field, issue.index);
             // A line edited since it was flagged — typically by an applied
             // fix. Shown as FIXED, not re-reviewed: the suggestion passed
-            // AdsPilot's checks before it was offered, and untouched lines keep
+            // AutoAds AI's checks before it was offered, and untouched lines keep
             // their own findings.
             const fixedTo =
               fix && !extension ? fixedLineOf(issue, fix.headlines, fix.descriptions) : null;
@@ -328,7 +328,7 @@ export function PolicyVerdict({
                     </s-stack>
                     <s-text type="strong">&ldquo;{fixedTo}&rdquo;</s-text>
                     <s-text color="subdued">
-                      Replaced after this review, with wording that passed AdsPilot&rsquo;s checks. Only
+                      Replaced after this review, with wording that passed AutoAds AI&rsquo;s checks. Only
                       this line changed; the other lines were not re-reviewed.
                     </s-text>
                   </s-stack>

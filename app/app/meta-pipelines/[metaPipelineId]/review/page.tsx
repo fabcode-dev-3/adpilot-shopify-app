@@ -25,7 +25,7 @@ import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
 export const dynamic = "force-dynamic";
 
 /**
- * THE REVIEW STEP — AdsPilot's own check of the wording.
+ * THE REVIEW STEP — AutoAds AI's own check of the wording.
  *
  * `params` is a Promise in Next.js 16 — see AGENTS.md.
  *
@@ -72,7 +72,7 @@ export default async function ReviewPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Review">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -213,7 +213,7 @@ export default async function ReviewPage({
             </s-badge>
           </s-stack>
           <s-paragraph>
-            AdsPilot checks the wording against its own restrictions and against what it actually read
+            AutoAds AI checks the wording against its own restrictions and against what it actually read
             on your site, before you submit it. It changes nothing — you fix what it finds.
           </s-paragraph>
         </s-stack>

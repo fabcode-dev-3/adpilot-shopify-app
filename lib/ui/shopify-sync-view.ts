@@ -46,7 +46,7 @@ export async function loadShopifySyncView(
   if (!connection) {
     return {
       connected: false,
-      note: "AdsPilot has no access to this store's products. Reopen the app from your Shopify admin.",
+      note: "AutoAds AI has no access to this store's products. Reopen the app from your Shopify admin.",
     };
   }
 

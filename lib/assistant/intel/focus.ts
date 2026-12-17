@@ -22,7 +22,7 @@ import { deriveMetaMetrics } from "../../meta-ads/insights";
 //      provides; a value it did not report is "—", never 0; an entity with no
 //      activity row is named as such, not given zeros.
 //   3. SOURCE AND FRESHNESS ON EVERY BLOCK — live Google read (window), or
-//      AdsPilot's saved Stats / Insights (window, when refreshed).
+//      AutoAds AI's saved Stats / Insights (window, when refreshed).
 //
 // "Needs attention" is NEVER invented: Google keywords are judged by
 // `buildStatsAdvice` — the Stats page's own rules and thresholds — and Meta by
@@ -174,7 +174,7 @@ function googleRankingLines(o: Extract<EntityReadOutcome, { ok: true }>, plan: R
     const reported = new Set(o.rows.map((r) => r.name));
     const silent = k.detail.adGroups.map((g) => g.name).filter((n) => !reported.has(n));
     lines.push(
-      `Ad groups in AdsPilot's build: ${k.detail.adGroups.length}; with activity in this window: ${o.rows.length}.`,
+      `Ad groups in AutoAds AI's build: ${k.detail.adGroups.length}; with activity in this window: ${o.rows.length}.`,
       `Ranked by ${METRIC_LABEL[metric]}, ${plan.order === "top" ? "highest" : "lowest"} first — this order is final.${unranked ? ` ${unranked} had no ${METRIC_LABEL[metric]} value and are not ranked.` : ""}`,
       ...table(["#", "Ad group", "Status", ...metricHead], shown.map((r, i) => [String(i + 1), quoted(r.name), f.words(r.status).toLowerCase(), ...metrics(r)])),
     );
@@ -186,13 +186,13 @@ function googleRankingLines(o: Extract<EntityReadOutcome, { ok: true }>, plan: R
   const indexByGoogleId = new Map(k.detail.ads.map((ad, i) => [ad.googleAdId, i + 1]));
   const label = (r: { googleAdId: string }) => {
     const n = indexByGoogleId.get(r.googleAdId);
-    return n ? `Ad ${n}` : "An ad not built in AdsPilot";
+    return n ? `Ad ${n}` : "An ad not built in AutoAds AI";
   };
   const metric = rankMetric(plan, o.rows, googleValue, GOOGLE_METRICS);
   const { ranked, unranked } = rankRows(o.rows, (r) => googleValue(r, metric), label, plan.order);
   const shown = ranked.slice(0, plan.limit);
   lines.push(
-    `Ads in AdsPilot's build: ${k.detail.ads.length}; with activity in this window: ${o.rows.length}.`,
+    `Ads in AutoAds AI's build: ${k.detail.ads.length}; with activity in this window: ${o.rows.length}.`,
     `Ranked by ${METRIC_LABEL[metric]}, ${plan.order === "top" ? "highest" : "lowest"} first — this order is final.${unranked ? ` ${unranked} had no ${METRIC_LABEL[metric]} value and are not ranked.` : ""}`,
     ...table(
       ["#", "Ad", "Ad group", "Ad strength", ...metricHead],
@@ -212,7 +212,7 @@ function savedKeywordLines(k: GoogleCampaignKnowledge, plan: RetrievalPlan): str
   const metric = rankMetric(plan, s.keywords, value, ["clicks", "impressions", "cost", "conversions"]);
   const { ranked } = rankRows(s.keywords, (kw) => value(kw, metric), (kw) => kw.text, plan.order);
   return [
-    `Source: AdsPilot's saved Stats, ${s.window.label} — the ${s.keywords.length} highest-spend keywords saved at the last Stats refresh, not every keyword.`,
+    `Source: AutoAds AI's saved Stats, ${s.window.label} — the ${s.keywords.length} highest-spend keywords saved at the last Stats refresh, not every keyword.`,
     `Ranked by ${METRIC_LABEL[metric]} — this order is final.`,
     ...table(
       ["#", "Keyword", "Match", "Impressions", "Clicks", "Cost", "Conversions"],
@@ -231,7 +231,7 @@ function findingLines(findings: readonly StatsFinding[]): string[] {
 }
 
 function googleAttentionLines(k: GoogleCampaignKnowledge, entities: EntityReadOutcome | null, plan: RetrievalPlan): string[] {
-  if (k.stats.status !== "ok") return [`UNAVAILABLE — ${k.stats.status === "unavailable" ? k.stats.reason : "the saved Stats were not included"}. Without the campaign's saved figures AdsPilot's attention rules cannot run.`];
+  if (k.stats.status !== "ok") return [`UNAVAILABLE — ${k.stats.status === "unavailable" ? k.stats.reason : "the saved Stats were not included"}. Without the campaign's saved figures AutoAds AI's attention rules cannot run.`];
   const s = k.stats.data;
   const live = entities?.ok && entities.kind === "google_keyword_metrics" ? entities : null;
 
@@ -251,19 +251,19 @@ function googleAttentionLines(k: GoogleCampaignKnowledge, entities: EntityReadOu
     });
     findings = advice.findings;
     skipped = advice.skipped;
-    judged = `Judged with AdsPilot's Stats rules over the live keyword figures (${live.window.from} to ${live.window.to}, ${live.rows.length} keywords), against the campaign's saved Stats for the same window.`;
+    judged = `Judged with AutoAds AI's Stats rules over the live keyword figures (${live.window.from} to ${live.window.to}, ${live.rows.length} keywords), against the campaign's saved Stats for the same window.`;
   } else if (k.recommendations.status === "ok") {
     // The findings the Stats page itself shows for this window.
     findings = k.recommendations.data.findings;
     skipped = k.recommendations.data.skipped;
-    judged = `Judged with AdsPilot's Stats rules over the saved Stats (${s.window.label}, the ${s.keywords.length} highest-spend keywords)${entities && !entities.ok ? ` — the live keyword read failed: ${entities.reason}` : ""}.`;
+    judged = `Judged with AutoAds AI's Stats rules over the saved Stats (${s.window.label}, the ${s.keywords.length} highest-spend keywords)${entities && !entities.ok ? ` — the live keyword read failed: ${entities.reason}` : ""}.`;
   } else {
     return [`UNAVAILABLE — ${k.recommendations.status === "unavailable" ? k.recommendations.reason : "not included"}`];
   }
 
   const scoped = findings.filter((x) => (plan.entity === "keyword" ? x.grain === "keyword" : true));
   const lines = [judged, `Items needing attention: ${scoped.length}.`];
-  if (scoped.length === 0) lines.push("- None crossed AdsPilot's attention rules for this window.");
+  if (scoped.length === 0) lines.push("- None crossed AutoAds AI's attention rules for this window.");
   lines.push(...findingLines(scoped));
   if (skipped.length) lines.push("Not judged:", ...skipped.slice(0, 6).map((x) => `- ${x.check} — ${x.reason}`));
   return lines;
@@ -299,7 +299,7 @@ const META_OBJECT_METRICS: readonly MetricKey[] = ["clicks", "impressions", "cos
 function metaSource(k: MetaCampaignKnowledge): string {
   if (k.stats.status !== "ok") return "";
   const v = k.stats.data;
-  return `Source: AdsPilot's saved Meta Insights, ${v.since ?? "?"} to ${v.until ?? "?"} (${v.days} days), last refreshed ${f.date(v.fetchedAt)}${v.stale ? " — more than a day old" : ""}.`;
+  return `Source: AutoAds AI's saved Meta Insights, ${v.since ?? "?"} to ${v.until ?? "?"} (${v.days} days), last refreshed ${f.date(v.fetchedAt)}${v.stale ? " — more than a day old" : ""}.`;
 }
 
 function metaRankingLines(k: MetaCampaignKnowledge, plan: RetrievalPlan): string[] {
@@ -344,7 +344,7 @@ function metaAttentionLines(k: MetaCampaignKnowledge): string[] {
   } else {
     const r = k.recommendations.data;
     const attention = (r.analysis?.indicators ?? []).filter((i) => i.tone === "needs_attention");
-    lines.push(`From AdsPilot's stored Meta analysis${r.analysis?.generatedAt ? ` of ${f.date(r.analysis.generatedAt)}` : ""}:`);
+    lines.push(`From AutoAds AI's stored Meta analysis${r.analysis?.generatedAt ? ` of ${f.date(r.analysis.generatedAt)}` : ""}:`);
     lines.push(attention.length ? attention.map((i) => `- Needs attention: ${i.text}`).join("\n") : "- The stored analysis flags nothing as needing attention.");
     const open = r.items.filter((i) => i.status === "pending");
     lines.push(`Open recommendations: ${open.length}`);
@@ -391,7 +391,7 @@ function metaPerformanceLines(k: MetaCampaignKnowledge): string[] {
 const LEVEL_NOUN = { campaign: "Campaign", adset: "Ad set", ad: "Ad" } as const;
 
 function metaDailySource(o: Extract<MetaDailyOutcome, { ok: true }>): string {
-  return `Source: AdsPilot's saved Meta Insights daily figures, ${o.since === o.until ? o.since : `${o.since} to ${o.until}`}, last refreshed ${f.date(o.fetchedAt)}.`;
+  return `Source: AutoAds AI's saved Meta Insights daily figures, ${o.since === o.until ? o.since : `${o.since} to ${o.until}`}, last refreshed ${f.date(o.fetchedAt)}.`;
 }
 
 function metaDailyLines(o: MetaDailyOutcome): string[] {
@@ -442,13 +442,13 @@ function googleDateLines(k: GoogleCampaignKnowledge, plan: RetrievalPlan, now: D
   const day = resolveDateSpec(plan.date, now, s.window.timeZone ?? null);
   if (!day) return ["That day has not finished yet, or is not a real date, so there are no figures for it."];
   const row = s.series.find((d) => d.dateKey === day);
-  if (!row) return [`${day} is outside the saved window (${s.window.from} to ${s.window.to}), so AdsPilot has no saved figures for it.`];
+  if (!row) return [`${day} is outside the saved window (${s.window.from} to ${s.window.to}), so AutoAds AI has no saved figures for it.`];
   const raw = { impressions: row.impressions, clicks: row.clicks, costMicros: row.costMicros, conversions: row.conversions };
   const noRow = [row.impressions, row.clicks, row.costMicros, row.conversions].every((v) => v === undefined || v === null);
-  if (noRow) return [`Source: AdsPilot's saved Stats, ${day}.`, `No figures were saved for ${day} — Google returned no row for that day (not zero).`];
+  if (noRow) return [`Source: AutoAds AI's saved Stats, ${day}.`, `No figures were saved for ${day} — Google returned no row for that day (not zero).`];
   const c = s.currencyCode;
   return [
-    `Source: AdsPilot's saved Stats, ${day} — as last refreshed on the Stats page.`,
+    `Source: AutoAds AI's saved Stats, ${day} — as last refreshed on the Stats page.`,
     `Impressions: ${cellCount(raw.impressions)}`,
     `Clicks: ${cellCount(raw.clicks)}`,
     `Cost: ${cellMoney(raw.costMicros, c)}`,
@@ -459,7 +459,7 @@ function googleDateLines(k: GoogleCampaignKnowledge, plan: RetrievalPlan, now: D
 // ── Google campaign performance and trend (saved Stats) ────────────────────
 
 function googleSource(k: GoogleCampaignKnowledge): string {
-  return k.stats.status === "ok" ? `Source: AdsPilot's saved Stats, ${k.stats.data.window.label} — as last refreshed on the Stats page.` : "";
+  return k.stats.status === "ok" ? `Source: AutoAds AI's saved Stats, ${k.stats.data.window.label} — as last refreshed on the Stats page.` : "";
 }
 
 function googlePerformanceLines(k: GoogleCampaignKnowledge): string[] {
@@ -512,7 +512,7 @@ function countLines(input: FocusInput): string[] {
   const { primary, counts } = input;
   if (primary.scope === "google_campaign" && primary.google.status === "ok" && "detail" in primary.google.data) {
     const d = (primary.google.data as GoogleCampaignKnowledge).detail;
-    const lines = ["Source: AdsPilot's saved campaign build (what AdsPilot created on Google Ads)."];
+    const lines = ["Source: AutoAds AI's saved campaign build (what AutoAds AI created on Google Ads)."];
     lines.push(`Ad groups: ${d.adGroups.length}`, `Ads: ${d.ads.length}`);
     if (counts?.google) {
       lines.push(
@@ -526,7 +526,7 @@ function countLines(input: FocusInput): string[] {
     return lines;
   }
   if (primary.scope === "meta_campaign" && primary.meta.status === "ok" && "detail" in primary.meta.data) {
-    const lines = ["Source: AdsPilot's saved campaign build (what AdsPilot created on Meta)."];
+    const lines = ["Source: AutoAds AI's saved campaign build (what AutoAds AI created on Meta)."];
     if (counts?.meta) lines.push(`Ad sets: ${counts.meta.adSets}`, `Ads: ${counts.meta.ads}`);
     else lines.push("Counts could not be read just now.");
     return lines;
@@ -567,7 +567,7 @@ export function buildFocus(input: FocusInput): Focus {
         sections.push({ heading: `${ENTITY_WORD[plan.entity]} BY PERFORMANCE`, lines: googleRankingLines(entities, plan, g, currency) });
         if (plan.intent === "attention") {
           sections[sections.length - 1].lines.push(
-            `AdsPilot has no attention rule for ${plan.entity === "ad" ? "individual ads" : "ad groups"}; the ranking above is the evidence, not a verdict.`,
+            `AutoAds AI has no attention rule for ${plan.entity === "ad" ? "individual ads" : "ad groups"}; the ranking above is the evidence, not a verdict.`,
           );
         }
       } else {

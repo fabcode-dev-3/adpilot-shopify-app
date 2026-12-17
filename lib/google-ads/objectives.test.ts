@@ -210,7 +210,7 @@ test("the default is NOT derived from the campaign type (§1)", () => {
   assert.equal(defaultObjectiveFor("shopping"), defaultObjectiveFor("pmax"));
 });
 
-test("the Google objectives AdsPilot cannot build yet are SHOWN, never storable", async () => {
+test("the Google objectives AutoAds AI cannot build yet are SHOWN, never storable", async () => {
   const { UPCOMING_GOOGLE_OBJECTIVES } = await import("./objectives");
   // App promotion, Local store visits and YouTube left this list when each was
   // built (2026-12-02). The list stays, empty, for the next one.

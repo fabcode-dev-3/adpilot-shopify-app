@@ -41,6 +41,7 @@ import { describeMetaConnection } from "../../workspace/meta-connection-state";
 import type { KnowledgeSources } from "./retrieve";
 import { assistantCampaignName } from "./names";
 import type { ShopifyProductKnowledge } from "./types";
+import { META_ADS_ENABLED } from "../../ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE PRODUCTION KNOWLEDGE SOURCES — the existing repositories and database-only
@@ -99,7 +100,8 @@ export const repositoryKnowledgeSources: KnowledgeSources = {
     ]);
     return {
       google: describeGoogleConnection(google ? toPublicGoogleConnection(google) : null).state,
-      meta: describeMetaConnection(meta ? toPublicMetaConnection(meta) : null).state,
+      // Meta Ads is switched off (lib/ui/features.ts): any stored Meta connection is not reported.
+      meta: describeMetaConnection(META_ADS_ENABLED && meta ? toPublicMetaConnection(meta) : null).state,
       shopify: shopify ? toPublicShopifyConnection(shopify).status : "absent",
     };
   },

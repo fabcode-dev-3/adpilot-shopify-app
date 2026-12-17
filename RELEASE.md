@@ -95,9 +95,9 @@ That walk is the largest remaining piece of Phase 10 and needs you in the admin.
 
 - 🟡 **Privacy policy at a public URL.** It is built and live at **`/privacy`** on the app's own domain, in the landing page's design (checked against the code, 2026-12-10). **To finish:** set `PRIVACY_COMPANY_NAME`, `PRIVACY_CONTACT_EMAIL`, `PRIVACY_POSTAL_ADDRESS` (optional) and `PRIVACY_POLICY_EFFECTIVE_DATE` in the production environment (until the email and date are set it shows a "Draft" notice), get a legal review, and make these **commitments true**: staff do not read Google data except for support/legal/security; backups kept no more than 30 days (set Atlas that way); the AI providers' terms do not allow training on data sent to them. Use `https://<your-domain>/privacy` as the URL for Shopify, Google and Meta. `PRIVACY_POLICY_DRAFT.md` is superseded by the page.
 - ⬜ **Support email and URL**, plus an emergency developer contact.
-- ⬜ **Reviewer instructions** and **test credentials with full access** (a Google Ads *test* account and a Meta test ad account, plus a Facebook Page).
+- ⬜ **Reviewer instructions** and **test credentials with full access** (a Google Ads *test* account and, optionally, a Merchant Center account; there is no Meta Ads feature).
 - ⬜ **English screencast:** install → connect → build → validate (Shopify's own demo video).
-- ⬜ **Listing text and screenshots** following the listing rules: no statistics, testimonials or URLs in the description. The app name in `shopify.app.toml` is "Adpilot App"; decide the public name.
+- ⬜ **Listing text and screenshots** following the listing rules: no statistics, testimonials or URLs in the description. The app name in `shopify.app.toml` is "AutoAds AI" (renamed 2026-12-17); run `shopify app deploy` so the Partner Dashboard and the admin show it.
 - ⬜ **Production Shopify config:** the real `application_url` and `redirect_urls` (§1 item 2.3.3), deployed with `shopify app deploy`.
 - ✅ Mandatory webhooks, minimum scope (`read_products`), data deletion on uninstall (immediate token destruction, full cascade at `shop/redact`, 25-day backstop).
 

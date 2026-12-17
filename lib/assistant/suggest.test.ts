@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../testing/meta-test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dynamicSuggestions } from "./suggest";
@@ -34,7 +35,7 @@ test("nothing connected: the questions are about getting started", () => {
   assert.ok(!labels.includes("Google vs Meta"));
 });
 
-test("Google vs Meta appears only when both platforms have campaigns", () => {
+metaTest("Google vs Meta appears only when both platforms have campaigns", () => {
   const both = prompts(workspaceKnowledge({ gCampaigns: [{ id: "1", name: "A", status: "enabled" }], mCampaigns: [{ id: "2", name: "B", status: "paused" }] }));
   assert.ok(both.includes("Google vs Meta"));
   const one = prompts(workspaceKnowledge({ gCampaigns: [{ id: "1", name: "A", status: "enabled" }] }));
@@ -53,7 +54,7 @@ test("a removed campaign offers a relaunch question, a paused one asks why", () 
   assert.ok(labels.some((l) => /paused/.test(l)));
 });
 
-test("no knowledge, or a section that could not be read, falls back to the fixed list and never invents a finding", () => {
+metaTest("no knowledge, or a section that could not be read, falls back to the fixed list and never invents a finding", () => {
   assert.ok(dynamicSuggestions(null, EMPTY_CONTEXT).length >= 4);
   const unreadable = { ...workspaceKnowledge({}), google: { status: "unavailable", reason: "r" }, meta: { status: "unavailable", reason: "r" } } as unknown as AssistantKnowledge;
   const labels = prompts(unreadable);

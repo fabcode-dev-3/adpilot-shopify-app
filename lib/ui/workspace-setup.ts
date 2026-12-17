@@ -10,6 +10,7 @@ import { describeGoogleConnection, type GoogleConnectionView } from "../workspac
 import { describeMetaConnection, type MetaConnectionView } from "../workspace/meta-connection-state";
 import { storeWebsiteUrl } from "../workspace/store-identity";
 import { computeSetupProgress, type SetupProgress } from "./setup-progress";
+import { META_ADS_ENABLED } from "./features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The connection + setup view a page renders (Phase 6). Ported from the SaaS
@@ -32,7 +33,9 @@ export interface WorkspaceSetupView {
 export async function loadWorkspaceSetup(workspace: WorkspaceAttrs): Promise<WorkspaceSetupView> {
   const { google, meta } = await findConnections(workspace._id);
   const publicGoogle = google ? toPublicGoogleConnection(google) : null;
-  const publicMeta = meta ? toPublicMetaConnection(meta) : null;
+  // Meta Ads is switched off (lib/ui/features.ts): any stored Meta connection is ignored, so
+  // no screen shows it, warns about it or offers a Meta campaign. The row itself is untouched.
+  const publicMeta = META_ADS_ENABLED && meta ? toPublicMetaConnection(meta) : null;
 
   // Two independent views: neither platform's state is an input to the other's.
   const googleView = describeGoogleConnection(publicGoogle);

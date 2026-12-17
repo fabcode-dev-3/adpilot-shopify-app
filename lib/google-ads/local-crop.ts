@@ -16,7 +16,7 @@ export interface CropFrame {
   height: number;
 }
 
-/** The longest edge AdsPilot exports, to stay well under Google's 5,120 KB. */
+/** The longest edge AutoAds AI exports, to stay well under Google's 5,120 KB. */
 export const CROP_MAX_EDGE = 2400;
 
 /** The largest frame of the role's ratio that fits the image, centred. */

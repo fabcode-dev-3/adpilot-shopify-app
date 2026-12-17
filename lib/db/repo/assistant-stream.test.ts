@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -170,7 +171,7 @@ test("INCOMPLETE STREAM: a reply that stops part-way is a failure — the partia
   assert.doesNotMatch(stored[1].content, /alpha running shoes le/);
 });
 
-test("PHASE 4 SAFETY: an action request is NEVER streamed — no preview, the plain call, still only a proposal", async () => {
+metaTest("PHASE 4 SAFETY: an action request is NEVER streamed — no preview, the plain call, still only a proposal", async () => {
   const h = harness({ answer: () => ({ answer: "Pausing it now!", action: { type: "meta_pause_campaign" } }) });
   const started = await startConversation(A, USER, { content: "Pause this campaign", context: META_PAGE }, h.deps, NOW, h.sink);
   assert.ok(started.ok);
@@ -207,19 +208,19 @@ test("THE STREAM RESPONSE: events then ONE done with the JSON body; a failure is
 
 const facts = (p: string) => p.slice(p.indexOf("<facts>"), p.indexOf("</facts>"));
 
-test("META AD TREND: the saved DAILY ad rows — a bounded read at ad level, rendered as a date table", async () => {
+metaTest("META AD TREND: the saved DAILY ad rows — a bounded read at ad level, rendered as a date table", async () => {
   let prompt = "";
   const h = harness({ answer: (r) => ((prompt = r.prompt), { answer: "The ad's spend fell from 300.00 INR to 200.00 INR." }) });
   const started = await startConversation(A, USER, { content: "How has each ad trended over the last 7 days?", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
   assert.deepEqual(h.calls.reads, ["meta_daily_ad"]);
   assert.match(facts(prompt), /FOCUS — ADS TREND/);
-  assert.match(facts(prompt), /Source: AdsPilot's saved Meta Insights daily figures, 2026-09-18 to 2026-09-24/);
+  assert.match(facts(prompt), /Source: AutoAds AI's saved Meta Insights daily figures, 2026-09-18 to 2026-09-24/);
   assert.match(facts(prompt), /\| 2026-09-20 \| "ALPHA-ad" \| 300\.00 INR \| 1200 \| 30 \|/);
   assert.doesNotMatch(facts(prompt), /BETA/);
 });
 
-test("META ONE DAY: a named date reads that day's saved campaign row; a day outside the stored range is SAID", async () => {
+metaTest("META ONE DAY: a named date reads that day's saved campaign row; a day outside the stored range is SAID", async () => {
   let prompt = "";
   const h = harness({ answer: (r) => ((prompt = r.prompt), { answer: "On 2026-09-20 it spent 300.00 INR." }) });
   const started = await startConversation(A, USER, { content: "How did this campaign do on 2026-09-20?", context: META_PAGE }, h.deps, NOW);
@@ -229,7 +230,7 @@ test("META ONE DAY: a named date reads that day's saved campaign row; a day outs
   assert.match(facts(prompt), /^Spend: 300\.00 INR$/m);
   assert.match(facts(prompt), /^Clicks: 30$/m);
   await startConversation(A, USER, { content: "How did this campaign do on 2026-07-01?", context: META_PAGE }, h.deps, NOW);
-  assert.match(facts(prompt), /AdsPilot keeps Meta daily figures for 2026-08-26 to 2026-09-24 \(the last Stats refresh\); 2026-07-01 is outside that range/);
+  assert.match(facts(prompt), /AutoAds AI keeps Meta daily figures for 2026-08-26 to 2026-09-24 \(the last Stats refresh\); 2026-07-01 is outside that range/);
 });
 
 // ── degraded live reads ─────────────────────────────────────────────────────
@@ -245,7 +246,7 @@ test("DEGRADED: each Google failure class maps to its own honest sentence; the s
   const started = await startConversation(A, USER, { content: "Which keywords get the most clicks?", context: GOOGLE_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
   assert.deepEqual(started.liveData, { requested: true, status: "unavailable", category: "api_disabled", reason: degraded("google_keyword_metrics", "api_disabled").reason });
-  assert.match(facts(prompt), /Live figures UNAVAILABLE — Live Google Ads figures are switched off for this AdsPilot deployment/);
+  assert.match(facts(prompt), /Live figures UNAVAILABLE — Live Google Ads figures are switched off for this AutoAds AI deployment/);
   assert.match(facts(prompt), /Saved keyword figures: none were saved for this window/, "the working saved fallback is unchanged — and honest when empty");
 });
 

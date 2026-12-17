@@ -80,7 +80,7 @@ export function ExistingCampaignNegatives({ campaignId }: { campaignId: string }
   async function load(): Promise<boolean> {
     const reply = await call({ action: "list" });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. Nothing was changed." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. Nothing was changed." });
       return false;
     }
     if (!reply.ok || !reply.negatives) {
@@ -114,7 +114,7 @@ export function ExistingCampaignNegatives({ campaignId }: { campaignId: string }
       items: items.map((text) => ({ text, matchType })),
     });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — reload the list." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. It is not known whether the change was applied — reload the list." });
     } else if (!reply.ok) {
       setNotice({ tone: "critical", text: reply.error ?? "Nothing was added." });
       setRefused(reply.rejected ?? []);
@@ -133,7 +133,7 @@ export function ExistingCampaignNegatives({ campaignId }: { campaignId: string }
     setNotice(null);
     const reply = await call({ action: "remove", confirm: true, criterionIds: [...selected] });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — reload the list." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. It is not known whether the change was applied — reload the list." });
     } else if (!reply.ok) {
       setNotice({ tone: "critical", text: reply.error ?? "Nothing was removed." });
     } else {
@@ -309,7 +309,7 @@ export function ExistingCampaignNegatives({ campaignId }: { campaignId: string }
 
         <s-text color="subdued">
           {note ??
-            "Campaign-level negatives only, read live. AdsPilot refuses a negative that would switch off one of this campaign's own keywords."}
+            "Campaign-level negatives only, read live. AutoAds AI refuses a negative that would switch off one of this campaign's own keywords."}
         </s-text>
       </s-stack>
     </s-box>

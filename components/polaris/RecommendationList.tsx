@@ -22,7 +22,7 @@ export function RecommendationList({ recommendations }: { recommendations: Recom
       <s-paragraph>
         <s-text color="subdued">
           Setup is complete, no build is waiting on you, and every campaign type this store supports is available.
-          AdsPilot has no account-level optimizer, so it will not invent advice here.
+          AutoAds AI has no account-level optimizer, so it will not invent advice here.
         </s-text>
       </s-paragraph>
     );

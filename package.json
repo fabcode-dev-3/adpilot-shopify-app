@@ -2,7 +2,7 @@
   "name": "adpilot-shopify-app",
   "version": "0.1.0",
   "private": true,
-  "description": "AdsPilot for Shopify: public embedded app for Google Ads + Meta Ads. Each installation serves only its own store.",
+  "description": "AutoAds AI for Shopify: public embedded app for Google Ads + Meta Ads. Each installation serves only its own store.",
   "engines": {
     "node": ">=20.9"
   },

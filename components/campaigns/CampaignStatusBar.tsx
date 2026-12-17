@@ -136,7 +136,7 @@ export function CampaignStatusBar({
                 what is serving right now.
               </>
             ) : (
-              "Nothing has been read back from Google since launch, so this is what AdsPilot sent rather than what the account reports."
+              "Nothing has been read back from Google since launch, so this is what AutoAds AI sent rather than what the account reports."
             )}
           </s-paragraph>
           <s-stack direction="inline" gap="small-200" alignItems="center">

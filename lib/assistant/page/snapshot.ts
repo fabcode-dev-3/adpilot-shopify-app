@@ -146,7 +146,7 @@ export const PAGE_SECTION_HEADING = "## WHAT THE USER SEES ON THIS PAGE (read fr
 
 /**
  * The section appended to the fact sheet. It says what it is, so the model does
- * not mistake screen text for AdsPilot's measured data; the system prompt's
+ * not mistake screen text for AutoAds AI's measured data; the system prompt's
  * matching rule says the same thing in the rules.
  */
 export function renderPageSection(snapshot: PageSnapshot): string {
@@ -173,7 +173,7 @@ export function renderPageSection(snapshot: PageSnapshot): string {
  * Pages that show LIVE platform figures (the campaigns list reads each connected
  * account on load; an existing campaign's page reads it live). An answer that
  * read the screen there may quote those figures, so it is not stored (§3.5.2).
- * `/campaigns/new` and the build pages show only AdsPilot's own saved data.
+ * `/campaigns/new` and the build pages show only AutoAds AI's own saved data.
  */
 export function pageShowsLiveFigures(path: string | null | undefined): boolean {
   if (!path) return false;

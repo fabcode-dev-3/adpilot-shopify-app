@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -49,7 +50,7 @@ const deps: AssistantDeps = {
   sources: repositoryKnowledgeSources,
   model: async (request) => {
     modelCalls.push(request);
-    return { ok: true, value: { answer: "Here is what AdsPilot has saved about that." } };
+    return { ok: true, value: { answer: "Here is what AutoAds AI has saved about that." } };
   },
 };
 
@@ -171,7 +172,7 @@ test("concurrent appends take distinct sequence numbers and stop at the cap", as
 
 // ── the production lookups: CROSS-WORKSPACE REFUSAL through the real finders ──
 
-test("resolution with the REAL finders refuses every one of another workspace's ids", async () => {
+metaTest("resolution with the REAL finders refuses every one of another workspace's ids", async () => {
   const foreign = [
     { platform: "google" as const, campaignId: "g-camp-b" },
     { platform: "google" as const, campaignId: "g-camp-a", adGroupId: "g-ag-b" },
@@ -186,7 +187,7 @@ test("resolution with the REAL finders refuses every one of another workspace's 
   }
 });
 
-test("resolution with the REAL finders gives this workspace's names — Google and Meta", async () => {
+metaTest("resolution with the REAL finders gives this workspace's names — Google and Meta", async () => {
   const google = await resolveAssistantContext(
     A,
     { platform: "google", campaignId: "g-camp-a", adGroupId: "g-ag-a", adId: "g-ad-a" },
@@ -209,7 +210,7 @@ test("resolution with the REAL finders gives this workspace's names — Google a
 
 // ── the service, end to end ─────────────────────────────────────────────────
 
-test("starting a conversation from a Meta campaign page records that context on the turn", async () => {
+metaTest("starting a conversation from a Meta campaign page records that context on the turn", async () => {
   const started = await startConversation(
     WS_A,
     USER,
@@ -231,7 +232,7 @@ test("starting a conversation from a Meta campaign page records that context on 
   assert.equal(stored[0].context?.adSet?.name, "India 25-44");
   assert.equal(stored[0].context?.page?.kind, "meta_campaign_stats");
   assert.equal(stored[0].userId, USER);
-  assert.equal(stored[1].content, "Here is what AdsPilot has saved about that.");
+  assert.equal(stored[1].content, "Here is what AutoAds AI has saved about that.");
   assert.equal(stored[1].userId, null);
 });
 
@@ -250,7 +251,7 @@ test("posting to another workspace's conversation is refused before its context 
   assert.equal(await AssistantMessage.countDocuments({ conversationId: b.conversation._id }), 2);
 });
 
-test("posting with another workspace's ad set under our own campaign is refused and writes nothing", async () => {
+metaTest("posting with another workspace's ad set under our own campaign is refused and writes nothing", async () => {
   const a = await startConversation(WS_A, USER, {}, deps, NOW);
   assert.ok(a.ok);
   const refused = await postMessage(

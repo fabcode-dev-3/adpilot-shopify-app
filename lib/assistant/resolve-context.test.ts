@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../testing/meta-test";
 import assert from "node:assert/strict";
 
 import { resolveAssistantContext, type AssistantContextLookups } from "./resolve-context";
@@ -135,7 +136,7 @@ test("Google: campaign → ad group → ad resolve with names read from this wor
   assert.equal(r.context.page?.kind, "campaign_stats");
 });
 
-test("Meta: campaign → ad set → ad resolve, and no ad group is ever produced", async () => {
+metaTest("Meta: campaign → ad set → ad resolve, and no ad group is ever produced", async () => {
   const r = await resolveAssistantContext(
     A,
     { platform: "meta", campaignId: "m-camp-a", adSetId: "m-set-a", adId: "m-ad-a" },
@@ -150,7 +151,7 @@ test("Meta: campaign → ad set → ad resolve, and no ad group is ever produced
 
 // ── CROSS-WORKSPACE REFUSAL ─────────────────────────────────────────────────
 
-test("ANOTHER WORKSPACE'S campaign id is not found — Google and Meta alike", async () => {
+metaTest("ANOTHER WORKSPACE'S campaign id is not found — Google and Meta alike", async () => {
   for (const hint of [
     { platform: "google" as const, campaignId: "g-camp-b" },
     { platform: "meta" as const, campaignId: "m-camp-b" },
@@ -161,13 +162,13 @@ test("ANOTHER WORKSPACE'S campaign id is not found — Google and Meta alike", a
   }
 });
 
-test("the lookup is ALWAYS made with the authorized workspace id, never one from the hint", async () => {
+metaTest("the lookup is ALWAYS made with the authorized workspace id, never one from the hint", async () => {
   calls.length = 0;
   await resolveAssistantContext(A, { platform: "meta", campaignId: "m-camp-b" }, lookups);
   assert.deepEqual(calls, [`metaCampaign:${A}:m-camp-b`]);
 });
 
-test("another workspace's ad set / ad group / ad under OUR campaign is not found", async () => {
+metaTest("another workspace's ad set / ad group / ad under OUR campaign is not found", async () => {
   const cases = [
     { platform: "meta" as const, campaignId: "m-camp-a", adSetId: "m-set-b" },
     { platform: "meta" as const, campaignId: "m-camp-a", adId: "m-ad-b" },
@@ -200,7 +201,7 @@ test("an ad group of a DIFFERENT campaign in the same workspace is not found", a
   assert.ok(!r.ok && r.status === 404);
 });
 
-test("an ad that is not in the named ad set is not found", async () => {
+metaTest("an ad that is not in the named ad set is not found", async () => {
   const r = await resolveAssistantContext(
     A,
     { platform: "meta", campaignId: "m-camp-a", adSetId: "m-set-a2", adId: "m-ad-a" },
@@ -242,7 +243,7 @@ test("a campaign needs a platform, and a child needs its campaign — refused be
   assert.deepEqual(calls, []);
 });
 
-// ── existing campaigns (not created in AdsPilot) ─────────────────────────────
+// ── existing campaigns (not created in AutoAds AI) ─────────────────────────────
 
 test("an existing campaign resolves, flagged external, with the PLATFORM's id and live name", async () => {
   const r = await resolveAssistantContext(A, { externalPlatform: "google", externalCampaignId: "111" }, lookups);
@@ -260,13 +261,13 @@ test("an existing campaign on ANOTHER workspace's account is the same 404 as a n
   assert.deepEqual(foreign, missing);
 });
 
-test("the lookup always receives the AUTHORIZED workspace id, never one from the hint", async () => {
+metaTest("the lookup always receives the AUTHORIZED workspace id, never one from the hint", async () => {
   calls.length = 0;
   await resolveAssistantContext(A, { externalPlatform: "meta", externalCampaignId: "222" }, lookups);
   assert.deepEqual(calls, [`external:${A}:meta:222`]);
 });
 
-test("an existing campaign needs BOTH fields and cannot be mixed with an AdsPilot campaign", async () => {
+test("an existing campaign needs BOTH fields and cannot be mixed with an AutoAds AI campaign", async () => {
   for (const hint of [
     { externalPlatform: "google" as const },
     { externalCampaignId: "111" },
@@ -295,7 +296,7 @@ test("a stored snapshot of an existing campaign carries NO platform name and no 
   assert.deepEqual(stored.campaign, { id: "111", name: EXTERNAL_CAMPAIGN_STORED_NAME, status: null });
   assert.doesNotMatch(JSON.stringify(stored), /Brand search/);
   assert.match(describeContext(r.context), /^Existing Google Ads campaign “Brand search”/);
-  // An AdsPilot campaign's context is stored unchanged.
+  // An AutoAds AI campaign's context is stored unchanged.
   const own = await resolveAssistantContext(A, { platform: "google", campaignId: "g-camp-a" }, lookups);
   assert.ok(own.ok);
   assert.equal(storableContext(own.context), own.context);

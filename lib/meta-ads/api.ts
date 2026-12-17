@@ -879,7 +879,7 @@ export async function readMetaCampaignHeader(
   );
 }
 
-// ── a campaign-level budget on a campaign AdsPilot did not create ───────────
+// ── a campaign-level budget on a campaign AutoAds AI did not create ───────────
 //
 // Same two Graph shapes as the ad-set budget above, named separately so the
 // level is never inferred. A campaign carries `daily_budget` only when its
@@ -925,7 +925,7 @@ export async function setMetaCampaignDailyBudget(options: {
   );
 }
 
-// ── an ad set's targeting on a campaign AdsPilot did not create ─────────────
+// ── an ad set's targeting on a campaign AutoAds AI did not create ─────────────
 //
 // A READ of every ad set under one campaign (TRANSIENT, nothing stored), and a
 // WRITE of one ad set's `targeting`. A `targeting` write REPLACES the whole spec —

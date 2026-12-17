@@ -21,7 +21,7 @@ import { parseMoneyToMicros } from "../meta-ads/insights";
 // BUDGET changes the campaign's own budget resource, and REFUSES a shared
 // budget: that one resource also funds other campaigns, so a change here would
 // silently move spend on campaigns the merchant did not select. The live budget
-// is the baseline for the ×1.5 step cap (there is no AdsPilot record to compare).
+// is the baseline for the ×1.5 step cap (there is no AutoAds AI record to compare).
 //
 // The action lock reuses the per-campaign lock collection under a `g.` prefix,
 // so the two platforms' ids can never collide in it.
@@ -151,7 +151,7 @@ async function prepare(
   if (!read.ok) {
     return {
       ok: false,
-      result: refuse(read.code, `${read.message} AdsPilot could not read this campaign's live state, so nothing was sent to Google.`, 502),
+      result: refuse(read.code, `${read.message} AutoAds AI could not read this campaign's live state, so nothing was sent to Google.`, 502),
     };
   }
   // The customer is named in the request path, so a campaign outside the
@@ -161,7 +161,7 @@ async function prepare(
     return { ok: false, result: refuse("removed", "Google reports this campaign as removed. It cannot be paused, resumed or changed.") };
   }
   if (read.campaign.status !== "ENABLED" && read.campaign.status !== "PAUSED") {
-    return { ok: false, result: refuse("status_unknown", "Google reported a status AdsPilot does not recognise, so nothing was changed.") };
+    return { ok: false, result: refuse("status_unknown", "Google reported a status AutoAds AI does not recognise, so nothing was changed.") };
   }
   return { ok: true, customerId: connection.customerId, live: read.campaign };
 }

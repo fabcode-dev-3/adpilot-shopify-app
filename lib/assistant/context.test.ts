@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../testing/meta-test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -74,7 +75,7 @@ test("traversal, scheme, protocol-relative, backslash and control characters are
   }
 });
 
-test("pages are classified, and Google and Meta campaign pages are told apart", () => {
+metaTest("pages are classified, and Google and Meta campaign pages are told apart", () => {
   assert.equal(classifyPage(`/app`), "dashboard");
   assert.equal(classifyPage(`/app/campaigns`), "campaigns");
   assert.equal(classifyPage(`/app/campaigns/c-1/stats`), "campaign_stats");
@@ -94,7 +95,7 @@ test("a Google campaign page yields a Google campaign hint; ?adGroupId and ?adId
   });
 });
 
-test("a Meta campaign page yields a Meta hint; ?adSetId attaches and ?adGroupId is NOT carried over", () => {
+metaTest("a Meta campaign page yields a Meta hint; ?adSetId attaches and ?adGroupId is NOT carried over", () => {
   assert.deepEqual(contextHintFromLocation(`/app/meta-campaigns/m-1/stats`, "?adSetId=s-1&adGroupId=g-1"), {
     pagePath: `/app/meta-campaigns/m-1/stats`,
     platform: "meta",

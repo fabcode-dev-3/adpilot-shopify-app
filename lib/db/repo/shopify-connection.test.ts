@@ -31,7 +31,7 @@ import { toPublicShopifyConnection } from "../../workspace/serialize";
 //  · `$unset` on uninstall versus `$set: null` is a real round-trip difference
 //    that a mocked model cannot show.
 //
-// ADAPTED IN PHASE 3 (AdsPilot for Shopify): the SaaS code-grant API
+// ADAPTED IN PHASE 3 (AutoAds AI for Shopify): the SaaS code-grant API
 // (`upsertShopifyCredential` + one non-expiring token) became the expiring-token API
 // (`storeExchangedTokens` + an access AND a refresh envelope, S4). "Disconnect" is
 // `app/uninstalled` (`destroyShopifyCredentials`), since there is no merchant

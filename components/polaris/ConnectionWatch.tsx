@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { confirmUnreachable, probeServer, RECHECK_INTERVAL_MS } from "@/lib/ui/reachability";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// "AdsPilot can't reach its server" — shown on an OPEN page the moment its server stops answering.
+// "AutoAds AI can't reach its server" — shown on an OPEN page the moment its server stops answering.
 //
 // THE PROBLEM IT ANSWERS (found live, 2026-12-11): leave the app open, let the computer sleep or
 // change network, come back — the development tunnel (`*.trycloudflare.com`) no longer exists, and
@@ -83,7 +83,7 @@ export function ConnectionWatch() {
 
   return (
     <s-box padding="base">
-      <s-banner tone="critical" heading="AdsPilot can't reach its server">
+      <s-banner tone="critical" heading="AutoAds AI can't reach its server">
         <s-stack gap="small-200">
           <s-paragraph>
             This page lost its connection to the server, so anything that loads or saves data will not work
@@ -97,7 +97,7 @@ export function ConnectionWatch() {
                 changes), or the dev server is restarting.
               </s-paragraph>
               <s-paragraph>
-                Fix: restart &quot;shopify app dev&quot;, then open AdsPilot again from the Shopify admin. Reloading
+                Fix: restart &quot;shopify app dev&quot;, then open AutoAds AI again from the Shopify admin. Reloading
                 will not help, because the tunnel&apos;s address changes every time it starts. If the server was only
                 restarting, press Check again. A stable tunnel avoids all this — see the README.
               </s-paragraph>

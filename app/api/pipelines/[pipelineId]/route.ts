@@ -160,7 +160,7 @@ export async function PATCH(
       {
         error:
           "This campaign has already been created on Google Ads. Editing these settings here " +
-          "would not change what the platform is running, so AdsPilot refuses it rather than " +
+          "would not change what the platform is running, so AutoAds AI refuses it rather than " +
           "letting the two disagree. Change it in Google Ads.",
       },
       { status: 409 },

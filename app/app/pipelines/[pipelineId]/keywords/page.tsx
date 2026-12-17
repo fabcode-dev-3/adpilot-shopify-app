@@ -58,7 +58,7 @@ export default async function KeywordsStepPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Keywords">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 
 import { buildFactSheet } from "./fact-sheet";
@@ -149,13 +150,13 @@ test("a missing value renders as not recorded / not available — never zero", (
 
 // ── platform separation ─────────────────────────────────────────────────────
 
-test("a GOOGLE campaign sheet carries no Meta facts — Meta is NOT INCLUDED with its reason", () => {
+metaTest("a GOOGLE campaign sheet carries no Meta facts — Meta is NOT INCLUDED with its reason", () => {
   const s = sheet(knowledge("google_campaign", ok(googleCampaign()), NOT_META), googleCtx, "how is it doing?");
   assert.match(s.text, /## META\nNOT INCLUDED — This question is about a Google Ads campaign/);
   assert.doesNotMatch(s.text, /Autumn sale|India 25-44/);
 });
 
-test("a workspace question naming ONE platform includes only that platform", () => {
+metaTest("a workspace question naming ONE platform includes only that platform", () => {
   const k = knowledge("workspace", ok(googleOverview), ok(metaOverview));
   const g = sheet(k, EMPTY_CONTEXT, "how are my Google Ads doing?");
   assert.match(g.text, /Search — shoes/);
@@ -167,7 +168,7 @@ test("a workspace question naming ONE platform includes only that platform", () 
   assert.doesNotMatch(m.text, /Search — shoes/);
 });
 
-test("an EXPLICIT cross-platform ask on a campaign page adds both platforms' lists", () => {
+metaTest("an EXPLICIT cross-platform ask on a campaign page adds both platforms' lists", () => {
   const overview = knowledge("workspace", ok(googleOverview), ok(metaOverview));
   const s = sheet(knowledge("meta_campaign", NOT_GOOGLE, ok(metaCampaign())), metaCtx, "how does this compare with my Google campaigns?", overview);
   assert.match(s.text, /## ACROSS THE BUSINESS — GOOGLE ADS\nGoogle Ads campaigns \(1\):\n- "Search — shoes"/);

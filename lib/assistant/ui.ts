@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../ui/features";
 import { describeContext, type AssistantContext, type DescribableContext } from "./context";
 import { PROPOSAL_FOOTER, type ProposalOutcome } from "./actions/messages";
 
@@ -164,7 +165,7 @@ export interface ProposalView {
 const VIEWS: Record<Exclude<ProposalOutcome, "awaiting">, Omit<ProposalView, "expiry">> = {
   running: { tone: "running", label: "Sending to Meta…", canDecide: false },
   done: { tone: "success", label: "Done — confirmed by Meta", canDecide: false },
-  done_unverified: { tone: "warning", label: "Done on Meta — AdsPilot's record not updated yet", canDecide: false },
+  done_unverified: { tone: "warning", label: "Done on Meta — AutoAds AI's record not updated yet", canDecide: false },
   not_done: { tone: "danger", label: "Not done", canDecide: false },
   interrupted: { tone: "warning", label: "Interrupted — result unknown", canDecide: false },
   outdated: { tone: "muted", label: "Out of date — nothing was sent", canDecide: false },
@@ -254,14 +255,17 @@ export function starterSuggestions(context: AssistantContext | null): Suggestion
       ask("What is connected?", "What is connected to this business right now?"),
       ask("Use a different Google account", "How do I connect a different Google account to Google Ads?"),
       ask("Re-authenticate Google Ads", "How do I re-authenticate my Google Ads account?"),
-      ask("Add a second ad account", "Can I connect more than one Google Ads or Meta account?"),
+      ask(
+        "Add a second ad account",
+        META_ADS_ENABLED ? "Can I connect more than one Google Ads or Meta account?" : "Can I connect more than one Google Ads account?",
+      ),
     ];
   }
   return [
     ask("What needs attention?", "Which campaign needs my attention right now?"),
     ask("Business overview", "How is this business doing overall?"),
-    ask("Google vs Meta", "Compare my Google Ads and Meta campaigns."),
-    ask("About my store", "What does AdsPilot know about my store and products?"),
+    ...(META_ADS_ENABLED ? [ask("Google vs Meta", "Compare my Google Ads and Meta campaigns.")] : []),
+    ask("About my store", "What does AutoAds AI know about my store and products?"),
   ];
 }
 

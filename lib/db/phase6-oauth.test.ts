@@ -24,6 +24,7 @@ import { beginOAuthFlow } from "../oauth/start";
 import { gateOAuthCallback, type CallbackStyle } from "../oauth/callback";
 import { connectOutcome } from "../ui/connect-outcome";
 import { liveHref } from "../ui/live-routes";
+import { META_ADS_ENABLED } from "../ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PHASE 6 (S7): Google/Meta OAuth from an embedded app. The signed state's shop binding,
@@ -346,14 +347,26 @@ test("the outcome banner uses only our own sentences — `reason=` from the URL 
 test("a link to a page that does not exist yet is not rendered", () => {
   assert.equal(liveHref("/app/settings"), "/app/settings");
   assert.equal(liveHref("/app/settings#google-ads"), "/app/settings#google-ads");
-  assert.equal(liveHref("/app/connections/meta"), "/app/connections/meta");
+  // Meta Ads is switched off (lib/ui/features.ts): its pages are not live while the switch is off.
+  assert.equal(liveHref("/app/connections/meta"), META_ADS_ENABLED ? "/app/connections/meta" : null);
   // Phase 7: the wizard is live now. Phase 8: the Meta pages are live too. Phase 9: the
   // assistant page exists (`app/app/assistant/page.tsx`), so it is live; a page that still
   // does not exist stays null.
   assert.equal(liveHref("/app/campaigns/new"), "/app/campaigns/new");
-  assert.equal(liveHref("/app/meta-pipelines/abc"), "/app/meta-pipelines/abc");
+  assert.equal(liveHref("/app/meta-pipelines/abc"), META_ADS_ENABLED ? "/app/meta-pipelines/abc" : null);
+  assert.equal(liveHref("/app/meta-campaigns/abc/stats"), META_ADS_ENABLED ? "/app/meta-campaigns/abc/stats" : null);
   assert.equal(liveHref("/app/assistant"), "/app/assistant");
   assert.equal(liveHref("/app/no-such-page"), null);
   assert.equal(liveHref("/app/pipelines/123"), "/app/pipelines/123");
   assert.equal(liveHref(null), null);
+});
+
+test("Meta Ads is switched off, and its routes are rewritten to a 404", { skip: META_ADS_ENABLED }, async () => {
+  assert.equal(META_ADS_ENABLED, false);
+  const { default: config } = await import("../../next.config");
+  const rewrites = (await config.rewrites!()) as { beforeFiles: { source: string }[] };
+  const rules = rewrites.beforeFiles;
+  for (const source of ["/api/meta-pipelines", "/api/meta-campaigns/:path*", "/api/connections/meta/:path*", "/api/oauth/meta/:path*", "/app/meta-pipelines/:path*", "/app/meta-campaigns/:path*", "/app/connections/meta"]) {
+    assert.ok(rules.some((rule) => rule.source === source), `not blocked: ${source}`);
+  }
 });

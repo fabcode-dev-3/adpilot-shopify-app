@@ -1,7 +1,7 @@
 import { Queue, type JobsOptions } from "bullmq";
 import { getRedis } from "./redis";
 import { queueName, qualifiedQueueName, QUEUE_PREFIX } from "./keys";
-import { JOB_TYPE_VALUES, type JobType } from "./job-types";
+import { WORKER_JOB_TYPES, type JobType } from "./job-types";
 import { bullAttemptsFor } from "./retry";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -91,7 +91,8 @@ export function getQueue(jobType: JobType): Queue {
  * prints. It is display-only and must never be handed to `new Queue()`.
  */
 export function allQueueNames(): string[] {
-  return JOB_TYPE_VALUES.map((jobType) => qualifiedQueueName(jobType));
+  // The queues a worker listens on (Meta's are left out while Meta Ads is switched off).
+  return WORKER_JOB_TYPES.map((jobType) => qualifiedQueueName(jobType));
 }
 
 /** Close every open queue. For a script that must exit. */

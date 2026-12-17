@@ -114,7 +114,7 @@ const fail = (
 });
 
 const REAUTH_MESSAGE =
-  "AdsPilot's access to your Shopify store has expired. Open AdsPilot from your Shopify admin to restore it.";
+  "AutoAds AI's access to your Shopify store has expired. Open AutoAds AI from your Shopify admin to restore it.";
 
 function accessIsFresh(conn: ShopifyConnectionAttrs, now: Date): boolean {
   return (

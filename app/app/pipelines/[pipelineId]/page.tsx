@@ -89,7 +89,7 @@ export default async function PipelinePage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Campaign">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -120,7 +120,7 @@ export default async function PipelinePage({
           </s-link>
           <s-banner tone="info" heading="This is a Meta campaign">
             <s-paragraph>
-              It opens on the Meta campaign page, which is not available in this version of AdsPilot yet. Your other
+              It opens on the Meta campaign page, which is not available in this version of AutoAds AI yet. Your other
               campaigns are in Campaigns.
             </s-paragraph>
             <s-button slot="secondary-actions" href="/app/campaigns">
@@ -494,7 +494,7 @@ export default async function PipelinePage({
             <s-section heading="What this campaign will create">
               <s-stack gap="base">
                 <s-text color="subdued">
-                  The settings AdsPilot will send. Nothing here was read back from the platform.
+                  The settings AutoAds AI will send. Nothing here was read back from the platform.
                 </s-text>
                 <s-grid gridTemplateColumns="@container (inline-size > 640px) 1fr 1fr 1fr 1fr, 1fr 1fr" gap="base">
                   <Detail label="Campaign type" value={typeLabel} />

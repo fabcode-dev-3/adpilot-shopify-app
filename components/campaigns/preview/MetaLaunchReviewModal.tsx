@@ -76,7 +76,7 @@ export interface LaunchConnectionView {
 }
 
 export interface LaunchImagesView {
-  /** The shapes AdsPilot makes for every image, e.g. "1:1 — Feed". */
+  /** The shapes AutoAds AI makes for every image, e.g. "1:1 — Feed". */
   shapes: string[];
   /** The shape the ad set's placements suit best. */
   suggested: string;
@@ -337,7 +337,7 @@ export function MetaLaunchReviewModal({
         </s-stack>
 
         <s-text color="subdued">
-          AdsPilot&rsquo;s review and Meta&rsquo;s validation both check the request before anything
+          AutoAds AI&rsquo;s review and Meta&rsquo;s validation both check the request before anything
           is created. Meta reviews the ad itself after it is submitted.
         </s-text>
 

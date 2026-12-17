@@ -124,7 +124,7 @@ export function AdAssetsPanel({
       // rejected a floating promise, stranded `busy` on the row and left the
       // screen looking exactly like a save that worked.
       setBusy(null);
-      fail("That did not reach AdsPilot — check your connection and try again.");
+      fail("That did not reach AutoAds AI — check your connection and try again.");
       return false;
     }
 
@@ -204,7 +204,7 @@ export function AdAssetsPanel({
             body: JSON.stringify({ approved: true }),
           });
         } catch {
-          return { ok: false, reason: "That did not reach AdsPilot — check your connection." };
+          return { ok: false, reason: "That did not reach AutoAds AI — check your connection." };
         }
         const body = (await res.json().catch(() => null)) as
           | { error?: string; problems?: string[]; blockers?: string[] }
@@ -294,7 +294,7 @@ export function AdAssetsPanel({
               "Checking every claim against your own site",
               "Saving what survived",
             ]}
-            footnote="Each kind is written separately, so one that comes back unusable does not cost you the others. Anything AdsPilot cannot trace to your site is dropped rather than sent, and nothing here is approved just by being written."
+            footnote="Each kind is written separately, so one that comes back unusable does not cost you the others. Anything AutoAds AI cannot trace to your site is dropped rather than sent, and nothing here is approved just by being written."
           />
         ) : null}
 

@@ -81,7 +81,7 @@ export function MetaBuildWorkspace({
       ) : launch.state === "launching" ? (
         <s-banner tone="info" heading="Launching">
           <s-paragraph>
-            AdsPilot is creating the campaign, ad set and ad on Meta, all paused. This page shows
+            AutoAds AI is creating the campaign, ad set and ad on Meta, all paused. This page shows
             the result once every step has finished — or the step that failed.
           </s-paragraph>
         </s-banner>

@@ -217,7 +217,7 @@ export interface ExistingListRow {
   status: string;
   typeLabel: string | null;
   dailyBudgetMicros: number | null;
-  /** True when this workspace launched it through AdsPilot. */
+  /** True when this workspace launched it through AutoAds AI. */
   managedByAdsPilot: boolean;
   /** Null = no row in the window, which is NOT a measured zero. */
   metrics: ExistingCampaignMetrics | null;

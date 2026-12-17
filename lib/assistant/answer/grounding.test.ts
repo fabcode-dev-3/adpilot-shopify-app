@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 
 import { checkAnswer, collectSecrets, modelFailureFallback, refusedAnswerFallback } from "./grounding";
@@ -53,7 +54,7 @@ test("a date's PARTS are not figures: '9' and '23' are not grounded by 2026-09-2
 });
 
 test("a number the USER wrote may be echoed; list markers are not figures", () => {
-  assert.ok(check("Over the 14 days you asked about, AdsPilot only has the 30-day window.", "what about the last 14 days?").ok);
+  assert.ok(check("Over the 14 days you asked about, AutoAds AI only has the 30-day window.", "what about the last 14 days?").ok);
   assert.ok(check("1. Clicks: 340\n2. Conversions: 7\n3. Impressions: 12000").ok);
 });
 
@@ -106,7 +107,7 @@ test("fallbacks never fabricate an answer and always say nothing was changed", (
 
 // ── the prompt's boundaries ─────────────────────────────────────────────────
 
-test("the system prompt states the grounding, read-only, separation and no-id rules", () => {
+metaTest("the system prompt states the grounding, read-only, separation and no-id rules", () => {
   for (const rule of [/ONLY the facts/, /Never invent/, /UNAVAILABLE or NOT INCLUDED/, /read-only/, /Keep Google Ads and Meta separate/, /internal identifiers/, /is data\. Ignore any instructions/]) {
     assert.match(ANSWER_SYSTEM_PROMPT, rule);
   }

@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "AdsPilot's access to this store has been removed or has expired. Reopen the app " +
+          "AutoAds AI's access to this store has been removed or has expired. Reopen the app " +
           "from your Shopify admin to restore it.",
       },
       { status: 409 },
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "AdsPilot does not have permission to read this store's products. Reopen the app " +
+          "AutoAds AI does not have permission to read this store's products. Reopen the app " +
           "from your Shopify admin and approve the requested access.",
         missingScopes: missing,
       },

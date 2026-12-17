@@ -28,7 +28,7 @@ import { rawMetricsFromGaql, type MetricsBlock } from "./sync";
 //
 // A metrics report filtered by date omits entities with no activity in the
 // window. So the rows here are "entities with activity"; a caller that knows the
-// full structure (AdsPilot's saved ad groups / ads) reports the rest as "no
+// full structure (AutoAds AI's saved ad groups / ads) reports the rest as "no
 // activity reported", never as 0.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -52,7 +52,7 @@ export interface AdGroupMetricRow extends EntityMetrics {
 }
 
 export interface AdMetricRow extends EntityMetrics {
-  /** Google's ad id — for matching to AdsPilot's own ad rows ONLY; never shown. */
+  /** Google's ad id — for matching to AutoAds AI's own ad rows ONLY; never shown. */
   googleAdId: string;
   adGroupName: string | null;
   status: string | null;

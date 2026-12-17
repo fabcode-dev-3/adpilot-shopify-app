@@ -95,7 +95,7 @@ test("an empty structure is marked absent, not shown as a value", () => {
 
 test("ad copy shows real counts and whether it passes the local rules", () => {
   assert.equal(rowFor("Ad copy")?.value, "15 headlines · 4 descriptions");
-  assert.ok(/AdsPilot checks them locally/.test(rowFor("Ad copy")?.note ?? ""));
+  assert.ok(/AutoAds AI checks them locally/.test(rowFor("Ad copy")?.note ?? ""));
   assert.ok(/does not yet pass/i.test(rowFor("Ad copy", { copySendable: false })?.note ?? ""));
 });
 

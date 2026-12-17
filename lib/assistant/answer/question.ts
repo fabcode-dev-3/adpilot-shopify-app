@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../../ui/features";
 import type { AssistantContext } from "../context";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +72,8 @@ const TOPIC_PATTERNS: Record<Topic, RegExp> = {
 
 export function analyseQuestion(question: string, context: AssistantContext): QuestionAnalysis {
   const mentionsGoogle = GOOGLE.test(question);
-  const mentionsMeta = META.test(question);
+  // Meta Ads is switched off (lib/ui/features.ts): a mention of Meta selects nothing.
+  const mentionsMeta = META_ADS_ENABLED && META.test(question);
   const across = ACROSS.test(question);
 
   let crossPlatform: boolean;
@@ -111,7 +113,7 @@ const CAMPAIGN_WORD = /\bcampaigns?\b/i;
 
 /**
  * Whether the question is about the campaigns already on the connected ad
- * account (the ones AdsPilot did not necessarily create). At the workspace level
+ * account (the ones AutoAds AI did not necessarily create). At the workspace level
  * any question about "campaigns" is; on a campaign page only an explicit ask for
  * the existing / other / all campaigns is — a question about THIS campaign never
  * triggers a read of the whole account.

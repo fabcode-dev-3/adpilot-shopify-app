@@ -10,11 +10,11 @@ export default function NotFound() {
       heading="We could not find that page"
       steps={[
         "Check the address, or use the navigation on the left of the admin.",
-        "If you followed a link or a bookmark, it may be out of date: open AdsPilot from the Shopify admin instead.",
+        "If you followed a link or a bookmark, it may be out of date: open AutoAds AI from the Shopify admin instead.",
         "Press Go to the dashboard to start again.",
       ]}
     >
-      The page you asked for does not exist in AdsPilot, or it has moved.
+      The page you asked for does not exist in AutoAds AI, or it has moved.
     </ErrorPanel>
   );
 }

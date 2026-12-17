@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -134,14 +135,14 @@ function metaCtx(extra: Partial<AssistantContext> = {}): AssistantContext {
 
 // ── scope ───────────────────────────────────────────────────────────────────
 
-test("scope follows context: none → workspace; Google / Meta campaign → that platform", () => {
+metaTest("scope follows context: none → workspace; Google / Meta campaign → that platform", () => {
   assert.equal(knowledgeScope(EMPTY_CONTEXT), "workspace");
   assert.equal(knowledgeScope({ ...EMPTY_CONTEXT, page: { path: "/app/reports", kind: "reports" } }), "workspace");
   assert.equal(knowledgeScope(googleCtx()), "google_campaign");
   assert.equal(knowledgeScope(metaCtx()), "meta_campaign");
 });
 
-test("WORKSPACE scope reads both overviews, store and the Shopify sample — and no campaign detail", async () => {
+metaTest("WORKSPACE scope reads both overviews, store and the Shopify sample — and no campaign detail", async () => {
   const h = harness();
   const k = await retrieveKnowledge(A, EMPTY_CONTEXT, h.sources);
   assert.equal(k.scope, "workspace");
@@ -166,7 +167,7 @@ test("a GOOGLE campaign NEVER reads Meta — Meta and Shopify are not_in_scope",
   assert.ok(!called.includes("googleOverview"), "a campaign question does not list every campaign");
 });
 
-test("a META campaign NEVER reads Google — Google is not_in_scope", async () => {
+metaTest("a META campaign NEVER reads Google — Google is not_in_scope", async () => {
   const h = harness();
   const k = await retrieveKnowledge(A, metaCtx(), h.sources);
   assert.equal(k.scope, "meta_campaign");
@@ -177,7 +178,7 @@ test("a META campaign NEVER reads Google — Google is not_in_scope", async () =
   assert.ok(!called.includes("metaOverview"));
 });
 
-test("a Meta campaign reads ONLY the Shopify products its ad names — and never returns the raw refs", async () => {
+metaTest("a Meta campaign reads ONLY the Shopify products its ad names — and never returns the raw refs", async () => {
   const h = harness();
   const k = await retrieveKnowledge(A, metaCtx(), h.sources);
   assert.deepEqual(h.calls.find((c) => c.name === "shopify")?.args, [{ productRefs: ["prod-a-1"] }]);
@@ -199,7 +200,7 @@ test("EVERY source call carries the authorized workspace id — in every scope",
   }
 });
 
-test("campaign detail is read by the CONTEXT's campaign id, and Meta receives the context's ad set / ad", async () => {
+metaTest("campaign detail is read by the CONTEXT's campaign id, and Meta receives the context's ad set / ad", async () => {
   const h = harness();
   await retrieveKnowledge(A, metaCtx({ adSet: { id: "m-set-9", name: "S" }, ad: { id: "m-ad-9", name: "Ad" } }), h.sources);
   assert.deepEqual(h.calls.find((c) => c.name === "metaCampaign")?.args, ["m-camp-a", { adSetId: "m-set-9", adId: "m-ad-9" }]);
@@ -233,7 +234,7 @@ test("no narrowing without a child in context — the whole campaign is returned
   assert.equal(d.keywords.length, 3);
 });
 
-test("a Meta AD SET / AD narrows per-object figures to its Meta id", async () => {
+metaTest("a Meta AD SET / AD narrows per-object figures to its Meta id", async () => {
   const k = await retrieveKnowledge(A, metaCtx({ adSet: { id: "m-set-1", name: "S" }, ad: { id: "m-ad-1", name: "A" } }), harness().sources);
   const m = (k.meta as { data: MetaCampaignKnowledge }).data;
   assert.equal(m.stats.status, "ok");
@@ -257,7 +258,7 @@ test("Google findings move to recommendations and are not duplicated in stats", 
 
 // ── a failed read is never a finding ────────────────────────────────────────
 
-test("a failing source makes ITS section unavailable, with a reason and no data; the rest still load", async () => {
+metaTest("a failing source makes ITS section unavailable, with a reason and no data; the rest still load", async () => {
   const h = harness({ metaStats: async () => { throw new Error("mongo down"); } });
   const k = await retrieveKnowledge(A, metaCtx(), h.sources);
   const m = (k.meta as { data: MetaCampaignKnowledge }).data;
@@ -283,7 +284,7 @@ test("a campaign no longer recorded → its section is unavailable and nothing b
   for (const name of ["googleStats", "googleReview", "googleOptimizerRuns"]) assert.ok(!called.includes(name));
 });
 
-test("a failing overview never fails the store or the other platform", async () => {
+metaTest("a failing overview never fails the store or the other platform", async () => {
   const k = await retrieveKnowledge(A, EMPTY_CONTEXT, harness({ googleOverview: async () => { throw new Error("x"); } }).sources);
   assert.equal(k.google.status, "unavailable");
   assert.equal(k.meta.status, "ok");
@@ -292,7 +293,7 @@ test("a failing overview never fails the store or the other platform", async () 
 
 // ── the drawer's summary ────────────────────────────────────────────────────
 
-test("the summary gives one line per section and says not-in-scope in words", async () => {
+metaTest("the summary gives one line per section and says not-in-scope in words", async () => {
   const k = await retrieveKnowledge(A, metaCtx(), harness().sources);
   const lines = describeKnowledge(k);
   assert.deepEqual(lines.map((l) => l.key), ["workspace", "store", "google", "meta", "shopify"]);

@@ -8,6 +8,7 @@ import { metaObjectiveOptions } from "@/lib/meta-ads/objectives";
 import { CreateCampaignWizard } from "@/components/campaigns/CreateCampaignWizard";
 import { objectiveHint } from "@/lib/workspace/objective-hint";
 import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Create a campaign">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -56,7 +57,8 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
   const { google, meta, setup } = await loadWorkspaceSetup(workspace);
 
   const platformParam = typeof sp.platform === "string" ? sp.platform : undefined;
-  const initialPlatform = platformParam === "google" || platformParam === "meta" ? platformParam : null;
+  const initialPlatform =
+    platformParam === "google" || (META_ADS_ENABLED && platformParam === "meta") ? platformParam : null;
 
   return (
     <s-page heading="Create a campaign">
@@ -66,7 +68,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
       </s-link>
       <s-stack gap="base">
         <s-paragraph color="subdued">
-          Pick a platform and a campaign type, set the budget and market, and AdsPilot creates a draft campaign. Nothing
+          Pick a platform and a campaign type, set the budget and market, and AutoAds AI creates a draft campaign. Nothing
           reaches the ad platform until you launch — and a launch creates the campaign paused.
         </s-paragraph>
 

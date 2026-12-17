@@ -87,7 +87,7 @@ export async function POST(request: Request, { params }: Ctx) {
     return NextResponse.json(
       {
         error:
-          "AdsPilot has not read this business's website yet, so it has nothing to base an " +
+          "AutoAds AI has not read this business's website yet, so it has nothing to base an " +
           "audience on. Run the crawl in Settings first — a suggestion with no evidence " +
           "behind it would just be a guess.",
         code: "no_store_knowledge",

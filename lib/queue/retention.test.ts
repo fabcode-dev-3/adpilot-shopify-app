@@ -31,7 +31,7 @@ test("EVERY §3.5.4 WINDOW IS EXACTLY THE NUMBER THE SPEC STATES", () => {
     ["audit_logs", "months", 24],
     ["store_crawls", "latest", 3],
     ["oauth_flow_states", "minutes", 10],
-    // Phase 4 (AdsPilot for Shopify): the SaaS D11 7-day soft-delete row became the S5
+    // Phase 4 (AutoAds AI for Shopify): the SaaS D11 7-day soft-delete row became the S5
     // uninstall backstop — 25 days, inside Shopify's 30-day erasure limit.
     ["workspaces (uninstalled)", "days", 25],
   ];

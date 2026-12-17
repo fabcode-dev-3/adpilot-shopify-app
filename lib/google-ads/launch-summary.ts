@@ -149,7 +149,7 @@ function legacyAdCopyRow(input: LaunchSummaryInput): LaunchSummaryRow {
     value: `${input.headlineCount} headlines · ${input.descriptionCount} descriptions`,
     absent: input.headlineCount === 0,
     note: input.copySendable
-      ? "Passes Google's asset rules as AdsPilot checks them locally."
+      ? "Passes Google's asset rules as AutoAds AI checks them locally."
       : "Does not yet pass Google's asset rules.",
   };
 }
@@ -307,7 +307,7 @@ export function buildLaunchSummary(input: LaunchSummaryInput): LaunchSummaryRow[
       // Stated as a row rather than a footnote: it is the single most important
       // fact about what pressing the button does.
       value: "Paused",
-      note: "Nothing spends until you resume it in Google Ads. AdsPilot will not resume it for you.",
+      note: "Nothing spends until you resume it in Google Ads. AutoAds AI will not resume it for you.",
     },
   );
 
@@ -374,7 +374,7 @@ export const LAUNCH_STATE_VIEW: Record<LaunchState, LaunchStateView> = {
     label: "Ready to launch",
     tone: "success",
     blurb:
-      "AdsPilot found nothing blocking. This is AdsPilot's own check of what it is about to send — Google has not seen the campaign yet.",
+      "AutoAds AI found nothing blocking. This is AutoAds AI's own check of what it is about to send — Google has not seen the campaign yet.",
   },
   submitted: {
     label: "Launching…",

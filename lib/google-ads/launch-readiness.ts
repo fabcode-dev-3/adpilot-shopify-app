@@ -194,7 +194,7 @@ function connectionFinding(
   if (status === "revoked") {
     return {
       message:
-        "The Google Ads connection was revoked, so AdsPilot can no longer act on the account.",
+        "The Google Ads connection was revoked, so AutoAds AI can no longer act on the account.",
       fix: "Reconnect Google Ads, then run this check again.",
     };
   }
@@ -596,7 +596,7 @@ export function reviewLaunch(input: ReadinessInput): ReadinessFinding[] {
         area: "targeting",
         message:
           "Google takes your store locations from the Google Business Profile linked to this Google " +
-          "Ads account. AdsPilot checks that there is at least one when you launch, and does not " +
+          "Ads account. AutoAds AI checks that there is at least one when you launch, and does not " +
           "launch without one.",
       });
       add({

@@ -4,7 +4,7 @@ import { acquireMetaActionLock, releaseMetaActionLock } from "../db/repo/meta-ac
 import { appendAuditLog } from "../db/repo/audit";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PAUSE / RESUME ONE AD SET of a Meta campaign AdsPilot did not create.
+// PAUSE / RESUME ONE AD SET of a Meta campaign AutoAds AI did not create.
 //
 // Nothing is stored; one audit row (`campaign.structure_status_changed`). The id
 // must come from the live read of THIS campaign on the connected ad account.
@@ -62,7 +62,7 @@ async function prepare(ports: ExternalAdSetPorts, workspaceId: string, campaignI
   if (!read.ok) {
     return refuse(
       read.classified.code,
-      `${read.message} AdsPilot could not read this campaign's ad sets, so nothing was changed. That is not the same as there being none.`,
+      `${read.message} AutoAds AI could not read this campaign's ad sets, so nothing was changed. That is not the same as there being none.`,
       502,
     );
   }
@@ -113,7 +113,7 @@ export async function setExternalAdSetStatus(
       return refuse("removed", "Meta reports this ad set as deleted or archived, so nothing was changed.");
     }
     if (target.status !== "ACTIVE" && target.status !== "PAUSED") {
-      return refuse("status_unrecognised", `Meta reports a status AdsPilot does not recognise (${target.status}), so nothing was changed.`);
+      return refuse("status_unrecognised", `Meta reports a status AutoAds AI does not recognise (${target.status}), so nothing was changed.`);
     }
     const want = change === "pause" ? "PAUSED" : "ACTIVE";
     if (target.status === want) {

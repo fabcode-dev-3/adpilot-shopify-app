@@ -12,7 +12,7 @@ import { listExternalAds, updateExternalAdCopy } from "@/lib/google-ads/external
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ADS — list and edit the copy of responsive search ads on a Google campaign that
-// already exists on the connected account, including ones AdsPilot did not create.
+// already exists on the connected account, including ones AutoAds AI did not create.
 // A POST for every action (a metered read is never a page load). `update` changes
 // the merchant's live ad and needs `confirm: true`. Nothing is stored; one audit row
 // per change. Meta has no equivalent here.

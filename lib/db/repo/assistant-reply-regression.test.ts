@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach, mock } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -21,7 +22,7 @@ import type { AiResult } from "../../ai/anthropic";
 import type { AssistantStreamEvent } from "../../assistant/stream";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// REGRESSION: "The AI service returned a reply AdsPilot could not read" on
+// REGRESSION: "The AI service returned a reply AutoAds AI could not read" on
 // ordinary questions (2026-09-25).
 //
 // Root cause, reproduced against the live model: answers quote campaign names,
@@ -66,7 +67,7 @@ const insert = (model: { collection: { insertMany(docs: never[]): Promise<unknow
 beforeEach(async () => {
   await Promise.all(MODELS.map((m) => (m as unknown as mongoose.Model<object>).deleteMany({})));
   // The screenshot's workspace: one paused campaign per platform, stored under
-  // the names AdsPilot really gave them — reconcile markers included.
+  // the names AutoAds AI really gave them — reconcile markers included.
   await insert(Pipeline, [{ _id: GOOGLE_PIPELINE_ID, workspaceId: A.id, name: "Testing-SAAS", campaignType: "rsa", objective: "leads", stage: "launched", createdAt: NOW }]);
   await insert(Campaign, [
     { _id: "g-camp-a", workspaceId: A.id, pipelineId: GOOGLE_PIPELINE_ID, googleCampaignId: "123456", campaignType: "rsa", campaignName: `Testing-SAAS [pipeline ${GOOGLE_PIPELINE_ID}]`, localStatus: "paused", statusConfirmedAt: CONFIRMED, budgetDailyMicros: 2_000_000_000, createdAt: NOW, launchedAt: CONFIRMED },
@@ -129,7 +130,7 @@ async function lastAssistantText(conversationId: string): Promise<string> {
 }
 
 for (const mode of ["plain", "streaming"] as const) {
-  test(`[${mode}] 1. Meta campaign count — a reply quoting the name unescaped is answered`, async () => {
+  metaTest(`[${mode}] 1. Meta campaign count — a reply quoting the name unescaped is answered`, async () => {
     const h = harness(mode, (r) => {
       const meta = quotedNames(r.prompt).find((n) => n.startsWith("Test-meta"))!;
       return `\`\`\`json\n{\n  "answer": "You have 1 Meta campaign: "${meta}", which is paused as last confirmed."\n}\n\`\`\``;
@@ -141,7 +142,7 @@ for (const mode of ["plain", "streaming"] as const) {
     assert.equal(saved, 'You have 1 Meta campaign: "Test-meta", which is paused as last confirmed.');
   });
 
-  test(`[${mode}] 2. Meta ad-set count for the selected campaign`, async () => {
+  metaTest(`[${mode}] 2. Meta ad-set count for the selected campaign`, async () => {
     const h = harness(mode, (r) => {
       assert.match(r.prompt, /Ad sets: 1/, "the count comes from the saved structure");
       return `{"answer": "The campaign "Test-meta" has 1 ad set."}`;
@@ -151,7 +152,7 @@ for (const mode of ["plain", "streaming"] as const) {
     assert.doesNotMatch(h.requests[0].prompt, /Google Ads campaigns/, "a Meta question is answered from Meta facts only");
   });
 
-  test(`[${mode}] 3. Which campaign is live — names reach the model without internal markers`, async () => {
+  metaTest(`[${mode}] 3. Which campaign is live — names reach the model without internal markers`, async () => {
     const h = harness(mode, (r) => {
       const names = quotedNames(r.prompt);
       // Campaigns AND builds are listed; every one must be the clean name.
@@ -186,7 +187,7 @@ for (const mode of ["plain", "streaming"] as const) {
       turn += 1;
       return turn === 1
         ? `{"answer": "You have 1 Meta campaign: "Test-meta", which is paused."}`
-        : `{"answer": "AdsPilot does not have the ad sets of "Test-meta" in the data for this question. Open the campaign and ask again to see them."}`;
+        : `{"answer": "AutoAds AI does not have the ad sets of "Test-meta" in the data for this question. Open the campaign and ask again to see them."}`;
     });
     const first = await startConversation(A, USER, { content: "how many compaign we have in meta" }, h.deps, NOW, h.sink);
     assertAnswered(first as never, h, mode);

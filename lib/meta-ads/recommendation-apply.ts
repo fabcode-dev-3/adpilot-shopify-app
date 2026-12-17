@@ -20,7 +20,7 @@ import type { MetaRecommendationAttrs } from "../db/models/MetaRecommendation";
 //   1. the recommendation must be actionable            (else: refused, untouched)
 //   2. CLAIM it atomically pending → applying            (a second apply gets null)
 //   3. EXPECTED VALUE: the budget it was computed from must still be the budget
-//      AdsPilot has on record (else: failed — it is out of date)
+//      AutoAds AI has on record (else: failed — it is out of date)
 //   4. the real action; ONLY a confirmed success marks it `applied`
 //
 // Every other type (copy, audience, conversion health) has no Meta mutation
@@ -95,7 +95,7 @@ export async function applyMetaRecommendation(
       status: rec.status,
       code: "not_actionable",
       message:
-        "AdsPilot has no Meta action for this recommendation yet, so it cannot be applied. You can approve it to " +
+        "AutoAds AI has no Meta action for this recommendation yet, so it cannot be applied. You can approve it to " +
         "record that you agree, and make the change yourself in Meta Ads Manager.",
       httpStatus: 400,
     };
@@ -144,7 +144,7 @@ export async function applyMetaRecommendation(
   try {
     amount = proposalAmount(proposal.toMicros, campaign.currencyCode);
   } catch {
-    return fail("failed", "unsupported_currency", `AdsPilot cannot convert a budget in ${campaign.currencyCode}. Nothing was changed.`, 409);
+    return fail("failed", "unsupported_currency", `AutoAds AI cannot convert a budget in ${campaign.currencyCode}. Nothing was changed.`, 409);
   }
   const result = await ports.changeBudget(workspaceId, campaignId, amount, userId, recommendationId);
 

@@ -227,7 +227,7 @@ export async function findMetaAdForCampaign(
 }
 
 /**
- * How many ad sets and ads AdsPilot has recorded for one campaign — the
+ * How many ad sets and ads AutoAds AI has recorded for one campaign — the
  * assistant's count answers. `{ workspaceId, campaignId }` in both filters.
  */
 export async function countMetaCampaignObjects(

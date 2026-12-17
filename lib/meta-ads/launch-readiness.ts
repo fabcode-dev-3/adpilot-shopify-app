@@ -78,7 +78,7 @@ const WHY: Readonly<Record<string, string>> = {
   connection: "Meta ads are created on a Page, through an ad account, with a working connection.",
   no_creative: "An ad with no words has nothing to show.",
   bad_link_url: "The ad's button sends people there, so it must be a public https address.",
-  review: "AdsPilot does not submit wording its own review has not cleared for this exact text.",
+  review: "AutoAds AI does not submit wording its own review has not cleared for this exact text.",
   objective_unavailable: "Meta would optimise this objective against nothing and still spend.",
   bad_budget: "Meta needs a daily budget in the ad account's currency.",
   no_geo_target: "Meta needs at least one market to show the ad in.",
@@ -89,7 +89,7 @@ const WHY: Readonly<Record<string, string>> = {
   card_image: "Meta shows every card. A card with no sendable picture would be refused or run blank, and a carousel is sent whole or not at all.",
   card_headline: "Every carousel card needs its own headline.",
   card_link: "Every carousel card needs somewhere to send people.",
-  image: "The picture shown in the preview is the picture that must be sent — AdsPilot never launches an ad without it.",
+  image: "The picture shown in the preview is the picture that must be sent — AutoAds AI never launches an ad without it.",
   image_missing: "A single-image ad needs its picture. Launching without one would run an ad nobody approved.",
   platform: "Meta refused this in a validation pass.",
 };

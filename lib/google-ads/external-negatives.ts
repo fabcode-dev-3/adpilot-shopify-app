@@ -189,7 +189,7 @@ async function prepare(
     return refuse("no_connection", "Connect a Google Ads account first, so nothing was sent to Google.");
   }
   const live = await ports.readCampaign(workspaceId, connection.customerId, campaignId);
-  if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read this campaign, so nothing was sent to Google.`, 502);
+  if (!live.ok) return refuse(live.code, `${live.message} AutoAds AI could not read this campaign, so nothing was sent to Google.`, 502);
   if (!live.campaign) return refuse("not_found", "That campaign was not found on the connected account.", 404);
   if (live.campaign.status === "REMOVED") return refuse("removed", "Google reports this campaign as removed, so nothing was changed.");
   return { ok: true, customerId: connection.customerId };
@@ -251,15 +251,15 @@ export async function addExternalNegatives(
       ports.readNegatives(workspaceId, prep.customerId, campaignId),
       ports.readPositives(workspaceId, prep.customerId, campaignId),
     ]);
-    if (!existing.ok) return refuse(existing.code, `${existing.message} AdsPilot could not read the current negatives, so nothing was added.`, 502);
+    if (!existing.ok) return refuse(existing.code, `${existing.message} AutoAds AI could not read the current negatives, so nothing was added.`, 502);
     if (!positives.ok) {
-      return refuse(positives.code, `${positives.message} AdsPilot could not read this campaign's own keywords to check the new negatives against them, so nothing was added.`, 502);
+      return refuse(positives.code, `${positives.message} AutoAds AI could not read this campaign's own keywords to check the new negatives against them, so nothing was added.`, 502);
     }
     if (!positives.complete) {
-      return refuse("too_many_keywords", "This campaign has too many keywords for AdsPilot to check a negative against all of them, so nothing was added.");
+      return refuse("too_many_keywords", "This campaign has too many keywords for AutoAds AI to check a negative against all of them, so nothing was added.");
     }
     if (existing.truncated) {
-      return refuse("too_many_negatives", "This campaign has more negatives than AdsPilot can read in full, so nothing was added.");
+      return refuse("too_many_negatives", "This campaign has more negatives than AutoAds AI can read in full, so nothing was added.");
     }
     if (existing.negatives.length + items.length > MAX_NEGATIVES_PER_CAMPAIGN) {
       return refuse(
@@ -335,7 +335,7 @@ export async function removeExternalNegatives(
     if (!prep.ok) return prep;
 
     const live = await ports.readNegatives(workspaceId, prep.customerId, campaignId);
-    if (!live.ok) return refuse(live.code, `${live.message} AdsPilot could not read the current negatives, so nothing was removed.`, 502);
+    if (!live.ok) return refuse(live.code, `${live.message} AutoAds AI could not read the current negatives, so nothing was removed.`, 502);
 
     // Only an id the live read of THIS campaign returned may be removed.
     const known = new Map(live.negatives.map((n) => [n.criterionId, n]));

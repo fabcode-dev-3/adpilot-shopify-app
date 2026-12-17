@@ -90,7 +90,7 @@ const REFUSAL_GUIDE: Record<string, { meaning: string; fix: string }> = {
   },
   REQUIRED: {
     meaning: "A setting Google requires was left empty.",
-    fix: "Look at “Where Google found it” to see which setting. If it is one you fill in (a name, budget, text or feed label), fill it in. If it is a setting AdsPilot sets for you, it is a gap in AdsPilot, not something you did wrong: send us this message.",
+    fix: "Look at “Where Google found it” to see which setting. If it is one you fill in (a name, budget, text or feed label), fill it in. If it is a setting AutoAds AI sets for you, it is a gap in AutoAds AI, not something you did wrong: send us this message.",
   },
   RESOURCE_NOT_FOUND: {
     meaning: "An item points at something Google did not create.",

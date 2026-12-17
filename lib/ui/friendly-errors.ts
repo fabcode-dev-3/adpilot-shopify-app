@@ -27,8 +27,8 @@ const RULES: Rule[] = [
     test: /deleted_client|oauth client was deleted/i,
     step: {
       hint:
-        "Google's app credentials for this AdsPilot installation are no longer valid. " +
-        "This is a setup problem on the server, not something wrong with your account — ask whoever runs this AdsPilot to update the Google OAuth client, then reconnect.",
+        "Google's app credentials for this AutoAds AI installation are no longer valid. " +
+        "This is a setup problem on the server, not something wrong with your account — ask whoever runs this AutoAds AI to update the Google OAuth client, then reconnect.",
     },
   },
   {
@@ -70,11 +70,11 @@ const RULES: Rule[] = [
   },
   {
     test: /not configured/i,
-    step: { hint: "This feature is not switched on for this installation. Ask whoever runs this AdsPilot to configure it." },
+    step: { hint: "This feature is not switched on for this installation. Ask whoever runs this AutoAds AI to configure it." },
   },
   {
     test: /worker/i,
-    step: { hint: "Background jobs are not being picked up. Ask whoever runs this AdsPilot to check that the worker is running." },
+    step: { hint: "Background jobs are not being picked up. Ask whoever runs this AutoAds AI to check that the worker is running." },
   },
 ];
 

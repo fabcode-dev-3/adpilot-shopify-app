@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // CAMPAIGN NAMES AS THE ASSISTANT MAY REPEAT THEM. Pure.
 //
-// A campaign's stored name can carry AdsPilot's own reconcile marker —
+// A campaign's stored name can carry AutoAds AI's own reconcile marker —
 // `[pipeline <id>]` on Google, `[meta <id>]` on Meta campaigns created before
 // the Meta name change. Put into the fact sheet verbatim, the model repeats it
 // ("Testing-SAAS [pipeline c0faf539-…]"), and the reply checker then — rightly

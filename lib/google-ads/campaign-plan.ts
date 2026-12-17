@@ -377,7 +377,7 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
     if (input.adGroups.length > 1) {
       problems.push({
         kind: "not_for_app",
-        message: "AdsPilot builds an App campaign with one ad group; this plan has more.",
+        message: "AutoAds AI builds an App campaign with one ad group; this plan has more.",
       });
     }
     // Refused rather than dropped: a merchant who added negatives or approved
@@ -386,7 +386,7 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
       problems.push({
         kind: "not_for_app",
         message:
-          "App campaigns do not use negative keywords the way Search does, and AdsPilot does not " +
+          "App campaigns do not use negative keywords the way Search does, and AutoAds AI does not " +
           "send them. Remove this campaign's negative keywords, then launch.",
       });
     }
@@ -422,7 +422,7 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
       problems.push({
         kind: "not_for_local",
         message:
-          "Performance Max campaigns do not take this campaign's negative keywords, and AdsPilot " +
+          "Performance Max campaigns do not take this campaign's negative keywords, and AutoAds AI " +
           "does not send them. Remove them, then launch.",
       });
     }
@@ -439,20 +439,20 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
       }
     }
     if (input.adGroups.length > 0) {
-      problems.push({ kind: "not_for_youtube", message: "AdsPilot builds a YouTube campaign's one ad group itself." });
+      problems.push({ kind: "not_for_youtube", message: "AutoAds AI builds a YouTube campaign's one ad group itself." });
     }
     // Refused rather than dropped, so nothing a merchant set up silently vanishes.
     if ((input.negatives ?? []).length > 0) {
       problems.push({
         kind: "not_for_youtube",
-        message: "AdsPilot does not send negative keywords for a YouTube campaign. Remove them, then launch.",
+        message: "AutoAds AI does not send negative keywords for a YouTube campaign. Remove them, then launch.",
       });
     }
     if ((input.assets ?? []).length > 0) {
       problems.push({
         kind: "not_for_youtube",
         message:
-          "Sitelinks, callouts and snippets are Search extensions and AdsPilot does not send them with a " +
+          "Sitelinks, callouts and snippets are Search extensions and AutoAds AI does not send them with a " +
           "YouTube campaign. Unapprove them for this campaign, then launch.",
       });
     }
@@ -748,7 +748,7 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
 
     if (isApp) {
       // ONE app ad per ad group (Google's limit). Text only: images and
-      // YouTube videos are optional per the guide and AdsPilot sends none yet.
+      // YouTube videos are optional per the guide and AutoAds AI sends none yet.
       // No finalUrls — the ad opens the app's store listing.
       mutateOperations.push({
         adGroupAdOperation: {

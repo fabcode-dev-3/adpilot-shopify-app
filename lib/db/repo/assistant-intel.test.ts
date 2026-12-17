@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -158,8 +159,8 @@ test("A named WINDOW reaches the live read ('last 7 days' → 7)", async () => {
   assert.equal(h.reads[0].windowDays, 7);
 });
 
-test("PLATFORM SEPARATION: a Meta question makes NO Google read and carries no Google facts", async () => {
-  const h = harness(() => ({ answer: "AdsPilot has not saved any Meta figures for this campaign yet." }));
+metaTest("PLATFORM SEPARATION: a Meta question makes NO Google read and carries no Google facts", async () => {
+  const h = harness(() => ({ answer: "AutoAds AI has not saved any Meta figures for this campaign yet." }));
   const started = await startConversation(A, USER, { content: "Which ad has the most impressions?", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
   assert.deepEqual(h.reads, []);
@@ -190,7 +191,7 @@ test("READ-ONLY REGRESSION: a plain question keeps Phase 3's exact system prompt
   assert.equal(h.modelCalls[0].system, ANSWER_SYSTEM_PROMPT);
 });
 
-test("PHASE 4 UNCHANGED: 'Pause this campaign' on Meta is still only a proposal — no Google read, no follow-ups", async () => {
+metaTest("PHASE 4 UNCHANGED: 'Pause this campaign' on Meta is still only a proposal — no Google read, no follow-ups", async () => {
   const h = harness(() => ({ answer: "", action: { type: "meta_pause_campaign" } }));
   const started = await startConversation(A, USER, { content: "Pause this campaign", context: META_PAGE }, h.deps, NOW);
   assert.ok(started.ok);
@@ -201,7 +202,7 @@ test("PHASE 4 UNCHANGED: 'Pause this campaign' on Meta is still only a proposal 
   assert.equal(await AssistantActionProposal.countDocuments({ workspaceId: A.id, status: "proposed" }), 1);
 });
 
-test("CONVERSATION CONTEXT: a later turn on another platform re-plans for THAT platform", async () => {
+metaTest("CONVERSATION CONTEXT: a later turn on another platform re-plans for THAT platform", async () => {
   const h = harness(() => ({ answer: "“alpha running shoes” leads with 120 clicks." }));
   const started = await startConversation(A, USER, { content: "Which keywords get the most clicks?", context: GOOGLE_PAGE }, h.deps, NOW);
   assert.ok(started.ok);

@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -126,7 +127,7 @@ function deniedKeysIn(value: unknown, path = ""): string[] {
 
 // ── retrieval, and isolation, through the real sources ──────────────────────
 
-test("WORKSPACE scope: A's overview lists A's campaigns, builds and products — nothing of B's", async () => {
+metaTest("WORKSPACE scope: A's overview lists A's campaigns, builds and products — nothing of B's", async () => {
   const k = await knowledgeFor(undefined);
   assert.equal(k.scope, "workspace");
   const google = (k.google as { data: GoogleOverview }).data;
@@ -166,7 +167,7 @@ test("GOOGLE ad group context narrows keywords and ads through the real sources"
   assert.deepEqual(d.adGroups.map((g) => g.name), ["ALPHA-group-running"]);
 });
 
-test("META scope: A's campaign, ad set, ad, creative, images, recommendations — Google not read", async () => {
+metaTest("META scope: A's campaign, ad set, ad, creative, images, recommendations — Google not read", async () => {
   const k = await knowledgeFor({ platform: "meta", campaignId: "m-camp-a", adSetId: "m-set-a", adId: "m-ad-a" });
   assert.equal(k.google.status, "not_in_scope");
   const m = (k.meta as { data: MetaCampaignKnowledge }).data;
@@ -185,7 +186,7 @@ test("META scope: A's campaign, ad set, ad, creative, images, recommendations �
   assertNoBeta(k);
 });
 
-test("a CROSS-TENANT product reference on A's own ad is NOT resolved — B's product never appears", async () => {
+metaTest("a CROSS-TENANT product reference on A's own ad is NOT resolved — B's product never appears", async () => {
   const k = await knowledgeFor({ platform: "meta", campaignId: "m-camp-a" });
   const shopify = (k.shopify as { data: ShopifyKnowledge }).data;
   assert.deepEqual(shopify.products.map((p) => p.title), ["ALPHA-product-one"]);
@@ -193,7 +194,7 @@ test("a CROSS-TENANT product reference on A's own ad is NOT resolved — B's pro
   assertNoBeta(k);
 });
 
-test("B's campaign id is refused BEFORE retrieval — the same 404 as a nonexistent id", async () => {
+metaTest("B's campaign id is refused BEFORE retrieval — the same 404 as a nonexistent id", async () => {
   for (const hint of [
     { platform: "google" as const, campaignId: "g-camp-b" },
     { platform: "meta" as const, campaignId: "m-camp-b" },
@@ -206,7 +207,7 @@ test("B's campaign id is refused BEFORE retrieval — the same 404 as a nonexist
 
 // ── what never leaves ───────────────────────────────────────────────────────
 
-test("no credential-shaped key, S3 key or source image URL reaches the knowledge", async () => {
+metaTest("no credential-shaped key, S3 key or source image URL reaches the knowledge", async () => {
   for (const hint of [undefined, { platform: "google" as const, campaignId: "g-camp-a" }, { platform: "meta" as const, campaignId: "m-camp-a" }]) {
     const k = await knowledgeFor(hint);
     assert.deepEqual(deniedKeysIn(k), []);
@@ -215,7 +216,7 @@ test("no credential-shaped key, S3 key or source image URL reaches the knowledge
   }
 });
 
-test("retrieval WRITES NOTHING — every collection's count is unchanged", async () => {
+metaTest("retrieval WRITES NOTHING — every collection's count is unchanged", async () => {
   const counts = async () => Promise.all(MODELS.map((m) => (m as unknown as mongoose.Model<object>).countDocuments({})));
   const beforeCounts = await counts();
   await knowledgeFor(undefined);
@@ -224,7 +225,7 @@ test("retrieval WRITES NOTHING — every collection's count is unchanged", async
   assert.deepEqual(await counts(), beforeCounts);
 });
 
-test("a PARTIAL Meta launch runs the database-only readiness check — and still writes nothing", async () => {
+metaTest("a PARTIAL Meta launch runs the database-only readiness check — and still writes nothing", async () => {
   await MetaAd.deleteMany({ workspaceId: A.id }); // campaign + ad set exist on Meta, the ad does not
   const counts = async () => Promise.all(MODELS.map((m) => (m as unknown as mongoose.Model<object>).countDocuments({})));
   const beforeCounts = await counts();

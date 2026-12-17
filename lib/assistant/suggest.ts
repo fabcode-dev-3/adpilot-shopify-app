@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../ui/features";
 import type { AssistantContext } from "./context";
 import type { AssistantKnowledge, GoogleCampaignKnowledge, GoogleOverview, MetaCampaignKnowledge, MetaOverview } from "./knowledge/types";
 import { starterSuggestions, type Suggestion } from "./ui";
@@ -64,8 +65,9 @@ function inapplicableStarters(k: AssistantKnowledge): Set<string> {
   const google = k.google.status === "ok" && isGoogleOverview(k.google.data) ? k.google.data.campaigns.length : 0;
   const meta = k.meta.status === "ok" && isMetaOverview(k.meta.data) ? k.meta.data.campaigns.length : 0;
   // A section that could not be read says nothing about the account: block only on real data.
-  const readable = k.google.status === "ok" && k.meta.status === "ok";
-  if (readable && !(google > 0 && meta > 0)) out.add("Compare my Google Ads and Meta campaigns.");
+  // Meta Ads is switched off (lib/ui/features.ts): no comparison with it is ever suggested.
+  const readable = k.google.status === "ok" && (!META_ADS_ENABLED || k.meta.status === "ok");
+  if (META_ADS_ENABLED && readable && !(google > 0 && meta > 0)) out.add("Compare my Google Ads and Meta campaigns.");
   if (readable && google + meta === 0) out.add("Which campaign needs my attention right now?");
   return out;
 }
@@ -83,7 +85,7 @@ function workspaceQuestions(k: AssistantKnowledge, add: (s: Suggestion) => void)
   if (states && !googleOn && !metaOn) {
     add(ask("How do I get started?", "What should I set up first to launch my first campaign?"));
     add(ask("Connect Google Ads", "How do I connect my Google Ads account?"));
-    add(ask("Connect Meta", "How do I connect my Meta ad account?"));
+    if (META_ADS_ENABLED) add(ask("Connect Meta", "How do I connect my Meta ad account?"));
     return;
   }
 
@@ -109,7 +111,7 @@ function workspaceQuestions(k: AssistantKnowledge, add: (s: Suggestion) => void)
   if (launched > 0) {
     add(ask("What needs attention?", "Which campaign needs my attention right now?"));
     // Comparing two platforms only makes sense when both have something to compare.
-    if ((google?.campaigns.length ?? 0) > 0 && (meta?.campaigns.length ?? 0) > 0) {
+    if (META_ADS_ENABLED && (google?.campaigns.length ?? 0) > 0 && (meta?.campaigns.length ?? 0) > 0) {
       add(ask("Google vs Meta", "Compare my Google Ads and Meta campaigns."));
     } else {
       const only = (google?.campaigns.length ?? 0) > 0 ? "Google Ads" : "Meta";
@@ -128,7 +130,7 @@ function workspaceQuestions(k: AssistantKnowledge, add: (s: Suggestion) => void)
     add(ask("Which products to advertise?", "Which of my products would be best to advertise first?"));
   }
   if (k.store.status === "ok" && k.store.data.activeCrawl === null) {
-    add(ask("Why no store data yet?", "Why has AdsPilot not read my store yet, and what should I do?"));
+    add(ask("Why no store data yet?", "Why has AutoAds AI not read my store yet, and what should I do?"));
   }
   add(ask("Business overview", "How is this business doing overall?"));
 }

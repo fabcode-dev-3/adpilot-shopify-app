@@ -36,7 +36,7 @@ export default async function MerchantCenterPage({
     if (installed.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Choose a Merchant Center account">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {installed.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."

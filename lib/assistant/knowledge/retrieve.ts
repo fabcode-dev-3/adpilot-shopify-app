@@ -1,6 +1,7 @@
 import type { AssistantContext } from "../context";
 import type { StatsView } from "../../google-ads/stats/view";
 import type { MetaStatsView } from "../../meta-ads/stats-view";
+import { META_ADS_ENABLED } from "../../ui/features";
 import type {
   AssistantKnowledge,
   GoogleCampaignDetail,
@@ -80,7 +81,8 @@ const GONE = "That campaign is no longer recorded for this business.";
 
 export function knowledgeScope(context: AssistantContext): KnowledgeScope {
   if (!context.campaign) return "workspace";
-  return context.platform === "meta" ? "meta_campaign" : "google_campaign";
+  // Meta Ads is switched off (lib/ui/features.ts): a campaign is always a Google one.
+  return META_ADS_ENABLED && context.platform === "meta" ? "meta_campaign" : "google_campaign";
 }
 
 async function read<T>(label: string, load: () => Promise<T | null>, missing = UNREADABLE): Promise<Section<T>> {
@@ -126,13 +128,16 @@ export async function retrieveKnowledge(
   if (scope === "workspace") {
     [google, meta, shopify] = await Promise.all([
       read("google overview", () => sources.googleOverview(ws)),
-      read("meta overview", () => sources.metaOverview(ws)),
+      // Meta Ads is switched off (lib/ui/features.ts): nothing about Meta is read.
+      META_ADS_ENABLED
+        ? read("meta overview", () => sources.metaOverview(ws))
+        : Promise.resolve(notInScope<MetaOverview>("")),
       read("shopify", () => sources.shopify(ws, { productRefs: null })),
     ]);
   } else if (scope === "google_campaign") {
     google = await googleCampaign(ws, context, sources, options.windowDays);
-    meta = notInScope("This question is about a Google Ads campaign, so Meta data was not read.");
-    shopify = notInScope("AdsPilot's Google campaigns do not use Shopify products; they are listed for the business as a whole and for Meta campaigns that use them.");
+    meta = notInScope(META_ADS_ENABLED ? "This question is about a Google Ads campaign, so Meta data was not read." : "");
+    shopify = notInScope("AutoAds AI's Google campaigns do not use Shopify products; they are listed for the business as a whole and for Meta campaigns that use them.");
   } else {
     const loaded = await metaCampaign(ws, workspace.websiteUrl, context, sources, metaWindow(options.windowDays));
     meta = loaded.section;

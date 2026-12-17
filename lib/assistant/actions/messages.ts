@@ -13,7 +13,7 @@
 export const INTERRUPTED_CODE = "interrupted";
 
 export const INTERRUPTED_MESSAGE =
-  "This change was interrupted before AdsPilot recorded a result, so AdsPilot can't say whether Meta received it. " +
+  "This change was interrupted before AutoAds AI recorded a result, so AutoAds AI can't say whether Meta received it. " +
   "It will not be retried. Check the campaign's stats page for its current state before asking again.";
 
 /** Prefixes of the result message posted after a confirmation. */

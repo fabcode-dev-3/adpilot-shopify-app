@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import type { CampaignFilter } from "./campaign-filter";
 import { isFiltering } from "./campaign-filter";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rebuilt in Polaris (Phase 7) from ../adpilot-saas/components/campaigns/CampaignFilters.tsx.
@@ -53,7 +54,7 @@ export function CampaignFilters({ filter }: { filter: CampaignFilter }) {
         <s-select name="platform" label="Platform" labelAccessibilityVisibility="exclusive" value={filter.platform}>
           <s-option value="all">All platforms</s-option>
           <s-option value="google">Google Ads</s-option>
-          <s-option value="meta">Meta Ads</s-option>
+          {META_ADS_ENABLED ? <s-option value="meta">Meta Ads</s-option> : null}
         </s-select>
         <s-button type="submit" variant="secondary">
           Search

@@ -33,7 +33,7 @@ export async function resolveWorkspaceAccess(
   if (!session) throw new WorkspaceAccessError(401, "Your Shopify session could not be verified.");
   const workspace = await findInstalledWorkspaceByShop(session.shop);
   if (!workspace) {
-    throw new WorkspaceAccessError(409, "AdsPilot is not set up for this store yet. Open it from your Shopify admin.");
+    throw new WorkspaceAccessError(409, "AutoAds AI is not set up for this store yet. Open it from your Shopify admin.");
   }
   return { workspace, role: "staff" };
 }

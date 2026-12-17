@@ -1,6 +1,7 @@
 import type { GoogleConnectionView } from "../workspace/connection-state";
 import type { MetaConnectionView } from "../workspace/meta-connection-state";
 import { campaignTypeOptions } from "../google-ads/availability";
+import { META_ADS_ENABLED } from "./features";
 import type { StepItem, StepStatus } from "./steps";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -124,7 +125,7 @@ export function computeSetupProgress(input: SetupInput): SetupProgress {
   const appPromotion = objectiveOnly("app");
   const localStoreVisits = objectiveOnly("local");
   const youtubeReach = objectiveOnly("youtube");
-  const capabilities: CampaignCapability[] = [
+  const allCapabilities: CampaignCapability[] = [
     ...googleOptions.filter((option) => option.type !== "app" && option.type !== "local" && option.type !== "youtube").map((option) => ({
       platform: "google" as const,
       type: option.type,
@@ -140,6 +141,8 @@ export function computeSetupProgress(input: SetupInput): SetupProgress {
       reason: meta.campaigns.reason,
     },
   ];
+  // Meta Ads is switched off (lib/ui/features.ts): its capability is not offered or counted.
+  const capabilities = allCapabilities.filter((capability) => META_ADS_ENABLED || capability.platform !== "meta");
 
   // READY = at least one campaign type can be built, on EITHER platform.
   const ready = capabilities.some((capability) => capability.available);
@@ -164,7 +167,7 @@ export function computeSetupProgress(input: SetupInput): SetupProgress {
         ? "blocked"
         : "current";
 
-  const steps: StepItem[] = [
+  const allSteps: StepItem[] = [
     {
       key: "business",
       label: "Business details",
@@ -227,11 +230,15 @@ export function computeSetupProgress(input: SetupInput): SetupProgress {
       status: ready ? "done" : "todo",
       detail: ready
         ? "This workspace can build campaigns now."
-        : "Available as soon as Google Ads or Meta Ads is connected — either one is enough.",
+        : META_ADS_ENABLED
+          ? "Available as soon as Google Ads or Meta Ads is connected — either one is enough."
+          : "Available as soon as Google Ads is connected.",
       href: ready ? `/app/campaigns/new` : undefined,
     },
   ];
 
+  // Meta Ads is switched off (lib/ui/features.ts): its setup step is not shown or counted.
+  const steps = allSteps.filter((step) => META_ADS_ENABLED || step.key !== "meta");
   const required = steps.filter((step) => step.requirement === "required");
   const optional = steps.filter((step) => step.requirement === "optional");
 
@@ -275,8 +282,9 @@ export function computeSetupProgress(input: SetupInput): SetupProgress {
     nextAction = {
       label: "Connect an ad account",
       href: settings,
-      description:
-        "Connect Google Ads for Google campaigns, or Meta Ads for Meta campaigns — either one is enough to start.",
+      description: META_ADS_ENABLED
+        ? "Connect Google Ads for Google campaigns, or Meta Ads for Meta campaigns — either one is enough to start."
+        : "Connect Google Ads to start building campaigns.",
     };
   }
 

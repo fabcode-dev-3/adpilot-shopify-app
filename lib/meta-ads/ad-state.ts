@@ -139,7 +139,7 @@ export function buildAdState(input: {
   products: readonly AdStateProduct[];
 }): AdState {
   const isCarousel = input.format === "carousel";
-  const audienceSource = input.adSetConfigured ? "Your ad set" : "AdsPilot defaults";
+  const audienceSource = input.adSetConfigured ? "Your ad set" : "AutoAds AI defaults";
 
   const campaign: AdStateSection = {
     id: "campaign",

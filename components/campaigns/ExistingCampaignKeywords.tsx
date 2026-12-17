@@ -84,7 +84,7 @@ export function ExistingCampaignKeywords({ campaignId }: { campaignId: string })
   async function load(): Promise<void> {
     const reply = await call({ action: "list" });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. Nothing was changed." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. Nothing was changed." });
       return;
     }
     if (!reply.ok || !reply.keywords) {
@@ -118,7 +118,7 @@ export function ExistingCampaignKeywords({ campaignId }: { campaignId: string })
         : { action: change, confirm: true, criterionIds: [...selected] };
     const reply = await call(payload);
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — reload the list." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. It is not known whether the change was applied — reload the list." });
     } else if (!reply.ok) {
       setNotice({ tone: "critical", text: reply.error ?? "Nothing was changed." });
       setRefused(reply.rejected ?? []);

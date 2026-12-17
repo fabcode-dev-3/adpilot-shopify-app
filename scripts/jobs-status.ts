@@ -27,7 +27,7 @@ const { getQueue, closeQueues } = await import("../lib/queue/queues");
 const { qualifiedQueueName } = await import("../lib/queue/keys");
 const { readWorkerStatus } = await import("../lib/queue/heartbeat");
 const { waitForRedisReady, closeRedis } = await import("../lib/queue/redis");
-const { JOB_TYPE_VALUES } = await import("../lib/queue/job-types");
+const { WORKER_JOB_TYPES } = await import("../lib/queue/job-types");
 
 async function finish(code: number): Promise<never> {
   await closeQueues();
@@ -43,7 +43,7 @@ if (!(await waitForRedisReady(3_000))) {
 const STATES = ["waiting", "prioritized", "active", "delayed", "failed", "completed"] as const;
 
 console.info("\nqueue".padEnd(42) + STATES.map((s) => s.padStart(12)).join(""));
-for (const jobType of JOB_TYPE_VALUES) {
+for (const jobType of WORKER_JOB_TYPES) {
   const counts = await getQueue(jobType).getJobCounts(...STATES);
   console.info(
     qualifiedQueueName(jobType).padEnd(41) + STATES.map((s) => String(counts[s] ?? 0).padStart(12)).join(""),

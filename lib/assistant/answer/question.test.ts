@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 
 import { analyseQuestion, asksFor, wants } from "./question";
@@ -18,7 +19,7 @@ test("on a campaign page, an ordinary question stays on THIS platform", () => {
   }
 });
 
-test("on a Meta page, naming GOOGLE is an explicit cross-platform ask — and vice versa", () => {
+metaTest("on a Meta page, naming GOOGLE is an explicit cross-platform ask — and vice versa", () => {
   assert.equal(analyseQuestion("How does this compare to my Google campaigns?", meta).crossPlatform, true);
   assert.equal(analyseQuestion("Is my Facebook ad doing better than this?", google).crossPlatform, true);
   // Naming the SAME platform is not an ask across.
@@ -32,7 +33,7 @@ test("asking across the business widens even without naming a platform", () => {
   }
 });
 
-test("at workspace level, naming ONE platform narrows the facts to it", () => {
+metaTest("at workspace level, naming ONE platform narrows the facts to it", () => {
   assert.deepEqual(analyseQuestion("How are my Google Ads doing?", EMPTY_CONTEXT).platforms, { google: true, meta: false });
   assert.deepEqual(analyseQuestion("Any problems on Instagram?", EMPTY_CONTEXT).platforms, { google: false, meta: true });
   assert.deepEqual(analyseQuestion("Compare Google and Meta", EMPTY_CONTEXT).platforms, { google: true, meta: true });

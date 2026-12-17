@@ -112,7 +112,7 @@ const SAVED = "Your question and the page it was asked from are saved, and nothi
 
 export function refusedAnswerFallback(sectionsSeen: readonly string[]): string {
   return (
-    "I couldn't produce an answer I could check against your saved AdsPilot data, so I haven't shown one. " +
+    "I couldn't produce an answer I could check against your saved AutoAds AI data, so I haven't shown one. " +
     "Try asking about one thing at a time — for example one campaign's spend, its keywords, or its review status." +
     (sectionsSeen.length ? `\n\nWhat I could see for this question: ${sectionsSeen.map((s) => s.toLowerCase()).join("; ")}.` : "") +
     `\n\n${SAVED}`
@@ -137,6 +137,6 @@ export function modelFailureFallback(failure: Pick<AiFailure, "code" | "message"
       return `The AI service is busy or unavailable right now, so no answer was generated. Try again shortly. ${SAVED}`;
     case "malformed_response":
     default:
-      return `The AI service returned a reply AdsPilot could not read, so no answer was shown. Try again. ${SAVED}`;
+      return `The AI service returned a reply AutoAds AI could not read, so no answer was shown. Try again. ${SAVED}`;
   }
 }

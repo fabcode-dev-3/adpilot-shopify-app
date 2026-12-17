@@ -355,7 +355,7 @@ export async function PUT(request: Request, { params }: Ctx) {
       {
         error:
           "This ad has already been created on Meta. Editing it here would not change " +
-          "what Meta is running, so AdsPilot refuses it rather than letting the two " +
+          "what Meta is running, so AutoAds AI refuses it rather than letting the two " +
           "disagree. Change it in Meta Ads Manager.",
       },
       { status: 409 },

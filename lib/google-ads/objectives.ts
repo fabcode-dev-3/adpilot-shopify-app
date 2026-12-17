@@ -224,10 +224,10 @@ export function objectiveOptions(
 }
 
 /**
- * Google Ads objectives AdsPilot SHOWS but cannot build yet.
+ * Google Ads objectives AutoAds AI SHOWS but cannot build yet.
  *
  * Google's own "Choose your objective" screen offers these beside Sales, Leads
- * and Website traffic. Each one REQUIRES a campaign type AdsPilot has not built:
+ * and Website traffic. Each one REQUIRES a campaign type AutoAds AI has not built:
  *
  *   App promotion                       → an App campaign only
  *   YouTube reach, views, engagements   → a Video / Demand Gen campaign
@@ -247,12 +247,12 @@ export interface UpcomingGoogleObjective {
   label: string;
   /** Google's own one-line description of the objective. */
   description: string;
-  /** Why AdsPilot cannot offer it yet: the campaign type and setup it needs. */
+  /** Why AutoAds AI cannot offer it yet: the campaign type and setup it needs. */
   reason: string;
 }
 
 // Empty since 2026-12-02: App promotion, Local store visits and YouTube are all
-// built. Kept so a future objective AdsPilot cannot build yet is listed the same
+// built. Kept so a future objective AutoAds AI cannot build yet is listed the same
 // way — shown, disabled, with its reason.
 export const UPCOMING_GOOGLE_OBJECTIVES: readonly UpcomingGoogleObjective[] = [];
 

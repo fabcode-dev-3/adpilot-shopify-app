@@ -9,6 +9,8 @@ import { redisOptions } from "./redis";
 import { allQueueNames } from "./queues";
 import { RETENTION_POLICY } from "./retention";
 import { repoRel, readSourceText } from "../testing/source-scan";
+import { WORKER_JOB_TYPES, META_ONLY_JOB_TYPES } from "./job-types";
+import { META_ADS_ENABLED } from "../ui/features";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE QUEUE'S TENANCY AND CREDENTIAL INVARIANTS, ASSERTED STRUCTURALLY.
@@ -348,7 +350,7 @@ test("THE PROXY CANNOT INTERCEPT A CRON ROUTE (no public-path list is needed)", 
   // its own list: Vercel's bearer request was redirected to /login and THAT
   // CRON'S OWN SECRET CHECK NEVER RAN.
   //
-  // Phase 4 (AdsPilot for Shopify): this app's proxy authenticates NOTHING — it only sets
+  // Phase 4 (AutoAds AI for Shopify): this app's proxy authenticates NOTHING — it only sets
   // the iframe CSP and always continues. So the SaaS public-path list does not exist,
   // and the property is asserted directly: the proxy never redirects, rewrites or
   // answers on its own, so no cron request can be turned away before its own check.
@@ -447,8 +449,13 @@ test("every job type has a handler and a queue name", () => {
   for (const jobType of JOB_TYPE_VALUES) {
     assert.equal(typeof JOB_HANDLERS[jobType], "function", `${jobType} has no handler`);
   }
-  assert.equal(allQueueNames().length, JOB_TYPE_VALUES.length);
-  assert.equal(new Set(allQueueNames()).size, JOB_TYPE_VALUES.length, "queue names collide");
+  // The worker listens on WORKER_JOB_TYPES: every type, minus the Meta-only ones while Meta Ads is off.
+  assert.equal(allQueueNames().length, WORKER_JOB_TYPES.length);
+  assert.equal(new Set(allQueueNames()).size, WORKER_JOB_TYPES.length, "queue names collide");
+  for (const jobType of META_ONLY_JOB_TYPES) {
+    assert.equal(WORKER_JOB_TYPES.includes(jobType), META_ADS_ENABLED, `${jobType} worker state does not follow the Meta switch`);
+    assert.ok(JOB_TYPE_VALUES.includes(jobType), "the type itself is kept, so queued rows and the redact drain still know it");
+  }
 });
 
 test("no job type is registered without appearing in the workspace cascade or retention", () => {

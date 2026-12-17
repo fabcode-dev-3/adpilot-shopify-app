@@ -46,7 +46,7 @@ export default async function CampaignStatsPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Campaign stats">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -144,7 +144,7 @@ export default async function CampaignStatsPage({
 
         <s-banner tone="info" heading="How to read these figures">
           <s-paragraph>
-            Every number here comes from a day AdsPilot successfully read from Google Ads. A missing day means the read
+            Every number here comes from a day AutoAds AI successfully read from Google Ads. A missing day means the read
             did not happen — never that the campaign had no activity. Nothing is estimated, interpolated or filled in,
             and a period is never totalled as though absent days were zeros.
           </s-paragraph>

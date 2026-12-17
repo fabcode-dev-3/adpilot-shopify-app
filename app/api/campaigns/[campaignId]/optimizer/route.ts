@@ -153,7 +153,7 @@ export async function POST(
       `Evaluated ${view.coverage.daysWithData} day${view.coverage.daysWithData === 1 ? "" : "s"} ` +
       `of data: ${advice.findings.length} finding${advice.findings.length === 1 ? "" : "s"}` +
       `${criticalCount > 0 ? `, ${criticalCount} needing attention now` : ""}. ` +
-      "Nothing was changed on the account — AdsPilot reports, it does not act."
+      "Nothing was changed on the account — AutoAds AI reports, it does not act."
     );
   })();
 

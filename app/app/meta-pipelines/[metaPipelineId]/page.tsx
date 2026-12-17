@@ -76,7 +76,7 @@ export default async function MetaPipelinePage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Meta campaign">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -254,7 +254,7 @@ export default async function MetaPipelinePage({
         <s-section heading="Campaign setup">
           <s-stack gap="base">
             <s-stack direction="inline" gap="small-200" alignItems="start" justifyContent="space-between">
-              <s-text color="subdued">The settings AdsPilot will send. Nothing here was read back from Meta.</s-text>
+              <s-text color="subdued">The settings AutoAds AI will send. Nothing here was read back from Meta.</s-text>
               {
                 // EDIT ONLY, AND ONLY BEFORE IT LAUNCHES. Once the campaign exists
                 // on the merchant's Meta account the route refuses the edit — these

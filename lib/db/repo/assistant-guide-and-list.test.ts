@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import mongoose from "mongoose";
@@ -100,7 +101,7 @@ const factsOf = (prompt: string) => prompt.slice(prompt.indexOf("<facts>"), prom
 
 // ── the page guide ──────────────────────────────────────────────────────────
 
-test("every build page maps to a guide, and every guide lists fields, a purpose and what comes next", () => {
+metaTest("every build page maps to a guide, and every guide lists fields, a purpose and what comes next", () => {
   const paths: [string, GuideStep][] = [
     ["/app/campaigns/new", "create_campaign"],
     ["/app/pipelines/p1", "google_overview"],
@@ -249,7 +250,7 @@ test("the existing-campaign page puts the assistant on that campaign by itself",
     externalPlatform: "google",
     externalCampaignId: "9876543210",
   });
-  // "existing" is not an AdsPilot campaign id.
+  // "existing" is not an AutoAds AI campaign id.
   assert.equal(campaignFromPath(path), null);
   assert.equal(classifyPage(path), "existing_campaign");
 });
@@ -296,7 +297,7 @@ import { SETTINGS_ANSWER_FORMAT, GUIDE_ANSWER_FORMAT, guideFormatFor } from "../
 import { repositoryGuideSources } from "../../assistant/guide/sources";
 import { starterSuggestions } from "../../assistant/ui";
 
-test("the Settings and connection pages map to the settings guide", () => {
+metaTest("the Settings and connection pages map to the settings guide", () => {
   for (const path of ["/app/settings", "/app/settings/", "/app/connections/google", "/app/connections/meta"]) {
     assert.deepEqual(guideRefForPath(path), { step: "settings", buildId: null, platform: null }, path);
   }

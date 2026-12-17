@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../../ui/features";
 import { findPipeline } from "../../db/repo/pipelines";
 import { countKeywords } from "../../db/repo/campaign-build";
 import { findMetaPipeline } from "../../db/repo/meta-pipelines";
@@ -11,7 +12,7 @@ import type { PageGuideRef } from "./pages";
 // ─────────────────────────────────────────────────────────────────────────────
 // WHAT THE CAMPAIGN BEING BUILT ALREADY HOLDS — the data half of the page guide.
 //
-// Read from AdsPilot's OWN database, `{ _id, workspaceId }`, never a platform: a
+// Read from AutoAds AI's OWN database, `{ _id, workspaceId }`, never a platform: a
 // build is the merchant's own draft, so none of it is platform-authored data. The
 // build id comes from the page path, so an id that is not this workspace's simply
 // finds nothing and the guide is given without a "so far" section.
@@ -58,8 +59,11 @@ async function connectionsSoFar(workspaceId: string): Promise<string[]> {
   if (googlePublic?.accountName) lines.push(`Google Ads account in use: ${googlePublic.accountName}`);
   lines.push(`Google Ads can be re-authenticated from this page: ${googlePublic ? "yes" : "no, it is not connected yet, so the button reads Connect Google Ads"}`);
   lines.push(`Merchant Center (optional): ${googleView.merchant.headline}`);
-  lines.push(`Meta Ads: ${metaView.headline}. ${metaView.detail}`);
-  if (metaPublic?.accountName) lines.push(`Meta ad account in use: ${metaPublic.accountName}`);
+  // Meta Ads is switched off (lib/ui/features.ts): the guide does not mention it.
+  if (META_ADS_ENABLED) {
+    lines.push(`Meta Ads: ${metaView.headline}. ${metaView.detail}`);
+    if (metaPublic?.accountName) lines.push(`Meta ad account in use: ${metaPublic.accountName}`);
+  }
   lines.push(
     shopify
       ? `Shopify: connected store ${shopify.shopDomain} (status: ${words(shopify.status)})`

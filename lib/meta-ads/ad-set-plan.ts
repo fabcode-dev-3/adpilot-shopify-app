@@ -175,7 +175,7 @@ export function validateAdSetPlan(
       kind: "no_location",
       message:
         "Choose at least one country for this ad set. Meta needs somewhere to show the " +
-        "ad and AdsPilot never assumes a market.",
+        "ad and AutoAds AI never assumes a market.",
     });
   }
   for (const code of plan.locationCodes) {
@@ -214,7 +214,7 @@ export function validateAdSetPlan(
       kind: "bad_age_range",
       message:
         `The youngest age this app will target is ${META_AGE_FLOOR}. Advertising to under-18s ` +
-        "has rules AdsPilot has not implemented, so it refuses rather than sending it.",
+        "has rules AutoAds AI has not implemented, so it refuses rather than sending it.",
     });
   } else if (plan.ageMax > META_AGE_CEILING) {
     problems.push({

@@ -13,7 +13,7 @@ import { listExternalAdSets, updateExternalAdSetTargeting } from "@/lib/meta-ads
 // ─────────────────────────────────────────────────────────────────────────────
 // AD-SET TARGETING — list and edit age, gender and countries on the ad sets of a
 // Meta campaign that already exists on the connected account, including ones
-// AdsPilot did not create. A POST for every action (a metered read is never a page
+// AutoAds AI did not create. A POST for every action (a metered read is never a page
 // load). `update` changes a merchant's live audience and needs `confirm: true`.
 // Nothing is stored; one audit row per change. Google has no equivalent here.
 // ─────────────────────────────────────────────────────────────────────────────

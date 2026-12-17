@@ -205,7 +205,7 @@ export async function suggestLineFix(
     ok: false,
     kind: "none",
     message:
-      "AdsPilot could not write a replacement that passes its own checks. Edit this line by hand below, " +
+      "AutoAds AI could not write a replacement that passes its own checks. Edit this line by hand below, " +
       "or remove the claim the reviewer named.",
   };
 }

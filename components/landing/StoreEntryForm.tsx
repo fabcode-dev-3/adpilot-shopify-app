@@ -5,7 +5,7 @@ import { parseStoreInput, storeAppUrl } from "@/lib/shopify/store-entry";
 import styles from "./landing.module.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// "Already installed? Open AdsPilot in your store" (NEW; user request 2026-12-10).
+// "Already installed? Open AutoAds AI in your store" (NEW; user request 2026-12-10).
 //
 // The visitor types their store address; `parseStoreInput` validates it and the browser
 // goes to THAT STORE'S OWN Shopify admin at this app (`storeAppUrl`). A top-level
@@ -38,7 +38,7 @@ export function StoreEntryForm({ clientId }: { clientId: string }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Open AdsPilot in your Shopify store">
+    <form onSubmit={submit} noValidate aria-label="Open AutoAds AI in your Shopify store">
       <label htmlFor="store-address" className={styles.label}>
         Your store address
       </label>
@@ -62,7 +62,7 @@ export function StoreEntryForm({ clientId }: { clientId: string }) {
           }}
         />
         <button type="submit" className={`${styles.btn} ${styles.btnPrimary}`} disabled={opening}>
-          {opening ? "Opening…" : "Open AdsPilot"}
+          {opening ? "Opening…" : "Open AutoAds AI"}
         </button>
       </div>
       {error ? (

@@ -47,7 +47,7 @@ export const dynamic = "force-dynamic";
  * pre-launch check is a metered validate-only read and it is an explicit press.
  *
  * THE GATE IS THE FLOW'S OWN ORDER. A preview claims to show what would be sent,
- * so it is only offered once there IS something to send and once AdsPilot's own
+ * so it is only offered once there IS something to send and once AutoAds AI's own
  * review has read it. `previewGate` decides; this page renders the refusal.
  *
  * Ported (Phase 8) from the SaaS `app/(dashboard)/workspaces/[id]/meta-pipelines/
@@ -80,7 +80,7 @@ export default async function PreviewPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Preview and launch">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."

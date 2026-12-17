@@ -213,7 +213,7 @@ export const ASSET_KIND_VIEW: Record<
 
 export const EXTENSION_STATUS_BLURB: Record<string, string> = {
   passed:
-    "AdsPilot found no policy problems in your sitelinks, callouts and snippets. Google reviews them again after launch and can still refuse one.",
+    "AutoAds AI found no policy problems in your sitelinks, callouts and snippets. Google reviews them again after launch and can still refuse one.",
   manual_review:
     "One or more extensions say something your website does not back up. Your campaign can still launch — Google may simply refuse to show the extensions below, so they are worth fixing first.",
   needs_revision:

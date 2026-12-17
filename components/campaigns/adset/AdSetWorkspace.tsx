@@ -315,7 +315,7 @@ export function AdSetWorkspace({
         <s-stack gap="base">
           <s-stack direction="inline" gap="small-200" alignItems="start" justifyContent="space-between">
             <s-text color="subdued">
-              Meta needs a country, an age range and a gender setting. Everything here is a choice — AdsPilot assumes none of it.
+              Meta needs a country, an age range and a gender setting. Everything here is a choice — AutoAds AI assumes none of it.
             </s-text>
             {launched ? null : (
               <s-button icon="magic" onClick={suggest} loading={suggesting}>
@@ -398,7 +398,7 @@ export function AdSetWorkspace({
           <s-grid gridTemplateColumns="@container (inline-size > 560px) 1fr 1fr 1fr, 1fr" gap="base">
             <s-number-field
               label="Youngest age"
-              details="18 is the lowest AdsPilot will send."
+              details="18 is the lowest AutoAds AI will send."
               min={18}
               max={65}
               value={ageMin}
@@ -464,7 +464,7 @@ export function AdSetWorkspace({
               <GlossaryTip term="placements" />
             </s-stack>
             <s-text color="subdued">
-              Automatic is the recommended setting and is what AdsPilot has always sent.
+              Automatic is the recommended setting and is what AutoAds AI has always sent.
             </s-text>
           </s-stack>
 
@@ -645,7 +645,7 @@ export function AdSetWorkspace({
           </s-stack>
           {!view.saved ? (
             <s-text color="subdued">
-              This ad set has not been saved yet, so the above is the default AdsPilot
+              This ad set has not been saved yet, so the above is the default AutoAds AI
               would send — one ad set covering the campaign&rsquo;s market, ages 18–65,
               all genders, automatic placements.
             </s-text>

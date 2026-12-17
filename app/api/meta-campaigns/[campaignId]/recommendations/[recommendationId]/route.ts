@@ -104,7 +104,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
     recommendation: serializeDoc(decided),
     message:
       decision === "approved"
-        ? "Recorded. Nothing was changed on Meta — AdsPilot does not apply recommendations yet."
+        ? "Recorded. Nothing was changed on Meta — AutoAds AI does not apply recommendations yet."
         : "Dismissed. It will not be proposed again for the same figures.",
   });
 }

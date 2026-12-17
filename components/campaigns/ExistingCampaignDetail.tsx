@@ -79,7 +79,7 @@ export function ExistingCampaignDetail({
       }
       setDetail(body as Detail);
     } catch {
-      setError("Could not reach AdsPilot. Nothing was changed.");
+      setError("Could not reach AutoAds AI. Nothing was changed.");
     } finally {
       setLoading(false);
     }

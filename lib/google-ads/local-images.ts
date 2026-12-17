@@ -52,7 +52,7 @@ export async function storeLocalImage(input: {
     return {
       ok: false,
       status: 400,
-      message: "The logo must be your own uploaded logo — AdsPilot does not use an AI or product image as a logo.",
+      message: "The logo must be your own uploaded logo — AutoAds AI does not use an AI or product image as a logo.",
     };
   }
   if (!(LOCAL_UPLOAD_TYPES as readonly string[]).includes(input.contentType)) {

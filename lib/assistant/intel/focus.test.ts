@@ -104,7 +104,7 @@ test("GOOGLE KEYWORD METRICS: a ranked table by clicks, the order final, a missi
 test("GOOGLE KEYWORD ATTENTION: judged by the Stats page's OWN rules and targets over the live rows, with evidence", () => {
   const focus = focusFor("Which keywords need attention?", googleKnowledge(), keywordRead);
   assert.match(focus.text, /FOCUS — KEYWORDS THAT NEED ATTENTION/);
-  assert.match(focus.text, /Judged with AdsPilot's Stats rules over the live keyword figures/);
+  assert.match(focus.text, /Judged with AutoAds AI's Stats rules over the live keyword figures/);
   // "trail shoes": 900 INR spent against a 100 INR target, no conversions → the existing spend-without-conversions rule.
   assert.match(focus.text, /\[critical\] "trail shoes \(exact\)": Spent more than a conversion is worth/);
   assert.match(focus.text, /Your target is ₹100 per sale/, "the campaign's own target, not an invented threshold");
@@ -124,7 +124,7 @@ test("GOOGLE KEYWORD RANKING, live read failed → UNAVAILABLE stated, then the 
   const failed: EntityReadOutcome = { ok: false, kind: "google_keyword_metrics", category: "rate_limited", reason: "Rate limited. Live figures could not be read." };
   const focus = focusFor("Which keywords get the most clicks?", googleKnowledge(), failed);
   assert.match(focus.text, /Live figures UNAVAILABLE — Rate limited/);
-  assert.match(focus.text, /AdsPilot's saved Stats, Last 30 days — the 1 highest-spend keywords saved at the last Stats refresh, not every keyword/);
+  assert.match(focus.text, /AutoAds AI's saved Stats, Last 30 days — the 1 highest-spend keywords saved at the last Stats refresh, not every keyword/);
   assert.match(focus.text, /\| 1 \| "saved kw" \|/);
 });
 
@@ -137,7 +137,7 @@ test("GOOGLE AD GROUP METRICS: ranked, and an ad group with NO activity row is n
     ],
   };
   const focus = focusFor("Which ad group is performing best?", googleKnowledge(), read);
-  assert.match(focus.text, /Ad groups in AdsPilot's build: 3; with activity in this window: 2/);
+  assert.match(focus.text, /Ad groups in AutoAds AI's build: 3; with activity in this window: 2/);
   assert.match(focus.text, /Ranked by conversions/, "best = conversions when any exist");
   assert.match(focus.text.split("\n").find((l) => l.startsWith("| 1 |")) ?? "", /"Running"/);
   assert.match(focus.text, /No activity reported in this window \(not zero — no row\): "Kids"/);
@@ -168,7 +168,7 @@ test("GOOGLE COUNTS come from the saved build — ad groups, ads, keywords sent 
 
 test("GOOGLE PERFORMANCE and TREND come from the saved Stats (the Stats page's own figures); a day with no row is —", () => {
   const perf = focusFor("How is this campaign performing?", googleKnowledge(), null);
-  assert.match(perf.text, /Source: AdsPilot's saved Stats, Last 30 days/);
+  assert.match(perf.text, /Source: AutoAds AI's saved Stats, Last 30 days/);
   assert.match(perf.text, /^Clicks: 340$/m);
   assert.match(perf.text, /^Cost: 12345\.67 INR$/m);
   assert.match(perf.text, /^ROAS: not available \(/m, "unavailable is said, not zero");
@@ -226,7 +226,7 @@ function metaKnowledge(): AssistantKnowledge {
 
 test("META AD METRICS: ranked by impressions from the saved Insights, labelled with its window and refresh date", () => {
   const focus = focusFor("Which ad has the most impressions?", metaKnowledge(), null, META_CTX);
-  assert.match(focus.text, /Source: AdsPilot's saved Meta Insights, 2026-08-26 to 2026-09-24 \(30 days\), last refreshed 2026-09-24/);
+  assert.match(focus.text, /Source: AutoAds AI's saved Meta Insights, 2026-08-26 to 2026-09-24 \(30 days\), last refreshed 2026-09-24/);
   assert.match(focus.text.split("\n").find((l) => l.startsWith("| 1 |")) ?? "", /^\| 1 \| "Video B" \| "India 25-44" \| 2000\.00 INR \| 12000 \| 220 \|/);
   assert.equal(focus.suppress.metaObjects, true);
   assert.equal(focus.live, false, "Meta uses saved Insights — no live read");

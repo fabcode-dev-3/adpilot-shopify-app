@@ -6,7 +6,7 @@ import { describeLaunchFailure } from "./launch-failure-text";
 import { OBJECTIVE_LABELS } from "../../components/ui/format";
 import { CAMPAIGN_OBJECTIVE_VALUES } from "../domain/vocabulary";
 
-test("a launch AdsPilot stopped is never described as Google refusing it", () => {
+test("a launch AutoAds AI stopped is never described as Google refusing it", () => {
   const stopped = describeLaunchFailure("no_store_locations");
   assert.equal(stopped.stoppedByAdsPilot, true);
   assert.match(stopped.text, /Google Business Profile/);

@@ -13,7 +13,7 @@ import type { LocalImageView } from "./LocalImagesWorkspace";
 // Rebuilt for Phase 7 from ../adpilot-saas/components/campaigns/localimages/ImageCropper.tsx
 // as OPTION A (user decision 2026-12-04, CLAUDE.md §1/§9): the SaaS drew a draggable frame on
 // a `<canvas>` and exported it in the browser; Polaris has no canvas, so CLOUDINARY crops on
-// its side. What is unchanged: Google's exact shapes, AdsPilot never crops silently, the
+// its side. What is unchanged: Google's exact shapes, AutoAds AI never crops silently, the
 // merchant SEES the result before anything is saved, the too-small refusal (`frameTooSmall`)
 // and the server's re-check of the saved file.
 //

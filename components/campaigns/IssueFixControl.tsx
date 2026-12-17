@@ -117,7 +117,7 @@ export function IssueFixControl({
     return (
       <s-banner tone="success">
         <s-paragraph>
-          Applied. The new wording passed AdsPilot&rsquo;s checks. Lines you did not change are not
+          Applied. The new wording passed AutoAds AI&rsquo;s checks. Lines you did not change are not
           re-reviewed.
         </s-paragraph>
       </s-banner>

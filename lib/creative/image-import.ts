@@ -113,7 +113,7 @@ export async function importImageFromUrl(
       ok: false,
       code: "url_refused",
       message:
-        "This image is not at an address AdsPilot can fetch, so nothing was copied and your " +
+        "This image is not at an address AutoAds AI can fetch, so nothing was copied and your " +
         `ad is unchanged. ${safe.message}`,
     };
   }
@@ -154,7 +154,7 @@ export async function importImageFromUrl(
       ok: false,
       code: "unsupported_type",
       message:
-        `AdsPilot sends JPEG and PNG images to Meta, and this one is ${contentType ?? "of an " +
+        `AutoAds AI sends JPEG and PNG images to Meta, and this one is ${contentType ?? "of an " +
           "unstated type"}. Nothing was copied and your ad is unchanged.`,
     };
   }
@@ -197,7 +197,7 @@ export async function importImageFromUrl(
 
 function tooLargeMessage(): string {
   return (
-    `That image is larger than the ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB AdsPilot ` +
+    `That image is larger than the ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB AutoAds AI ` +
     "will copy, so nothing was copied and your ad is unchanged."
   );
 }

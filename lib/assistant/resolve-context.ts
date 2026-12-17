@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../ui/features";
 import {
   EMPTY_CONTEXT,
   campaignFromPath,
@@ -75,7 +76,7 @@ export async function resolveAssistantContext(
   if (wantsExternal) {
     if (!hint.externalPlatform || !hint.externalCampaignId) return badRequest("Say which platform and campaign.");
     if (hint.campaignId || hint.platform || hint.adGroupId || hint.adSetId || hint.adId) {
-      return badRequest("An existing campaign cannot be combined with an AdsPilot campaign.");
+      return badRequest("An existing campaign cannot be combined with an AutoAds AI campaign.");
     }
   }
   if (hint.campaignId && !hint.platform) return badRequest("Say which platform the campaign is on.");
@@ -84,6 +85,10 @@ export async function resolveAssistantContext(
   }
   if (hint.adGroupId && hint.platform !== "google") return badRequest("Ad groups are a Google Ads concept.");
   if (hint.adSetId && hint.platform !== "meta") return badRequest("Ad sets are a Meta concept.");
+  // Meta Ads is switched off (lib/ui/features.ts): nothing on Meta can be the assistant's context.
+  if (!META_ADS_ENABLED && (hint.platform === "meta" || hint.externalPlatform === "meta")) {
+    return badRequest("Only Google Ads campaigns are available.");
+  }
 
   // ── the page ──
   let page: AssistantContext["page"] = null;

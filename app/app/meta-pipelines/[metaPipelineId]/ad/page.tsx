@@ -82,7 +82,7 @@ export default async function AdPage({
     if (result.reason === "retry_session") redirect(bounceUrl(path, sp));
     return (
       <s-page heading="Ad">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -261,7 +261,7 @@ export default async function AdPage({
         {!adSetRow && !launched ? (
           <s-banner tone="info" heading="This ad has no ad set yet">
             <s-paragraph>
-              An ad runs inside an ad set, which decides who sees it and where. AdsPilot will
+              An ad runs inside an ad set, which decides who sees it and where. AutoAds AI will
               use its defaults until you set one up — you can write the ad first.
             </s-paragraph>
             <s-button slot="secondary-actions" href={`/app/meta-pipelines/${metaPipelineId}/ad-set`}>
@@ -291,7 +291,7 @@ export default async function AdPage({
                 {`Nothing has reached Meta. Next: give each product in this ad a picture${
                   next && next.id !== "ad_images" && next.id !== "review"
                     ? `, and ${next.label.toLowerCase()} still needs finishing.`
-                    : ", then AdsPilot reviews the wording in its own step."
+                    : ", then AutoAds AI reviews the wording in its own step."
                 }`}
               </s-paragraph>
               <s-button slot="secondary-actions" href={`/app/meta-pipelines/${metaPipelineId}/ad-images`}>
@@ -371,7 +371,7 @@ export default async function AdPage({
             The review is its OWN step now — this page is the words, the products
             and the format, and nothing else. */}
         <s-paragraph color="subdued">
-          Next come the images, then AdsPilot&rsquo;s own review of this wording, and then
+          Next come the images, then AutoAds AI&rsquo;s own review of this wording, and then
           Preview and Launch. Neither of the last two is built yet — when Launch arrives it
           creates the campaign, ad set and ad on Meta <s-text type="strong">paused</s-text>, and Meta
           reviews the ad after that.

@@ -1,3 +1,4 @@
+import { META_ADS_ENABLED } from "../ui/features";
 // ─────────────────────────────────────────────────────────────────────────────
 // THE CLOSED SET OF JOB TYPES.
 //
@@ -123,6 +124,21 @@ export const JOB_TYPE_VALUES = [
 ] as const;
 
 export type JobType = (typeof JOB_TYPE_VALUES)[number];
+
+/**
+ * The job types that only Meta Ads uses. `creative.generate` is enqueued by the Meta routes
+ * alone (Google's images go through the Google build routes, not this queue).
+ */
+export const META_ONLY_JOB_TYPES: readonly JobType[] = ["meta_campaign.launch", "creative.generate"];
+
+/**
+ * The job types the WORKER listens on. Meta Ads is switched off (lib/ui/features.ts), so its two
+ * queues get no worker and are not listed. `JOB_TYPE_VALUES` itself is unchanged: the JobRun enum
+ * and the `shop.redact` queue drain still cover every type, so nothing queued earlier is missed.
+ */
+export const WORKER_JOB_TYPES: readonly JobType[] = META_ADS_ENABLED
+  ? JOB_TYPE_VALUES
+  : JOB_TYPE_VALUES.filter((jobType) => !META_ONLY_JOB_TYPES.includes(jobType));
 
 const JOB_TYPE_SET: ReadonlySet<string> = new Set<string>(JOB_TYPE_VALUES);
 

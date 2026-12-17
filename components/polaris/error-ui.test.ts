@@ -67,7 +67,7 @@ test("ConnectionWatch is mounted in the embedded layout, and probes on return, o
 
 test("the connection banner says the right thing for each place it runs", () => {
   const watch = read("components/polaris/ConnectionWatch.tsx");
-  assert.match(watch, /AdsPilot can't reach its server/);
+  assert.match(watch, /AutoAds AI can't reach its server/);
   assert.match(watch, /process\.env\.NODE_ENV !== "production"/);
   // Development: the tunnel, and that a reload will NOT help.
   assert.match(watch, /Reloading\s+will not help/);

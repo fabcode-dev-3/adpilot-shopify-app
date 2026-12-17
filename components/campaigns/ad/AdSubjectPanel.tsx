@@ -138,7 +138,7 @@ export function AdSubjectPanel({
       <s-stack gap="small-100">
         <s-text type="strong">What are you advertising?</s-text>
         <s-text color="subdued">
-          Naming it lets AdsPilot write about the real thing rather than guessing from your
+          Naming it lets AutoAds AI write about the real thing rather than guessing from your
           website. You can leave this and write the ad yourself.
         </s-text>
       </s-stack>
@@ -237,7 +237,7 @@ export function AdSubjectPanel({
         <s-text-field
           id="meta-ad-subject-label"
           label={kind === "service" ? "Which service?" : "Which product?"}
-          details="Optional. A few words. Leave it blank and AdsPilot writes from your website as before."
+          details="Optional. A few words. Leave it blank and AutoAds AI writes from your website as before."
           value={label}
           maxLength={200}
           disabled={locked}

@@ -78,7 +78,7 @@ export function nextStepFor(input: NextStepInput): NextStep | null {
       position: 1,
       total: 3,
       title: "Add your keywords",
-      detail: "Keywords are the searches that should show your ad. Type a few, or upload a Keyword Planner file, and AdsPilot will check them for you.",
+      detail: "Keywords are the searches that should show your ad. Type a few, or upload a Keyword Planner file, and AutoAds AI will check them for you.",
       cta: "Add keywords",
       href: `${build}/keywords`,
     };
@@ -106,7 +106,7 @@ export function nextStepFor(input: NextStepInput): NextStep | null {
       position: 2,
       total: 3,
       title: missing > 0 ? `Write the ad copy (${missing} ad group${missing === 1 ? "" : "s"} left)` : "Write your ad copy",
-      detail: "The headlines and descriptions people will read. AdsPilot can write them for you to review, and you can edit anything.",
+      detail: "The headlines and descriptions people will read. AutoAds AI can write them for you to review, and you can edit anything.",
       cta: "Write ad copy",
       href: `${build}/ad-copy`,
     };

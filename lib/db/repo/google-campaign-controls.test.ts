@@ -149,7 +149,7 @@ test("a budget beyond x1.5, or on a shared budget, is refused and the stored bud
   assert.equal((await findCampaign(WS_A, c._id))?.budgetDailyMicros, 20_000_000);
 });
 
-test("the audit row says this campaign is AdsPilot's own, not external", async () => {
+test("the audit row says this campaign is AutoAds AI's own, not external", async () => {
   const c = await launched(WS_A);
   await controlLaunchedGoogleCampaign(WS_A, c._id, { action: "pause" }, USER, ports({ status: "ENABLED" }));
   const row = audits.find((a) => a.action === "campaign.paused");

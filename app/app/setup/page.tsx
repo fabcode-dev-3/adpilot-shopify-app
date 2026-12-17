@@ -3,6 +3,7 @@ import { bounceUrl, requirePageSession, type PageSearchParams } from "@/lib/shop
 import { ensureInstalled } from "@/lib/shopify-auth/install";
 import { loadWorkspaceSetup } from "@/lib/ui/workspace-setup";
 import { liveHref } from "@/lib/ui/live-routes";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 import { SetupSteps } from "@/components/polaris/SetupSteps";
 import { CapabilityList } from "@/components/polaris/CapabilityList";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
@@ -38,6 +39,7 @@ const REQUIREMENTS: {
     requirement: "optional",
     unlocks: "Shopping and Performance Max, which need a readable product feed. Search is unaffected.",
   },
+  // Meta Ads is switched off (lib/ui/features.ts); its row is filtered out below.
   {
     icon: "social-ad",
     title: "Meta ad account and Page",
@@ -55,7 +57,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     if (result.reason === "retry_session") redirect(bounceUrl("/app/setup", sp));
     return (
       <s-page heading="Getting started">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -71,7 +73,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const nextHref = liveHref(setup.nextAction?.href);
 
   return (
-    <s-page heading="Set up AdsPilot for this store">
+    <s-page heading="Set up AutoAds AI for this store">
       <AssistantPageButton />
       <s-section>
         <s-stack gap="small-300">
@@ -126,7 +128,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <s-section heading="What each connection is for">
         <s-stack gap="base">
           <s-text color="subdued">These dependencies are real and this is all of them. Nothing else gates anything.</s-text>
-          {REQUIREMENTS.map((row) => (
+          {REQUIREMENTS.filter((row) => META_ADS_ENABLED || row.icon !== "social-ad").map((row) => (
             <s-grid key={row.title} gridTemplateColumns="auto 1fr" gap="small-300" alignItems="start">
               <s-icon type={row.icon} />
               <s-stack gap="small-200">
@@ -142,8 +144,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           ))}
           <s-banner tone="success">
             <s-paragraph>
-              <s-text type="strong">You do not need Meta to run Google, or Merchant Center to run Search.</s-text> A store
-              with one connected Google Ads account is fully usable.
+              <s-text type="strong">
+                {META_ADS_ENABLED
+                  ? "You do not need Meta to run Google, or Merchant Center to run Search."
+                  : "You do not need Merchant Center to run Search."}
+              </s-text>{" "}
+              A store with one connected Google Ads account is fully usable.
             </s-paragraph>
           </s-banner>
         </s-stack>

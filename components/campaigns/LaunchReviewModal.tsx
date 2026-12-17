@@ -297,7 +297,7 @@ export function LaunchReviewModal({
 
         {error ? <ProblemBanner tone="critical" heading="That launch did not go through" message={error} /> : null}
 
-        {/* GOOGLE'S OWN ANSWER, kept visually distinct from AdsPilot's. The two
+        {/* GOOGLE'S OWN ANSWER, kept visually distinct from AutoAds AI's. The two
             are different questions: ours is "does this look right", Google's is
             "would I accept this". Only the second is Google's opinion, and only
             after a launch does Google actually create anything. */}

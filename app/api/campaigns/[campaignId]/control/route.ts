@@ -10,7 +10,7 @@ import { controlLaunchedGoogleCampaign } from "@/lib/google-ads/campaign-control
 // session had no user id; there is no owner here, so an absent `sub` records as "".
 
 // ─────────────────────────────────────────────────────────────────────────────
-// POST — pause, resume, or change the daily budget of a campaign AdsPilot LAUNCHED
+// POST — pause, resume, or change the daily budget of a campaign AutoAds AI LAUNCHED
 // on Google Ads. A press, never a page load; resume and a budget change are
 // confirmed by the screen before they get here.
 //

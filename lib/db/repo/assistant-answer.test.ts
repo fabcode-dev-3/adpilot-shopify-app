@@ -1,4 +1,5 @@
 import { test, before, after, beforeEach } from "node:test";
+import { metaTest } from "../../testing/meta-test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -90,7 +91,7 @@ function factsOf(prompt: string): string {
 
 // ── grounded answers ────────────────────────────────────────────────────────
 
-test("a GROUNDED answer is saved as the assistant's reply, and the question keeps its context", async () => {
+metaTest("a GROUNDED answer is saved as the assistant's reply, and the question keeps its context", async () => {
   const { calls, deps } = fakeModel(answer("“ALPHA-meta-campaign” is paused, as last confirmed, with a daily budget of 500.00 INR."));
   const started = await startConversation(A, USER, { content: "How is this campaign set up?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
@@ -106,7 +107,7 @@ test("a GROUNDED answer is saved as the assistant's reply, and the question keep
   assert.equal(calls[0].system, ANSWER_SYSTEM_PROMPT);
 });
 
-test("an INVENTED figure is refused: the user sees an honest notice, never the unchecked text", async () => {
+metaTest("an INVENTED figure is refused: the user sees an honest notice, never the unchecked text", async () => {
   const { deps } = fakeModel(answer("This campaign spent 98765.43 INR and made 41 sales."));
   const started = await startConversation(A, USER, { content: "What did it spend?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
@@ -118,7 +119,7 @@ test("an INVENTED figure is refused: the user sees an honest notice, never the u
   assert.equal(stored[0].content, "What did it spend?", "the question is kept");
 });
 
-test("an answer that echoes an INTERNAL ID is refused", async () => {
+metaTest("an answer that echoes an INTERNAL ID is refused", async () => {
   const { deps } = fakeModel(answer("Campaign m-camp-a is paused."));
   const started = await startConversation(A, USER, { content: "status?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
@@ -127,8 +128,8 @@ test("an answer that echoes an INTERNAL ID is refused", async () => {
 
 // ── missing data ────────────────────────────────────────────────────────────
 
-test("MISSING DATA is stated in the facts, and an answer saying so passes", async () => {
-  const { calls, deps } = fakeModel(answer("AdsPilot has not read any figures from Meta for this campaign yet, so I can't say how it is performing."));
+metaTest("MISSING DATA is stated in the facts, and an answer saying so passes", async () => {
+  const { calls, deps } = fakeModel(answer("AutoAds AI has not read any figures from Meta for this campaign yet, so I can't say how it is performing."));
   const started = await startConversation(A, USER, { content: "How many clicks did it get?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
   assert.equal(started.outcome, "answered");
@@ -137,7 +138,7 @@ test("MISSING DATA is stated in the facts, and an answer saying so passes", asyn
 
 // ── the prompt's boundaries: workspace, platform, campaign ─────────────────
 
-test("META page: the facts carry THIS campaign, no Google facts, nothing of B's, and no internal id", async () => {
+metaTest("META page: the facts carry THIS campaign, no Google facts, nothing of B's, and no internal id", async () => {
   const { calls, deps } = fakeModel(answer("Noted."));
   await startConversation(A, USER, { content: "What's going on with this campaign?", context: META_PAGE }, deps, NOW);
   const facts = factsOf(calls[0].prompt);
@@ -161,7 +162,7 @@ test("GOOGLE page: the facts carry this campaign and its keywords, no Meta facts
   assert.doesNotMatch(calls[0].prompt, INTERNAL_IDS);
 });
 
-test("CROSS-PLATFORM: an explicit ask on a Meta page adds the Google list — still nothing of B's", async () => {
+metaTest("CROSS-PLATFORM: an explicit ask on a Meta page adds the Google list — still nothing of B's", async () => {
   const { calls, deps } = fakeModel(answer("Your Google campaign “ALPHA-google-campaign” is enabled, as last confirmed."));
   const started = await startConversation(A, USER, { content: "How does this compare with my Google campaigns?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
@@ -173,7 +174,7 @@ test("CROSS-PLATFORM: an explicit ask on a Meta page adds the Google list — st
   assert.doesNotMatch(calls[0].prompt, INTERNAL_IDS);
 });
 
-test("WORKSPACE question naming Google only: no Meta facts at all", async () => {
+metaTest("WORKSPACE question naming Google only: no Meta facts at all", async () => {
   const { calls, deps } = fakeModel(answer("Noted."));
   await startConversation(A, USER, { content: "How are my Google Ads campaigns?", context: { pagePath: "/app" } }, deps, NOW);
   const facts = factsOf(calls[0].prompt);
@@ -182,7 +183,7 @@ test("WORKSPACE question naming Google only: no Meta facts at all", async () => 
   assert.match(facts, /## META\nNOT INCLUDED — the question is about Google Ads only\./);
 });
 
-test("WORKSPACE question across the business: both platforms' lists", async () => {
+metaTest("WORKSPACE question across the business: both platforms' lists", async () => {
   const { calls, deps } = fakeModel(answer("Noted."));
   await startConversation(A, USER, { content: "How are all my campaigns doing?" }, deps, NOW);
   const facts = factsOf(calls[0].prompt);
@@ -191,7 +192,7 @@ test("WORKSPACE question across the business: both platforms' lists", async () =
   assert.doesNotMatch(calls[0].prompt, /BETA/);
 });
 
-test("AD SET context reaches the question's facts and the saved turn", async () => {
+metaTest("AD SET context reaches the question's facts and the saved turn", async () => {
   const { calls, deps } = fakeModel(answer("Noted."));
   const started = await startConversation(A, USER, { content: "Tell me about this ad set", context: { ...META_PAGE, adSetId: "m-set-a" } }, deps, NOW);
   assert.ok(started.ok);
@@ -202,7 +203,7 @@ test("AD SET context reaches the question's facts and the saved turn", async () 
 
 // ── workspace isolation ─────────────────────────────────────────────────────
 
-test("B's campaign as context, or B's conversation, is refused BEFORE the model is called", async () => {
+metaTest("B's campaign as context, or B's conversation, is refused BEFORE the model is called", async () => {
   const { calls, deps } = fakeModel(answer("should never be asked"));
   const foreign = await startConversation(A, USER, { content: "peek", context: { platform: "meta", campaignId: "m-camp-b" } }, deps, NOW);
   assert.ok(!foreign.ok && foreign.status === 404);
@@ -217,7 +218,7 @@ test("B's campaign as context, or B's conversation, is refused BEFORE the model 
 
 // ── model failure ───────────────────────────────────────────────────────────
 
-test("a model TIMEOUT saves the question and a useful notice; nothing is shown as an answer", async () => {
+metaTest("a model TIMEOUT saves the question and a useful notice; nothing is shown as an answer", async () => {
   const { deps } = fakeModel(() => ({ ok: false, code: "timeout", message: "provider text", retryable: true }));
   const started = await startConversation(A, USER, { content: "How is it doing?", context: META_PAGE }, deps, NOW);
   assert.ok(started.ok);
@@ -228,7 +229,7 @@ test("a model TIMEOUT saves the question and a useful notice; nothing is shown a
   assert.doesNotMatch(stored[1].content, /provider text/, "the provider's own words never reach the user");
 });
 
-test("a RATE LIMIT and a model that THROWS are both handled as notices", async () => {
+metaTest("a RATE LIMIT and a model that THROWS are both handled as notices", async () => {
   const limited = fakeModel(() => ({ ok: false, code: "rate_limited_locally", message: "", retryable: true, retryAfterMs: 20_000 }));
   const r1 = await startConversation(A, USER, { content: "status?", context: META_PAGE }, limited.deps, NOW);
   assert.ok(r1.ok && r1.outcome === "model_failed");
@@ -244,7 +245,7 @@ test("a RATE LIMIT and a model that THROWS are both handled as notices", async (
 
 // ── conversation history ────────────────────────────────────────────────────
 
-test("HISTORY: the second question's prompt carries the first turn; a failed turn's notice is not replayed", async () => {
+metaTest("HISTORY: the second question's prompt carries the first turn; a failed turn's notice is not replayed", async () => {
   let turn = 0;
   const { calls, deps } = fakeModel(() => {
     turn += 1;
@@ -266,7 +267,7 @@ test("HISTORY: the second question's prompt carries the first turn; a failed tur
   assert.equal((await listAssistantMessages(A.id, started.conversation._id)).length, 6);
 });
 
-test("the QUESTION IS SAVED BEFORE the model is called — a crash mid-answer cannot lose it", async () => {
+metaTest("the QUESTION IS SAVED BEFORE the model is called — a crash mid-answer cannot lose it", async () => {
   let savedAtCallTime: string[] = [];
   const { deps } = fakeModel(async () => {
     savedAtCallTime = (await AssistantMessage.find({ workspaceId: A.id }).lean()).map((m) => `${m.role}:${m.content}`);

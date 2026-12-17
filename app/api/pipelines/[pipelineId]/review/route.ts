@@ -178,7 +178,7 @@ export async function GET(
           ...(groupBased ? groupCopyFor(name) : {}),
         }))
       : pipeline.campaignType === "local" || pipeline.campaignType === "youtube"
-        ? // Performance Max: one asset group; YouTube: AdsPilot builds its one ad
+        ? // Performance Max: one asset group; YouTube: AutoAds AI builds its one ad
           // group with the ad. Both are checked as their own assets below.
           []
         : pipeline.campaignType === "app"

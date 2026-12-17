@@ -26,6 +26,7 @@ import { FirstCampaignWelcome } from "@/components/campaigns/FirstCampaignWelcom
 import { shouldShowWelcome, welcomeOptions } from "@/lib/ui/first-campaign";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
 import { AssistantPageButton } from "@/components/ui/AssistantPageButton";
+import { META_ADS_ENABLED } from "@/lib/ui/features";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +57,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   if (!result.ok) {
     if (result.reason === "retry_session") redirect(bounceUrl("/app", sp));
     return (
-      <s-page heading="AdsPilot">
-        <s-banner tone="critical" heading="AdsPilot could not connect to your store">
+      <s-page heading="AutoAds AI">
+        <s-banner tone="critical" heading="AutoAds AI could not connect to your store">
           <s-paragraph>
             {result.reason === "not_configured"
               ? "The app is not fully configured. Nothing was changed in your store."
@@ -76,9 +77,9 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
     await Promise.all([
       loadWorkspaceSetup(workspace),
       listPipelines(workspaceId),
-      listMetaPipelines(workspaceId),
+      META_ADS_ENABLED ? listMetaPipelines(workspaceId) : Promise.resolve([]),
       listCampaigns(workspaceId),
-      listMetaCampaigns(workspaceId),
+      META_ADS_ENABLED ? listMetaCampaigns(workspaceId) : Promise.resolve([]),
       listAuditForWorkspace(workspaceId, 12),
       // Application-wide state, not tenant data: no shop is named or counted.
       readWorkerStatus(),
@@ -122,7 +123,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const nextHref = liveHref(setup.nextAction?.href);
 
   return (
-    <s-page heading={view.name ?? "AdsPilot"}>
+    <s-page heading={view.name ?? "AutoAds AI"}>
       <AssistantPageButton />
       <s-button slot="primary-action" variant="primary" href="/app/campaigns/new">
         Create campaign
@@ -135,8 +136,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <s-banner tone="warning" heading="Background work is paused">
           <s-paragraph>
             {worker.state === "not_running"
-              ? "AdsPilot's background worker is not running right now. Product syncs, campaign launches and image generation will wait and start automatically when it is back. Nothing has been lost."
-              : "AdsPilot's background queue is not reachable right now. Product syncs, campaign launches and image generation cannot start until it is. Please try again later."}
+              ? "AutoAds AI's background worker is not running right now. Product syncs, campaign launches and image generation will wait and start automatically when it is back. Nothing has been lost."
+              : "AutoAds AI's background queue is not reachable right now. Product syncs, campaign launches and image generation cannot start until it is. Please try again later."}
           </s-paragraph>
         </s-banner>
       ) : null}
@@ -153,7 +154,9 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <s-text color="subdued">
             {setup.ready
               ? "Everything required is connected. Add an optional connection to unlock more campaign types."
-              : "Connect Google Ads or Meta Ads to start building campaigns — either one is enough."}
+              : META_ADS_ENABLED
+                ? "Connect Google Ads or Meta Ads to start building campaigns — either one is enough."
+                : "Connect Google Ads to start building campaigns."}
           </s-text>
         </s-stack>
       </s-section>
@@ -173,7 +176,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <s-stack gap="base">
             <s-paragraph>
               Your store&apos;s details and website come from Shopify, so they are already done. Then connect the platform
-              you want to advertise on: Google Ads for Google campaigns, Meta Ads for Meta campaigns. Merchant Center is
+              you want to advertise on: Google Ads{META_ADS_ENABLED ? " for Google campaigns, Meta Ads for Meta campaigns" : ""}. Merchant Center is
               optional, and needed only for Shopping and Performance Max.
             </s-paragraph>
             <s-text color="subdued">
@@ -237,7 +240,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <StatTile
             label="Launched campaigns"
             value={`${launchedCount}`}
-            detail="Created on the platform by AdsPilot. Each one was created paused."
+            detail="Created on the platform by AutoAds AI. Each one was created paused."
           />
           <StatTile
             label="Things to do"
@@ -246,7 +249,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
               requiredCount > 0
                 ? `${requiredCount} required.`
                 : recommendations.length === 0
-                  ? "Nothing outstanding that AdsPilot can see."
+                  ? "Nothing outstanding that AutoAds AI can see."
                   : "Setup gaps, unfinished campaigns and unlockable campaign types."
             }
           />
@@ -297,9 +300,11 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
                 <s-text color="subdued">
                   {googleCanBuild
                     ? "Start with a Search campaign — it needs nothing beyond the Google Ads account you already connected."
-                    : setup.ready
+                    : setup.ready && META_ADS_ENABLED
                       ? "Start with a Meta campaign — it needs nothing beyond the Meta ad account and Page you already connected."
-                      : "Connect Google Ads or Meta Ads, and you can build your first campaign."}
+                      : META_ADS_ENABLED
+                        ? "Connect Google Ads or Meta Ads, and you can build your first campaign."
+                        : "Connect Google Ads, and you can build your first campaign."}
                 </s-text>
                 <s-box>
                   {setup.ready ? (
@@ -325,7 +330,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <s-paragraph>
             <s-text color="subdued">
               {launchedCount === 0
-                ? "Nothing has been launched from this store yet, so there is no performance data to report. AdsPilot will not show estimated or sample figures in place of it — a number here would be a claim about your account that no read supports."
+                ? "Nothing has been launched from this store yet, so there is no performance data to report. AutoAds AI will not show estimated or sample figures in place of it — a number here would be a claim about your account that no read supports."
                 : `${launchedCount} ${launchedCount === 1 ? "campaign launched" : "campaigns launched"}. Reports shows a day only when a read for that day was confirmed — a missing day means no read, never a zero.`}
             </s-text>
           </s-paragraph>

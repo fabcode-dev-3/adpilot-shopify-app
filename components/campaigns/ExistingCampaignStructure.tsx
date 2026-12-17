@@ -62,7 +62,7 @@ export function ExistingCampaignStructure({ platform, campaignId }: { platform: 
   async function load(): Promise<void> {
     const reply = await call({ action: "list" });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. Nothing was changed." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. Nothing was changed." });
       return;
     }
     const list = reply.adGroups ?? reply.adSets;
@@ -90,7 +90,7 @@ export function ExistingCampaignStructure({ platform, campaignId }: { platform: 
     setNotice(null);
     const reply = await call({ action, objectId: item.id, confirm: true });
     if (!reply) {
-      setNotice({ tone: "critical", text: "Could not reach AdsPilot. It is not known whether the change was applied — reload the list." });
+      setNotice({ tone: "critical", text: "Could not reach AutoAds AI. It is not known whether the change was applied — reload the list." });
     } else if (!reply.ok) {
       setNotice({ tone: "critical", text: reply.error ?? `The ${noun} was not changed.` });
     } else {
