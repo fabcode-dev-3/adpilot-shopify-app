@@ -56,7 +56,11 @@ export function usesConversionBidding(objective: CampaignObjective): boolean {
   return objective === "sales" || objective === "leads";
 }
 
-export function biddingStrategyFor(objective: CampaignObjective): BiddingStrategy {
+export function biddingStrategyFor(objective: CampaignObjective, campaignType?: CampaignType): BiddingStrategy {
+  // Performance Max accepts ONLY maximize_conversions / maximize_conversion_value, whatever
+  // the objective says. Sending it "maximize clicks" (target_spend) with a CPC ceiling made
+  // Google refuse the whole campaign (OPERATION_NOT_PERMITTED_FOR_CONTEXT).
+  if (campaignType === "pmax") return "MAXIMIZE_CONVERSIONS";
   // App promotion bids for INSTALLS with `maximize_conversions` and no target
   // (OPTIMIZE_INSTALLS_WITHOUT_TARGET_INSTALL_COST). It is deliberately NOT in
   // `usesConversionBidding`: that gate reads the account's web conversion

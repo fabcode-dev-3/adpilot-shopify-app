@@ -218,6 +218,8 @@ const pipelineSchema = new Schema({
 
   /** Set when a launch attempt fails, as a CLASSIFIED code — never a payload. */
   lastErrorCode: { type: String, default: null },
+  /** OUR sentence for that failure (Google's reason by enum name, never a payload). Capped. */
+  lastErrorMessage: { type: String, default: null },
   lastErrorAt: { type: Date, default: null },
 
   createdAt: { type: Date, required: true, default: Date.now },

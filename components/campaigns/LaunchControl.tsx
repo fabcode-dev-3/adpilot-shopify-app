@@ -53,6 +53,7 @@ interface ReviewResponse {
   findings?: ReadinessFinding[];
   summary?: { blockers: number; warnings: number; notes: number; headline: string };
   lastErrorCode?: string | null;
+  lastErrorMessage?: string | null;
   workerStalled?: boolean;
   error?: string;
 }
@@ -271,6 +272,7 @@ export function LaunchControl({
         summary={review?.summary ?? null}
         error={error}
         lastErrorCode={review?.lastErrorCode ?? null}
+        lastErrorMessage={review?.lastErrorMessage ?? null}
         workerStalled={review?.workerStalled === true}
         loading={loading}
         launching={launching}

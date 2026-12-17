@@ -182,11 +182,11 @@ test("the launch handler logs ONLY `[launch]` lines of ids, codes and our own se
 test("a failed launch records the CLASSIFIED code, never a provider message", () => {
   const fail = LAUNCH.slice(LAUNCH.indexOf("async function failLaunch"));
   assert.match(fail, /failure\.classified\.code/);
-  assert.equal(
-    /failure\.message|classified\.message/.test(fail),
-    false,
-    "a failed launch persists a message rather than a code",
-  );
+  // The page shows WHY a launch failed, so a REASON is stored beside the code — but only
+  // `classified.message` (our own sentence, built from Google's enum names and our
+  // meaning table, see error-details.ts), never the raw provider message.
+  assert.equal(/failure\.message/.test(fail), false, "a failed launch persists the provider's raw message");
+  assert.match(fail, /failure\.classified\.message/);
 });
 
 // ── the final URL ───────────────────────────────────────────────────────────

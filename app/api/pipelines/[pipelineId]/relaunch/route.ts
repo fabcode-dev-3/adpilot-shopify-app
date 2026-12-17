@@ -251,6 +251,7 @@ export async function GET(
     findings,
     counts,
     lastErrorCode: pipeline.lastErrorCode ?? null,
+    lastErrorMessage: pipeline.lastErrorMessage ?? null,
     googleValidated: false,
   });
 }

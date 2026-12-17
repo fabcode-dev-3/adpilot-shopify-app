@@ -649,6 +649,7 @@ export default async function PipelinePage({
               stage={pipeline.stage}
               launched={launched}
               lastErrorCode={pipeline.lastErrorCode ?? null}
+              lastErrorMessage={pipeline.lastErrorMessage ?? null}
               reconnectedSinceFailure={reconnectedSinceFailure(pipeline.lastErrorAt, googleConnection?.consentedAt)}
               ready={buildReady}
             />

@@ -372,6 +372,7 @@ export async function GET(
     }),
     /** Why a failed launch failed, when one did. Our own classified code. */
     lastErrorCode: pipeline.lastErrorCode ?? null,
+    lastErrorMessage: pipeline.lastErrorMessage ?? null,
     // Submitted, still unclaimed after the grace period → no worker is running.
     workerStalled: pipeline.stage === "launch_pending" ? await launchWorkerStalled(id, pipelineId, pipeline) : false,
     summary,

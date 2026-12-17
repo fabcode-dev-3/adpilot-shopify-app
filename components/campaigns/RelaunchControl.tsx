@@ -46,6 +46,7 @@ interface RelaunchResponse {
   findings?: ReadinessFinding[];
   summary?: { blockers: number; warnings: number; notes: number; headline: string };
   lastErrorCode?: string | null;
+  lastErrorMessage?: string | null;
   error?: string;
 }
 
@@ -219,6 +220,7 @@ export function RelaunchControl({
         summary={review?.summary ?? null}
         error={error}
         lastErrorCode={review?.lastErrorCode ?? null}
+        lastErrorMessage={review?.lastErrorMessage ?? null}
         loading={loading}
         submitting={submitting || Boolean(replacing)}
         onClose={() => {

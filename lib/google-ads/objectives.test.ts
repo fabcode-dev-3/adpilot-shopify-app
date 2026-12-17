@@ -227,3 +227,11 @@ test("the wizard shows the upcoming Google objectives as DISABLED options", asyn
   const src = readFileSync("components/campaigns/CreateCampaignWizard.tsx", "utf8");
   assert.match(src, /UPCOMING_GOOGLE_OBJECTIVES\.map\(\(upcoming\) => \(\{[\s\S]*?available: false/);
 });
+
+test("Performance Max always bids for conversions, whatever the objective", () => {
+  for (const objective of ["website_traffic", "leads", "sales"] as const) {
+    assert.equal(biddingStrategyFor(objective, "pmax"), "MAXIMIZE_CONVERSIONS");
+  }
+  // Search keeps its own mapping.
+  assert.equal(biddingStrategyFor("website_traffic", "rsa"), "TARGET_SPEND");
+});

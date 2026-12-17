@@ -192,12 +192,16 @@ export async function markPipelineLaunchFailed(
   workspaceId: string,
   pipelineId: string,
   code: string,
+  message?: string | null,
 ): Promise<void> {
   await connectMongo();
   const now = new Date();
   await Pipeline.updateOne(
     { _id: pipelineId, workspaceId },
-    { $set: { stage: "launch_failed", lastErrorCode: code, lastErrorAt: now, updatedAt: now } },
+    {
+      $set: { stage: "launch_failed", lastErrorCode: code, lastErrorAt: now, updatedAt: now, ...messageSet(message) },
+      ...(message ? {} : { $unset: { lastErrorMessage: "" } }),
+    },
   );
 }
 
@@ -218,12 +222,16 @@ export async function recordPipelineError(
   workspaceId: string,
   pipelineId: string,
   code: string,
+  message?: string | null,
 ): Promise<void> {
   await connectMongo();
   const now = new Date();
   await Pipeline.updateOne(
     { _id: pipelineId, workspaceId },
-    { $set: { lastErrorCode: code, lastErrorAt: now, updatedAt: now } },
+    {
+      $set: { lastErrorCode: code, lastErrorAt: now, updatedAt: now, ...messageSet(message) },
+      ...(message ? {} : { $unset: { lastErrorMessage: "" } }),
+    },
   );
 }
 
@@ -234,8 +242,14 @@ export async function clearPipelineError(
   await connectMongo();
   await Pipeline.updateOne(
     { _id: pipelineId, workspaceId },
-    { $set: { updatedAt: new Date() }, $unset: { lastErrorCode: "", lastErrorAt: "" } },
+    { $set: { updatedAt: new Date() }, $unset: { lastErrorCode: "", lastErrorMessage: "", lastErrorAt: "" } },
   );
+}
+
+/** The failure sentence to store: trimmed and capped, or nothing. */
+function messageSet(message?: string | null): { lastErrorMessage?: string } {
+  const text = message?.trim();
+  return text ? { lastErrorMessage: text.slice(0, 600) } : {};
 }
 
 export async function deletePipeline(

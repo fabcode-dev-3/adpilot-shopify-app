@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { NextStep } from "@/lib/google-ads/next-step";
+import { NextStepButton } from "@/components/campaigns/NextStepButton";
 
 // Ported from the SaaS `components/campaigns/NextStepBanner.tsx` (Phase 7). Same props; the
 // brand card is an `s-section` and the arrow button an `s-button` with `icon="arrow-right"`.
@@ -20,11 +21,7 @@ export function NextStepBanner({ step, action }: { step: NextStep; action?: Reac
         </s-stack>
         {/* A step that can be finished right here supplies its own control; every other
             step is a button to the screen that owns it. */}
-        {action ?? (
-          <s-button variant="primary" href={step.href} icon="arrow-right">
-            {step.cta}
-          </s-button>
-        )}
+        {action ?? <NextStepButton href={step.href}>{step.cta}</NextStepButton>}
       </s-grid>
     </s-section>
   );

@@ -231,7 +231,7 @@ function policyRowForGroups(policy: NonNullable<LaunchSummaryInput["adGroupPolic
  * sees it, what it contains, and what has been checked.
  */
 export function buildLaunchSummary(input: LaunchSummaryInput): LaunchSummaryRow[] {
-  const bidding = BIDDING_LABEL[biddingStrategyFor(input.objective)];
+  const bidding = BIDDING_LABEL[biddingStrategyFor(input.objective, input.campaignType)];
   const locations = describeLocations(input.locationCode, input.additionalLocationCodes);
   const approvedAssets =
     input.approvedSitelinks + input.approvedCallouts + input.approvedSnippets;
@@ -251,7 +251,7 @@ export function buildLaunchSummary(input: LaunchSummaryInput): LaunchSummaryRow[
     },
     {
       label: "Bidding",
-      value: bidding?.name ?? biddingStrategyFor(input.objective),
+      value: bidding?.name ?? biddingStrategyFor(input.objective, input.campaignType),
       note: bidding?.note,
     },
     {

@@ -11,6 +11,7 @@ import type { ReadinessFinding } from "@/lib/google-ads/launch-readiness";
 import { GoogleFixPanel, type RefusalIssueDto } from "./GoogleFixPanel";
 import { useAdminModal, type ModalElement } from "./useAdminModal";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { describeLaunchFailure } from "@/lib/google-ads/launch-failure-text";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE CONFIRMATION STEP FOR THE ONE IRREVERSIBLE ACTION IN THE PRODUCT.
@@ -135,6 +136,7 @@ export function LaunchReviewModal({
   summary,
   error,
   lastErrorCode,
+  lastErrorMessage,
   workerStalled = false,
   loading,
   launching,
@@ -158,6 +160,8 @@ export function LaunchReviewModal({
   error: string | null;
   /** The classified code of a previously failed launch, when there was one. */
   lastErrorCode: string | null;
+  /** Our sentence for the stored failure, with where Google found it, when one was saved. */
+  lastErrorMessage?: string | null;
   /** Submitted, and no worker has claimed the job after the grace period. */
   workerStalled?: boolean;
   loading: boolean;
@@ -360,10 +364,16 @@ export function LaunchReviewModal({
 
         {state === "failed" && lastErrorCode && !error ? (
           <s-banner tone="critical" heading="The last launch attempt failed">
-            <s-paragraph>
-              Reported as <s-text type="strong">{lastErrorCode}</s-text>. No campaign was created, so
-              nothing is running and nothing was charged.
-            </s-paragraph>
+            <s-stack gap="small-200">
+              <s-paragraph>
+                {lastErrorMessage ?? describeLaunchFailure(lastErrorCode).text}
+              </s-paragraph>
+              <s-paragraph>
+                No campaign was created, so nothing is running and nothing was charged.
+                {googleCheck || lastErrorMessage ? null : " Press “Ask Google why” to see the reason Google gives (nothing is created)."}
+              </s-paragraph>
+              <s-text color="subdued">Code: {lastErrorCode}</s-text>
+            </s-stack>
             <AskAssistantButton />
           </s-banner>
         ) : null}
@@ -448,9 +458,9 @@ export function LaunchReviewModal({
               Re-check
             </s-button>
           ) : null}
-          {state === "ready" || state === "needs_attention" ? (
+          {state === "ready" || state === "needs_attention" || state === "failed" ? (
             <s-button slot="secondary-actions" onClick={onValidate} loading={validating} disabled={launching}>
-              {validating ? "Asking Google…" : "Validate with Google"}
+              {validating ? "Asking Google…" : state === "failed" ? "Ask Google why" : "Validate with Google"}
             </s-button>
           ) : null}
           {state !== "submitted" || stalled ? (

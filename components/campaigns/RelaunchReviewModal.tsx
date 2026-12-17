@@ -15,6 +15,7 @@ import {
 import type { LaunchSummaryRow } from "@/lib/google-ads/launch-summary";
 import type { ReadinessFinding } from "@/lib/google-ads/launch-readiness";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import { describeLaunchFailure } from "@/lib/google-ads/launch-failure-text";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // REVIEW AND RELAUNCH — the confirmation for replacing a deleted campaign.
@@ -96,6 +97,7 @@ export function RelaunchReviewModal({
   summary,
   error,
   lastErrorCode,
+  lastErrorMessage,
   loading,
   submitting,
   onClose,
@@ -116,6 +118,7 @@ export function RelaunchReviewModal({
   /** This session's own failure, if any. */
   error: string | null;
   lastErrorCode: string | null;
+  lastErrorMessage?: string | null;
   loading: boolean;
   submitting: boolean;
   onClose: () => void;
@@ -189,10 +192,11 @@ export function RelaunchReviewModal({
 
         {state === "failed" && lastErrorCode && !error ? (
           <s-banner tone="critical" heading="The last relaunch attempt failed">
-            <s-paragraph>
-              Reported as <s-text type="strong">{lastErrorCode}</s-text>. No campaign was created, so
-              this build still points at the campaign it did before.
-            </s-paragraph>
+            <s-stack gap="small-200">
+              <s-paragraph>{lastErrorMessage ?? describeLaunchFailure(lastErrorCode).text}</s-paragraph>
+              <s-paragraph>No campaign was created, so this build still points at the campaign it did before.</s-paragraph>
+              <s-text color="subdued">Code: {lastErrorCode}</s-text>
+            </s-stack>
             <AskAssistantButton />
           </s-banner>
         ) : null}

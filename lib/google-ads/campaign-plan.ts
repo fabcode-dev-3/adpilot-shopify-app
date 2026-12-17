@@ -315,7 +315,7 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
     });
   }
 
-  const biddingStrategy = biddingStrategyFor(input.objective);
+  const biddingStrategy = biddingStrategyFor(input.objective, input.campaignType);
 
   // ── the bid cap: refused rather than dropped ────────────────────────────
   //
@@ -332,7 +332,9 @@ export function buildLaunchPlan(input: LaunchPlanInput): LaunchPlan {
       message:
         "A maximum cost-per-click cannot be set on a campaign bidding for conversions — " +
         "Google decides each bid against the conversion goal, and it rejects a ceiling. " +
-        "Remove the cap, or switch the objective to website traffic.",
+        (input.campaignType === "pmax"
+          ? "Performance Max always bids for conversions, so remove the cap in this campaign's settings."
+          : "Remove the cap, or switch the objective to website traffic."),
     });
   }
 

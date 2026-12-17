@@ -1108,6 +1108,12 @@ async function failLaunch(
   /** Set when this was a relaunch, so the stage is not dragged backwards. */
   replacing: CampaignAttrs | null = null,
 ): Promise<void> {
+  // WHY, for the page: our own sentence plus WHERE Google found it, named from our plan.
+  // Never Google's payload. Without this the page could only show the bare code ("unknown").
+  const where = describeRefusalLocations(failure.classified.refusalLocations, plan.body.mutateOperations);
+  const reason = [failure.classified.message, where.length > 0 ? `Where: ${where.join("; ")}.` : ""]
+    .filter(Boolean)
+    .join(" ");
   await recordChange(request.workspaceId, {
     campaignId: replacing?._id ?? null,
     pipelineId: request.pipelineId,
@@ -1125,14 +1131,10 @@ async function failLaunch(
   // keeps the id it had, the stage keeps saying `launched`, and only the error
   // code moves — so the merchant can try again from exactly where they were.
   if (replacing) {
-    await recordPipelineError(request.workspaceId, request.pipelineId, failure.classified.code);
+    await recordPipelineError(request.workspaceId, request.pipelineId, failure.classified.code, reason);
     return;
   }
-  await markPipelineLaunchFailed(
-    request.workspaceId,
-    request.pipelineId,
-    failure.classified.code,
-  );
+  await markPipelineLaunchFailed(request.workspaceId, request.pipelineId, failure.classified.code, reason);
 }
 
 

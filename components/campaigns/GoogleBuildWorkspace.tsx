@@ -103,6 +103,7 @@ export function GoogleBuildWorkspace({
   stage,
   launched,
   lastErrorCode,
+  lastErrorMessage,
   reconnectedSinceFailure = false,
   ready = true,
 }: {
@@ -112,6 +113,7 @@ export function GoogleBuildWorkspace({
   stage: string;
   launched: boolean;
   lastErrorCode: string | null;
+  lastErrorMessage?: string | null;
   /**
    * Whether the keywords and ad copy steps are both complete. PRESENTATION
    * ONLY — the launch modal this opens still runs the real readiness check
@@ -160,7 +162,7 @@ export function GoogleBuildWorkspace({
               }
             >
               <s-stack gap="small-200">
-                <s-paragraph>{failure.text}</s-paragraph>
+                <s-paragraph>{lastErrorMessage && !failure.stoppedByAdsPilot ? lastErrorMessage : failure.text}</s-paragraph>
                 <s-text color="subdued">Code: {lastErrorCode}</s-text>
               </s-stack>
               <AskAssistantButton />
