@@ -26,10 +26,10 @@ export const metadata: Metadata = {
 //      parameters there is no session to verify and nothing to open, which used to end on a
 //      blank page; they now get the public landing page (components/landing/LandingPage.tsx).
 //
-// THE LANDING PAGE READS NOTHING PRIVATE: only the app's public client id (already in every
-// page's <meta>), an optional App Store link, and the `LANDING_STORE_ENTRY` switch.
+// THE LANDING PAGE READS NOTHING PRIVATE: only the App Store listing link.
 const ADMIN_PARAMS = ["shop", "host", "embedded", "id_token"] as const;
-const CLIENT_ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** The app's Shopify App Store listing. `APP_STORE_URL` overrides it if the address ever differs. */
+const DEFAULT_APP_STORE_URL = "https://apps.shopify.com/autoads-ai";
 
 export default async function Entry({ searchParams }: { searchParams: Promise<PageSearchParams> }) {
   const sp = await searchParams;
@@ -41,16 +41,13 @@ export default async function Entry({ searchParams }: { searchParams: Promise<Pa
     redirect(qs ? `/app?${qs}` : "/app");
   }
 
-  const key = process.env.SHOPIFY_API_KEY?.trim() ?? "";
   const listing = process.env.APP_STORE_URL?.trim() ?? "";
   return (
     <LandingPage
-      clientId={CLIENT_ID.test(key) ? key : null}
-      // "Open AutoAds AI in your store" is for an app that is already installed. Shopify's App Store
-      // rules (2.3.1) do not allow asking for a store address to INSTALL, so this can be turned
-      // off with LANDING_STORE_ENTRY=off, with no other change.
-      storeEntry={process.env.LANDING_STORE_ENTRY?.trim().toLowerCase() !== "off"}
-      appStoreUrl={listing.startsWith("https://apps.shopify.com/") ? listing : null}
+      // Every landing-page button goes to the App Store listing. `APP_STORE_URL` overrides the default
+      // when the listing's address differs. (The old "enter your store address" field, which App Store
+      // requirement 2.3.1 does not allow, is no longer on the page; StoreEntryForm.tsx is kept, unused.)
+      appStoreUrl={listing.startsWith("https://apps.shopify.com/") ? listing : DEFAULT_APP_STORE_URL}
     />
   );
 }

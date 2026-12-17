@@ -1,5 +1,4 @@
 import { Icon, type IconName } from "./icons";
-import { StoreEntryForm } from "./StoreEntryForm";
 import { SiteFonts, SiteFooter, SiteHeader } from "./SiteChrome";
 import { META_ADS_ENABLED } from "@/lib/ui/features";
 import styles from "./landing.module.css";
@@ -150,14 +149,8 @@ function Tick() {
 }
 
 export function LandingPage({
-  clientId,
-  storeEntry,
   appStoreUrl,
 }: {
-  /** The app's public Shopify client id, or null when it is not configured. */
-  clientId: string | null;
-  /** Show the "open in your store" field (`LANDING_STORE_ENTRY=off` hides it). */
-  storeEntry: boolean;
   /** The App Store listing, once it exists. */
   appStoreUrl: string | null;
 }) {
@@ -211,14 +204,18 @@ export function LandingPage({
                 </li>
               </ul>
 
-              {storeEntry && clientId ? (
+              {/* No store-address field (App Store requirement 2.3.1): one button to the listing, where the
+                  app is installed or, once installed, opened from the merchant's own Shopify admin. */}
+              {appStoreUrl ? (
                 <div className={styles.openCard}>
                   <p className={styles.openTitle}>Already installed? Open AutoAds AI in your store</p>
                   <p className={styles.openText}>
-                    Enter your store address and you will go to your own Shopify admin, where you sign in to Shopify and
-                    AutoAds AI opens. This does not install anything.
+                    AutoAds AI is on the Shopify App Store. Open the listing to install it, or to open it from your own Shopify
+                    admin.
                   </p>
-                  <StoreEntryForm clientId={clientId} />
+                  <a href={appStoreUrl} target="_blank" rel="noopener noreferrer" className={`${styles.btn} ${styles.btnPrimary}`}>
+                    Open AutoAds AI on the Shopify App Store
+                  </a>
                 </div>
               ) : null}
             </div>

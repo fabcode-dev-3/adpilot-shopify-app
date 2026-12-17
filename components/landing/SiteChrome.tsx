@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Icon } from "./icons";
 import styles from "./landing.module.css";
 
 // The public pages' shared header and footer (the landing page and the privacy policy), so the
@@ -21,9 +20,8 @@ export function SiteHeader({ onLanding }: { onLanding: boolean }) {
     <header className={styles.nav}>
       <div className={`${styles.container} ${styles.navInner}`}>
         <Link href="/" className={styles.brand} aria-label="AutoAds AI home">
-          <span className={styles.brandMark}>
-            <Icon name="mark" strokeWidth={2.4} />
-          </span>
+          {/* The real app icon (public/autoads-ai-icon.png, a 128px copy of video/icon/autoads-ai-icon-1200.png). */}
+          <img src="/autoads-ai-icon.png" alt="" width={34} height={34} className={styles.brandLogo} />
           AutoAds AI
         </Link>
         <nav className={styles.navLinks} aria-label="Sections">

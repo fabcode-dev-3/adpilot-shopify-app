@@ -21,7 +21,7 @@ test("the landing page links to the privacy policy from the header and the foote
 test("the policy page invents nothing about the publisher: name, address and date are settings, and the contact address is the owner's", () => {
   const page = read("app/privacy/page.tsx");
   // The one address in the code is the public contact address the owner chose (2026-12-10); the env var overrides it.
-  assert.match(page, /DEFAULT_CONTACT_EMAIL = "fabdevteam\.qa@gmail\.com"/);
+  assert.match(page, /DEFAULT_CONTACT_EMAIL = "info@thefabcode\.org"/);
   assert.match(page, /setting\("PRIVACY_CONTACT_EMAIL"\) \?\? DEFAULT_CONTACT_EMAIL/);
   for (const name of ["PRIVACY_COMPANY_NAME", "PRIVACY_CONTACT_EMAIL", "PRIVACY_POSTAL_ADDRESS", "PRIVACY_POLICY_EFFECTIVE_DATE"]) {
     assert.match(page, new RegExp(name), name);

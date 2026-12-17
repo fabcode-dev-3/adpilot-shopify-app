@@ -1581,3 +1581,10 @@ the user was asked and **chose a scoped exception for the public landing page on
 - **Deliberately NOT changed:** `lib/db/db-name.ts` and its tests and `lib/dev/tunnel-url.test.ts` (the database-name denylist), every lowercase machine name (database `adpilot_shopify`, Redis prefix, Cloudinary prefix, npm package name, folder, `adpilot-app` in the admin URL, the `adpilot-app1.vercel.app` hosting domain), this file's earlier history, `PHASE*` reports and `claude2.md`.
 - **Verified:** `typecheck` ✔, `lint` ✔, tests 4,115 / 4,020 pass / 94 skipped (Meta tests) / 1 fail (the inherited "A CLEARED CAMPAIGN IS LAUNCHABLE").
 - **Not done (needs the user's go-ahead):** `shopify app deploy`, which is what updates the name in the Partner Dashboard and the admin sidebar, and the Vercel redeploy for the in-app text. Until then the admin still shows the old name.
+
+### Landing page: real icon and App Store button (2026-12-17, user request)
+
+- **Header:** the brand mark is now the real app icon (`public/autoads-ai-icon.png`, a 128px copy of `video/icon/autoads-ai-icon-1200.png`) instead of the drawn glyph.
+- **"Already installed? Open AutoAds AI in your store":** the store-address field is replaced by one button to the Shopify App Store listing (default `https://apps.shopify.com/autoads-ai`; `APP_STORE_URL` overrides it if it is an `apps.shopify.com` link). Nothing asks for a store address any more, which also removes the App Store requirement 2.3.1 concern. `StoreEntryForm.tsx`, `lib/shopify/store-entry.ts` and their tests are kept but unused; `LANDING_STORE_ENTRY` no longer does anything.
+- **Tests:** two stale tests updated (the store-entry page test now pins the listing link; the privacy test's expected default contact address now matches the one in `app/privacy/page.tsx`, `info@thefabcode.org`).
+- **Verified:** `typecheck` ✔, `lint` ✔ (one `<img>` warning, allowed in the landing folder), landing and shopify tests 130/130, `build` ✔. **Not verified:** the page was not viewed in a browser, and the listing URL was not opened (it only resolves once the app is published).

@@ -93,6 +93,13 @@
   box-shadow: 0 1px rgba(255, 255, 255, 0.25) inset, 0 6px 16px rgba(0, 128, 96, 0.3);
 }
 
+.brandLogo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
 .brandMark svg {
   width: 20px;
   height: 20px;

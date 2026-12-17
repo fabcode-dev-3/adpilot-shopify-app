@@ -81,7 +81,9 @@ test("the entry page still forwards Shopify's own loads, and shows the landing p
 
 test("the store field only opens the app and can be switched off; the page names no unverified claim", () => {
   const page = readSourceText(join(ROOT, "app/page.tsx"));
-  assert.match(page, /LANDING_STORE_ENTRY/);
+  // The landing page links to the App Store listing instead of asking for a store address (requirement 2.3.1).
+  assert.match(page, /https:\/\/apps\.shopify\.com\/autoads-ai/);
+  assert.doesNotMatch(readSourceText(join(ROOT, "components/landing/LandingPage.tsx")), /StoreEntryForm/);
   // The visible copy only: comments (which explain these very rules) are stripped first.
   const landing = readSourceText(join(ROOT, "components/landing/LandingPage.tsx"))
     .replace(/\/\*[\s\S]*?\*\//g, "")
