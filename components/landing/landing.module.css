@@ -158,13 +158,15 @@
   box-shadow: 0 1px rgba(255, 255, 255, 0.25) inset, 0 10px 22px rgba(0, 128, 96, 0.36);
 }
 
-.btnLight {
+/* `.page a` (above) sets color: inherit with higher specificity than a lone class, which made this
+   button white on white inside the dark banner; scoping it under `.page` wins. */
+.page .btnLight {
   color: var(--green-900);
   background: #fff;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
 }
 
-.btnLight:hover {
+.page .btnLight:hover {
   transform: translateY(-1px);
 }
 
