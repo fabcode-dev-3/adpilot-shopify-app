@@ -2,6 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { AskAssistantButton } from "@/components/ui/AskAssistantButton";
+import {
+  assessReadQuality,
+  thinReadMessage,
+  type ReadQuality,
+} from "@/lib/store/read-quality";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PHASE 5: rebuilt in Polaris web components from the SaaS
@@ -175,6 +180,8 @@ export function StoreKnowledgePanel({
   const [stage, setStage] = useState<Stage | null>(null);
   const [niche, setNiche] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
+  /** What the last read of this session found (it can recognise a password page). */
+  const [readQuality, setReadQuality] = useState<ReadQuality | null>(null);
 
   /**
    * Re-read after an action THIS panel performed. Never on mount — see the
@@ -223,11 +230,16 @@ export function StoreKnowledgePanel({
       }
 
       setRunning("Reading the website");
-      const crawl = await post<{ error?: string; alreadyCrawled?: boolean }>(`${base}/crawl`);
+      const crawl = await post<{
+        error?: string;
+        alreadyCrawled?: boolean;
+        readQuality?: ReadQuality;
+      }>(`${base}/crawl`);
       if (!crawl.res.ok) {
         setError(crawl.body.error ?? "Could not read the website.");
         return;
       }
+      setReadQuality(crawl.body.readQuality ?? null);
       if (crawl.body.alreadyCrawled) {
         setNotice("The website was already read for this attempt — nothing was re-crawled.");
       }
@@ -354,6 +366,21 @@ export function StoreKnowledgePanel({
   const canRead = configured.crawler && configured.ai;
 
   const storeUrl = profile?.storeUrl ?? data.websiteUrl;
+
+  // A finished read that found almost nothing (one page, no items) is not a stuck one. The
+  // session's own read knows more (it can spot a password page); after a reload only the
+  // stored counts are left. Reported in words, never re-decided: the server owns the verdict.
+  const pendingRow = pending ? data.history.find((row) => row.id === pending.id) : undefined;
+  const pendingQuality: ReadQuality =
+    readQuality?.thin
+      ? readQuality
+      : pendingRow
+        ? assessReadQuality({
+            pageCount: pendingRow.pageCount,
+            productCount: pendingRow.productCount,
+          })
+        : { thin: false, passwordProtected: false };
+  const showThinNotice = pendingQuality.thin && pending?.hasSnapshot === true && !active;
 
   return (
     <s-section heading="Store information">
@@ -488,11 +515,22 @@ export function StoreKnowledgePanel({
           >
             <s-paragraph>
               {pending.error ? `${pending.error} ` : ""}
+              {pending.resumeStep === "niche"
+                ? "The website was read. The next step needs you: say what this store sells. "
+                : pending.resumeStep === "seeds"
+                  ? "The website was read and its category is saved. The next step needs you: choose the seed terms. "
+                  : ""}
               {active
                 ? "The information above is still live and still being used. Continuing will not repeat the steps that already worked."
                 : "Continuing will not repeat the steps that already worked."}
             </s-paragraph>
             <AskAssistantButton />
+          </s-banner>
+        ) : null}
+
+        {showThinNotice ? (
+          <s-banner tone="info" heading="The website read found very little">
+            <s-paragraph>{thinReadMessage(pendingQuality)}</s-paragraph>
           </s-banner>
         ) : null}
 
@@ -503,7 +541,9 @@ export function StoreKnowledgePanel({
                 label="What does this store sell?"
                 details={
                   stage.requiresInput
-                    ? "The pages that were read do not agree on a single category, so this one needs your words."
+                    ? pendingQuality.thin
+                      ? "The website gave too little to work this out, so this one needs your words."
+                      : "The pages that were read do not agree on a single category, so this one needs your words."
                     : "Confirm the suggestion, or edit it. It is stored and reused as this store's category everywhere later."
                 }
                 value={niche}

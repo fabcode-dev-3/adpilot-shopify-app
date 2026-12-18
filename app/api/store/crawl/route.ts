@@ -18,6 +18,8 @@ import {
   DEFAULT_CRAWL_PAGE_LIMIT,
 } from "@/lib/crawl/firecrawl";
 import { compactSnapshot } from "@/lib/crawl/extract";
+import { assessReadQuality } from "@/lib/store/read-quality";
+import type { CompactCrawlSnapshot } from "@/lib/crawl/types";
 
 // Ported from the SaaS `app/api/workspaces/[id]/store/crawl/route.ts` (Phase 5). Changes forced by
 // S3/S6/S8 only: the workspace comes from the verified session (`requireWorkspace`), the
@@ -118,10 +120,16 @@ export async function POST(request: Request) {
   const resumable = await findLatestMutableStoreCrawl(workspaceId);
 
   if (resumable?.snapshot && !force) {
+    const earlierPage = (resumable.snapshot as CompactCrawlSnapshot).pages?.[0] ?? null;
     return NextResponse.json({
       crawlId: resumable._id,
       status: resumable.status,
       alreadyCrawled: true,
+      readQuality: assessReadQuality({
+        pageCount: resumable.meta?.pageCount,
+        productCount: resumable.meta?.productCount,
+        firstPage: earlierPage,
+      }),
       extracted: resumable.extracted ?? null,
       meta: resumable.meta ?? null,
       message:
@@ -204,6 +212,13 @@ export async function POST(request: Request) {
       extracted: saved.extracted ?? null,
       meta: saved.meta ?? null,
       pageLimitReached: result.value.pageLimitReached,
+      // Said in words by the panel: a one-page, no-item read is a finished read that found
+      // nothing to work with (e.g. a password-protected storefront), not a stuck one.
+      readQuality: assessReadQuality({
+        pageCount: result.value.meta.pageCount,
+        productCount: result.value.meta.productCount,
+        firstPage: result.value.snapshot.pages[0] ?? null,
+      }),
       // ADVISORY, never blocking — Firecrawl omits the branding format for many
       // sites, and a Workspace that could never be configured because of it is
       // the failure the reference had to undo.

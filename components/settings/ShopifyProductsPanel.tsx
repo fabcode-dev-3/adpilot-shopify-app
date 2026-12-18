@@ -52,6 +52,7 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
 
   const batchRef = useRef<{ batchId: string; enqueuedAt: string } | null>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -89,6 +90,8 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
         return;
       }
       batchRef.current = null;
+      // The "queued" notice described a run that has now ended; the status card shows the result.
+      setNotice(null);
       router.refresh();
     }, POLL_INTERVAL_MS);
   }
@@ -129,6 +132,21 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
       schedulePoll();
     } catch {
       setError("Network error — nothing about your products has changed.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  // The Refresh button used to re-read silently: with nothing new to show, the press looked dead.
+  // Now it shows a loading state and says when the check finished.
+  async function checkNow() {
+    setBusy("refresh");
+    setError(null);
+    try {
+      const next = await refresh();
+      if (next) setCheckedAt(new Date().toISOString());
+    } catch {
+      setError("Network error — the sync status could not be read.");
     } finally {
       setBusy(null);
     }
@@ -202,7 +220,7 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
               </s-box>
             ) : null}
 
-            <s-stack direction="inline" gap="small-200">
+            <s-stack direction="inline" gap="small-200" alignItems="center">
               <s-button
                 variant="secondary"
                 onClick={() => void sync()}
@@ -211,9 +229,15 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
               >
                 {syncing ? "Syncing…" : "Sync products"}
               </s-button>
-              <s-button variant="tertiary" onClick={() => void refresh()} disabled={syncing}>
+              <s-button
+                variant="tertiary"
+                onClick={() => void checkNow()}
+                loading={busy === "refresh"}
+                disabled={syncing || busy === "refresh"}
+              >
                 Refresh
               </s-button>
+              {checkedAt ? <s-text color="subdued">Checked {utc(checkedAt)}</s-text> : null}
             </s-stack>
           </>
         )}
