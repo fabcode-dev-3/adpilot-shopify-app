@@ -198,6 +198,11 @@ test("needsTokenExchange: missing, reauth-marked, revoked or near-expiry credent
   assert.equal(needsTokenExchange(healthy, now), false);
   assert.equal(needsTokenExchange({ ...healthy!, needsReauthAt: now }, now), true);
   assert.equal(needsTokenExchange({ ...healthy!, status: "revoked" }, now), true);
+  // A token the Admin API refused (401/404 → `invalid_grant`) or that cannot be decrypted is
+  // replaced on the next open; any other recorded error is not a reason to exchange.
+  assert.equal(needsTokenExchange({ ...healthy!, status: "error", lastErrorCode: "invalid_grant" }, now), true);
+  assert.equal(needsTokenExchange({ ...healthy!, status: "error", lastErrorCode: "unauthenticated" }, now), true);
+  assert.equal(needsTokenExchange({ ...healthy!, status: "error", lastErrorCode: "rate_limited" }, now), false);
   assert.equal(needsTokenExchange({ ...healthy!, refreshTokenExpiresAt: new Date(now.getTime() + 3_600_000) }, now), true);
   assert.equal(needsTokenExchange({ ...healthy!, accessTokenEnc: undefined }, now), true);
 });

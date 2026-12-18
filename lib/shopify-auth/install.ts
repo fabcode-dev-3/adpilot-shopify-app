@@ -47,7 +47,15 @@ export function needsTokenExchange(conn: ShopifyConnectionAttrs | null, now: Dat
   if (!conn.refreshTokenEnc || !conn.accessTokenEnc) return true;
   if (conn.needsReauthAt) return true;
   if (conn.status === "revoked") return true;
-  if (conn.status === "error" && conn.lastErrorCode === "unauthenticated") return true;
+  // A token the Admin API rejected is recorded as `invalid_grant` (a 401 or 404 on a call, see
+  // `classifyShopifyError`) or `unauthenticated` (a token we could not decrypt). Both mean the
+  // stored credential is unusable and only a fresh exchange can replace it. Before this
+  // list included `invalid_grant`, a store whose token was refused stayed broken after the
+  // merchant reopened the app (found tracing three failed product refreshes, 2026-12-18).
+  // The exchange clears the error, so this cannot repeat on every open.
+  if (conn.status === "error" && (conn.lastErrorCode === "unauthenticated" || conn.lastErrorCode === "invalid_grant")) {
+    return true;
+  }
   if (!(conn.refreshTokenExpiresAt instanceof Date)) return true;
   return conn.refreshTokenExpiresAt.getTime() - now.getTime() < REFRESH_TOKEN_MIN_REMAINING_MS;
 }
