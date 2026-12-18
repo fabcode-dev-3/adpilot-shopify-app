@@ -2,6 +2,10 @@ import { fetchSingleProduct, type ShopifyApiDeps } from "../../shopify/api";
 import { normalizeProduct } from "../../shopify/products";
 import type { ClassifiedShopifyError } from "../../shopify/error-details";
 import {
+  recordShopifyRefreshFailure,
+  clearShopifyRefreshFailure,
+} from "../../db/repo/shopify-connections";
+import {
   upsertSingleProduct,
   deleteShopifyProductByShopifyId,
 } from "../../db/repo/shopify-products";
@@ -37,7 +41,18 @@ export async function refreshOneProduct(
 ): Promise<ProductRefreshOutcome> {
   const { workspaceId, shopifyProductId, now } = input;
   const result = await fetchSingleProduct({ workspaceId, shopifyProductId }, deps);
-  if (!result.ok) return { ok: false, classified: result.classified };
+  if (!result.ok) {
+    // Tell the merchant (Settings → Products) in OUR words why the edit was not applied.
+    // A bookkeeping write must never turn a clean failure into a thrown one.
+    await recordShopifyRefreshFailure({
+      workspaceId,
+      code: result.classified.code,
+      message: result.classified.message,
+      now,
+    }).catch(() => false);
+    return { ok: false, classified: result.classified };
+  }
+  await clearShopifyRefreshFailure(workspaceId).catch(() => undefined);
 
   if (result.value.node === null) {
     const removed = await deleteShopifyProductByShopifyId(workspaceId, shopifyProductId);

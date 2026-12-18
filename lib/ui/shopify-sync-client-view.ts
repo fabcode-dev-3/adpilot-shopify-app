@@ -13,6 +13,7 @@ export interface ShopifySyncView {
   syncStatus: SyncStatusView | null;
   lastSyncedAt: string | null;
   products: { total: number; available: number } | null;
+  refreshProblem: { code: string; message: string; at: string } | null;
 }
 
 export function toShopifySyncView(body: ShopifySyncResponse): ShopifySyncView {
@@ -25,6 +26,7 @@ export function toShopifySyncView(body: ShopifySyncResponse): ShopifySyncView {
       syncStatus: null,
       lastSyncedAt: null,
       products: null,
+      refreshProblem: null,
     };
   }
   return {
@@ -35,5 +37,6 @@ export function toShopifySyncView(body: ShopifySyncResponse): ShopifySyncView {
     syncStatus: body.syncStatus,
     lastSyncedAt: body.sync.lastSyncedAt,
     products: body.products,
+    refreshProblem: body.refreshProblem,
   };
 }

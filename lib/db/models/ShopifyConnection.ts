@@ -83,6 +83,11 @@ const shopifyConnectionSchema = new Schema({
   },
   lastSyncErrorCode: { type: String, enum: CONNECTION_ERROR_CODE_VALUES, default: undefined },
   lastSyncErrorMessage: { type: String, default: undefined },
+  // ── the last single-product refresh (products/* webhook) that could NOT be applied.
+  // OUR sentence only (classifyShopifyError), cleared by the next refresh or sync that works.
+  lastRefreshErrorCode: { type: String, enum: CONNECTION_ERROR_CODE_VALUES, default: undefined },
+  lastRefreshErrorMessage: { type: String, default: undefined },
+  lastRefreshErrorAt: { type: Date, default: undefined },
   lastSyncProductCount: { type: Number, default: undefined },
   lastSyncPageCount: { type: Number, default: undefined },
 

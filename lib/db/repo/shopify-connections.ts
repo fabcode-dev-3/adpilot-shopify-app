@@ -275,9 +275,43 @@ export async function recordShopifySyncSuccess(input: {
     lastSyncErrorMessage: null,
     updatedAt: input.now,
     ...(input.complete ? { lastProductSyncAt: input.now } : {}),
+    // A complete walk re-reads every product, so an earlier single-refresh failure is moot.
+    ...(input.complete
+      ? { lastRefreshErrorCode: null, lastRefreshErrorMessage: null, lastRefreshErrorAt: null }
+      : {}),
   });
   const res = await ShopifyConnection.updateOne({ workspaceId: input.workspaceId }, update);
   return (res.matchedCount ?? 0) > 0;
+}
+
+/** A webhook product refresh could not be applied. OUR sentence, never Shopify's text. */
+export async function recordShopifyRefreshFailure(input: {
+  workspaceId: string;
+  code: ConnectionErrorCode;
+  message: string;
+  now: Date;
+}): Promise<boolean> {
+  await connectMongo();
+  const res = await ShopifyConnection.updateOne(
+    { workspaceId: input.workspaceId },
+    {
+      $set: {
+        lastRefreshErrorCode: input.code,
+        lastRefreshErrorMessage: input.message,
+        lastRefreshErrorAt: input.now,
+      },
+    },
+  );
+  return (res.matchedCount ?? 0) > 0;
+}
+
+/** A refresh or a full sync worked: forget the earlier refresh failure (only when one is stored). */
+export async function clearShopifyRefreshFailure(workspaceId: string): Promise<void> {
+  await connectMongo();
+  await ShopifyConnection.updateOne(
+    { workspaceId, lastRefreshErrorAt: { $exists: true } },
+    { $unset: { lastRefreshErrorCode: "", lastRefreshErrorMessage: "", lastRefreshErrorAt: "" } },
+  );
 }
 
 export async function recordShopifySyncFailure(input: {

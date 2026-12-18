@@ -188,6 +188,16 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
             <AskAssistantButton />
           </s-banner>
         ) : null}
+        {view.connected && view.refreshProblem ? (
+          <s-banner tone="warning" heading="A recent product change was not picked up">
+            <s-paragraph>{view.refreshProblem.message}</s-paragraph>
+            <s-paragraph color="subdued">
+              Press Sync products to read the whole catalogue again. This notice clears when a
+              product update or a sync works.
+            </s-paragraph>
+            <AskAssistantButton />
+          </s-banner>
+        ) : null}
         {notice ? (
           <s-banner tone="info">
             <s-paragraph>{notice}</s-paragraph>

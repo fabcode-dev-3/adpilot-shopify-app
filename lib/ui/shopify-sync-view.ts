@@ -36,6 +36,8 @@ export type ShopifySyncResponse =
         pages: number | null;
       };
       products: { total: number; available: number };
+      /** The last webhook product refresh that could not be applied (null when none). */
+      refreshProblem: { code: string; message: string; at: string } | null;
     };
 
 export async function loadShopifySyncView(
@@ -96,5 +98,13 @@ export async function loadShopifySyncView(
       pages: connection.lastSyncPageCount ?? null,
     },
     products: counts,
+    refreshProblem:
+      connection.lastRefreshErrorAt && connection.lastRefreshErrorMessage
+        ? {
+            code: connection.lastRefreshErrorCode ?? "unknown",
+            message: connection.lastRefreshErrorMessage,
+            at: connection.lastRefreshErrorAt.toISOString(),
+          }
+        : null,
   };
 }
