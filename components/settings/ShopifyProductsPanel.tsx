@@ -118,8 +118,26 @@ export function ShopifyProductsPanel({ initial }: { initial: ShopifySyncView }) 
     try {
       const res = await fetch(`${base}/sync`, { method: "POST" });
       const body = (await res.json().catch(() => null)) as
-        | { queued?: boolean; syncBatchId?: string; note?: string; error?: string; message?: string }
+        | {
+            queued?: boolean;
+            completed?: boolean;
+            syncBatchId?: string;
+            note?: string;
+            error?: string;
+            message?: string;
+          }
         | null;
+
+      // The server read the catalogue itself (no worker was running): it is already done, so
+      // there is no run to follow. Show the stored outcome now, whether it succeeded or not.
+      if (body?.completed) {
+        if (!res.ok) setError(body.error ?? "The sync did not finish.");
+        else setNotice(body.note ?? null);
+        batchRef.current = null;
+        await refresh();
+        router.refresh();
+        return;
+      }
 
       if (!res.ok || !body?.queued || !body.syncBatchId) {
         setError(body?.error ?? body?.message ?? "The sync could not be started.");

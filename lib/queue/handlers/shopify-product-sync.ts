@@ -12,7 +12,8 @@ import {
   releaseProductSyncLock,
 } from "../../db/repo/shopify-connections";
 import { JOB_TIMEOUT_MS } from "../claims";
-import type { JobHandler } from "./types";
+import type { ShopifyProductSyncPayload } from "../payload";
+import type { JobHandler, JobHandlerResult } from "./types";
 
 /** Longer than one attempt may run, so a live walk never loses its lock. */
 export const PRODUCT_SYNC_LOCK_TTL_MS = JOB_TIMEOUT_MS["shopify.product_sync"] + 60_000;
@@ -35,14 +36,42 @@ export const PRODUCT_SYNC_LOCK_TTL_MS = JOB_TIMEOUT_MS["shopify.product_sync"] +
 //     is complete, because only a complete run is allowed to delete.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const shopifyProductSyncHandler: JobHandler<"shopify.product_sync"> = async (ctx) => {
-  const { workspaceId, syncBatchId, trigger } = ctx.payload;
+export const shopifyProductSyncHandler: JobHandler<"shopify.product_sync"> = async (ctx) =>
+  runShopifyProductSync({
+    workspaceId: ctx.payload.workspaceId,
+    syncBatchId: ctx.payload.syncBatchId,
+    trigger: ctx.payload.trigger,
+    now: ctx.now,
+  });
+
+export interface RunProductSyncInput {
+  workspaceId: string;
+  syncBatchId: string;
+  trigger: ShopifyProductSyncPayload["trigger"];
+  now: Date;
+  /**
+   * How long the per-shop lock is held. Defaults to the worker's figure. The inline
+   * fallback (see `app/api/shopify/sync/route.ts`) passes its function's own limit, so a
+   * run the platform kills cannot hold the lock for the worker's ten minutes.
+   */
+  lockTtlMs?: number;
+}
+
+/**
+ * The whole product sync, as one function. The worker's handler calls it, and so does the
+ * Sync button's inline fallback when no worker is running: ONE implementation, so the two
+ * paths cannot drift (lock, walk, stored outcome, partial/complete rules).
+ */
+export async function runShopifyProductSync(input: RunProductSyncInput): Promise<JobHandlerResult> {
+  const { workspaceId, syncBatchId, trigger } = input;
+  const ctx = { now: input.now };
+  const lockTtlMs = input.lockTtlMs ?? PRODUCT_SYNC_LOCK_TTL_MS;
 
   // ── ONE FULL SYNC AT A TIME PER SHOP (Phase 5) ──────────────────────────────
   // Two walks under different batch ids would each delete the other's rows in their
   // end-of-run cleanup. A second run waits (`claim_held` is retried with backoff);
   // the run already walking reads the whole catalogue anyway.
-  if (!(await claimProductSyncLock(workspaceId, syncBatchId, ctx.now, PRODUCT_SYNC_LOCK_TTL_MS))) {
+  if (!(await claimProductSyncLock(workspaceId, syncBatchId, ctx.now, lockTtlMs))) {
     return { ok: false, failure: { kind: "claim_held" }, detail: { trigger, waitingFor: "product_sync" } };
   }
 

@@ -1,5 +1,10 @@
 import { Worker, UnrecoverableError, DelayedError, type Job } from "bullmq";
-import { createWorkerConnection, isQueueConfigured, RedisNotConfiguredError } from "./redis";
+import {
+  createWorkerConnection,
+  isQueueConfigured,
+  RedisNotConfiguredError,
+  reportWorkerRedisError,
+} from "./redis";
 import { queueName, QUEUE_PREFIX } from "./keys";
 import { WORKER_JOB_TYPES, type JobType } from "./job-types";
 import { executeJob, defaultExecuteJobPorts, type ExecuteJobPorts } from "./execute";
@@ -131,7 +136,7 @@ export function createJobWorker(jobType: JobType, options: WorkerOptions = {}): 
 
   const ports = options.ports ?? defaultExecuteJobPorts();
 
-  return new Worker(
+  const worker = new Worker(
     queueName(jobType),
     createJobProcessor(jobType, ports),
     {
@@ -165,6 +170,12 @@ export function createJobWorker(jobType: JobType, options: WorkerOptions = {}): 
         : {}),
     },
   );
+
+  // A Worker with no `error` listener makes BullMQ print the raw error (host name
+  // included) on every reconnect attempt. One throttled, code-only line instead.
+  worker.on("error", reportWorkerRedisError);
+
+  return worker;
 }
 
 /** The execution seam, so the processor's BullMQ contract is testable. */

@@ -136,11 +136,51 @@ export function getRedis(): Redis {
  */
 export function createWorkerConnection(): Redis {
   const client = new Redis(redisUrl(), redisOptions());
-  client.on("error", (err: unknown) => {
-    const name = err instanceof Error ? err.name : "unknown";
-    console.error(`[queue] worker redis connection error (${name})`);
-  });
+  client.on("error", reportWorkerRedisError);
   return client;
+}
+
+/** Codes that mean "this machine could not look the Redis host up", not "Redis is down". */
+const DNS_ERROR_CODES = new Set(["ENOTFOUND", "EAI_AGAIN", "EAI_FAIL"]);
+
+/**
+ * A class name and a code for a Redis error — NEVER the error. An ioredis or Node
+ * network error carries the host name (and a URL carries the password), so only these
+ * two safe values are ever logged. Exported so the rule is testable.
+ */
+export function describeRedisError(err: unknown): { name: string; code: string; dns: boolean } {
+  const name = err instanceof Error ? err.name : "unknown";
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code?: unknown }).code)
+      : "none";
+  return { name, code, dns: DNS_ERROR_CODES.has(code) };
+}
+
+let lastWorkerRedisLogAt = 0;
+
+/**
+ * The ONE listener for every BullMQ Worker's connection and for each Worker's own
+ * `error` event.
+ *
+ * Without a listener BullMQ prints the raw error object itself, on every reconnect and
+ * for each of the eight workers: a flood of stack traces that also contain the Redis
+ * host name. This logs one readable line at most every 30 s, shared by all workers, and
+ * says what to check when the cause is a failed DNS lookup (a dropped network or VPN).
+ * The worker reconnects by itself; queued work waits and nothing is lost.
+ */
+export function reportWorkerRedisError(err: unknown): void {
+  const now = Date.now();
+  if (now - lastWorkerRedisLogAt < 30_000) return;
+  lastWorkerRedisLogAt = now;
+  const { name, code, dns } = describeRedisError(err);
+  console.error(
+    `[queue] worker redis connection error (${name}, code=${code}) — ` +
+      (dns
+        ? "this machine could not look up the Redis host. Check the internet connection, DNS or VPN. "
+        : "is Redis reachable at REDIS_URL? ") +
+      "The worker keeps retrying and queued work waits until it is back.",
+  );
 }
 
 /**

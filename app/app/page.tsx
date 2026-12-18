@@ -136,7 +136,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <s-banner tone="warning" heading="Background work is paused">
           <s-paragraph>
             {worker.state === "not_running"
-              ? "AutoAds AI's background worker is not running right now. Product syncs, campaign launches and image generation will wait and start automatically when it is back. Nothing has been lost."
+              ? "AutoAds AI's background worker is not running right now. Pressing Sync products still reads your catalogue directly. Campaign launches and image generation will wait and start automatically when the worker is back. Nothing has been lost."
               : "AutoAds AI's background queue is not reachable right now. Product syncs, campaign launches and image generation cannot start until it is. Please try again later."}
           </s-paragraph>
         </s-banner>

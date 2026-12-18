@@ -112,8 +112,12 @@ test("`lockDuration` REACHES THE REAL `new Worker(...)` OPTIONS, PER JOB TYPE", 
   );
   // The spread must land inside the actual options object literal passed to
   // `new Worker(...)`, not merely exist somewhere in the file.
-  const ctor = WORKER.slice(WORKER.indexOf("return new Worker("));
+  const ctor = WORKER.slice(WORKER.indexOf("new Worker("));
   assert.match(ctor, /LOCK_DURATION_MS\[jobType\]/, "the override must reach the Worker constructor");
+});
+
+test("EVERY WORKER HAS AN `error` LISTENER, so BullMQ never prints a raw error with the Redis host in it", () => {
+  assert.match(WORKER, /worker\.on\("error",\s*reportWorkerRedisError\)/);
 });
 
 test("NOTHING ELSE HARDCODES A `lockDuration`, so the per-job override is the only source", () => {
